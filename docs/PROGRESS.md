@@ -465,7 +465,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 - Live site: Cloudflare Workers at https://omnidnd.kamivour.workers.dev, with existing Supabase accounts; Netlify retired ([HOSTING.md](HOSTING.md)).
 - Moved to PLAN.md: automatic sync (M22), shared campaign for a party or DM (M24), party view (M24)
-- Later DM ideas (after M25): map import, monsters and NPCs, rewards, DM level-ups, ambient sounds, party rests and clock, notes and handouts, shared encounter tracker
+- Later DM ideas (after M25): map import, monsters and NPCs, rewards, DM level-ups, ambient sounds, party rests and clock, notes and handouts, shared encounter tracker. Research and suggested phases: [DM_RESEARCH.md](DM_RESEARCH.md) (D277)
 - Later: spell import from user-pasted text
 - Later: connect companion creation costs and concentration directly; current companion records follow actions already recorded through Features/Spells.
 - Later: Observant +5 passives and Dual Wielder AC (apply by hand for now)
@@ -475,6 +475,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-28 — DM tools research saved in DM_RESEARCH.md: existing tools, storage and speed checks, phases for TV-plus-phones table play. Not scheduled.
 - 2026-11-26 — New character picks alignment from a 3×3 grid (law to chaos across, good to evil down); optional, can be cleared.
 - 2026-11-26 — Q55 fixes: monster reader keeps lost actions, traits and form actions; private overrides fix the rest. Pack flags none. Leftovers in Q56.
 

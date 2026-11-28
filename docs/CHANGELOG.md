@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-28 15:49 — DM tools research written down
+
+- New research note on DM tools: free and open-source tools that exist, what maps, tokens and sound would cost in storage and speed, and suggested phases.
+- Your answers are in: table play with the map on a TV and players on phones, DM screens for laptop and tablet, cloud first with an end-of-campaign export and clear, 0 USD.
+- Nothing is built yet. Two questions are open: whether fog on phones only needs to stop casual peeking, and whether a card on file is acceptable for extra storage.
+- Checks pass.
+
 ## 2026-11-26 22:31 — Alignment as a 3×3 grid
 
 - New character now shows alignment as a 3×3 grid: Lawful to Chaotic across, Good to Evil down. Tap a cell to pick it.

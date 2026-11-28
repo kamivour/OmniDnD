@@ -6,6 +6,7 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D277 | 2026-11-28 | If DM tools are built, they target table play: the DM laptop shows the map on a TV and players use their phones. DM screens are laptop and tablet first (not 375 px); the player phone view still works at 375 px. Maps live in the cloud first, with an end-of-campaign export and clear. Budget stays 0 USD. Still not scheduled ([DM_RESEARCH.md](DM_RESEARCH.md)) | Matches how the group plays |
 | D276 | 2026-11-26 | Monster stat blocks keep what the page prints: a spell save DC that breaks the formula but matches the page stays, and a "pick one" line (a skill choice, a challenge rating by color) becomes a short trait. | Players see what the book shows; nothing is guessed |
 | D275 | 2026-11-26 | "Add to encounter" in the Compendium adds one copy with average hit points, and only while a character's encounter tracker runs. Several copies and rolled hit points stay on the Combat screen. | Keeps one simple button; the tracker already handles the rest |
 | D274 | 2026-11-26 | The Monster Manual is always on, like the PHB. Volo's, Tome of Foes and Monsters of the Multiverse are campaign book choices; a monster shows when any book it is printed in is on. | Every table uses the Monster Manual; the others vary by DM |
@@ -335,6 +336,8 @@ Each has a default the agent uses until the user answers. Defaults must be easy 
 | Q54 | About 16 pack creatures have a damaged type line (for example "ciant"). Fix them by hand, or wait for the Q53 page review? | Q53 review | Show them under the "Other" type filter until the page review fixes them | User |
 | Q55 | Monster pack issues found after M50, beyond Q53 and Q54 (checklist below). Which can be fixed before the page review? | Before relying on the monster pack | Fix what the parser and the private overrides can fix. Mark the rest "Check against the book". | User |
 | Q56 | Monster pack leftovers after Q55: stat lines still leak into about 10 lore entries (for example the Firenewts and the Morkoth), a few blocks show a sidebar, another creature's lair action or a damaged title, and many printed skill and attack slips are only in the review report. Fix them in the page review? | Q53 review | Ship as is; the review report lists them | User |
+| Q57 | Phone map fog: phones hold the full map image, so fog drawn on top only stops casual peeking. Is that enough, or must hidden areas be cut out of the image? | DM phase D | Fog on top is enough for friends; hidden objects and tokens are still filtered on the server | User |
+| Q58 | If Supabase's 1 GB fills up, Cloudflare R2 (10 GB free) may ask for a payment method first. Is a card on file acceptable with no spending? | DM phase D, only if storage runs out | No; keep Supabase and fall back to device storage | User |
 
 ### Q55 checklist
 
