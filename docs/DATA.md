@@ -343,6 +343,25 @@ interface Guidance {
 - **Coverage:** a test fails if any class, subclass, race or background in the registry has no entry.
 - **Suggestions only:** the engine turns guidance into tags and a suggested ability spread; nothing is applied without the player.
 
+### Status effects (M51)
+
+```ts
+// data/content/statuses.json — own words, validated by zod
+interface StatusDef {
+  id; kind: 'status'; name; summary;
+  tone: 'harmful'|'helpful'|'mixed';
+  group: 'condition'|'combat'|'spell'|'class';
+  conditionId?: string;       // the 15 conditions: rules text comes from this SRD entry
+  ends: string[];             // how it ends, 1–4 short lines
+  removedBy?: string[];       // spells that end or prevent it
+  causedBy?: string[];        // spells or features that grant it without naming it
+  terms?: string[];           // lower-case words that link to this page
+}
+```
+
+- **Links:** text links only the first whole-word match of each term, longest term first.
+- **Conditions:** the 15 official conditions keep their SRD kind and show SRD text plus our own "How it ends".
+
 ## 5. Commands and event log
 
 **Infusions (M41):** optional `live.infusions` stores `{ featureId, instanceId, damageType?, replicaBaseItemId?, replicaBaseCharges?, companionId? }` in oldest-first order. A replica keeps its inventory instance, and a Homunculus links the gem instance to a companion.

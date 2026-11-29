@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M51 Conditions and effects ([plan](STATUS_EFFECTS_PLAN.md)). M50 still has 289 monster findings for a page review (Q53).
-**Next up:** After M51, review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project. The older Artificer report still needs the affected campaign export.
+**Current milestone:** None open. M51 Conditions and effects is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** Review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project. The older Artificer report still needs the affected campaign export.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -75,7 +75,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M48 | Verify character | 1 | done | Review saved stats, choices, spells and tracked resources on the Sheet. |
 | M49 | Character viewing links | 1 | done | Share an owned character from its Sheet or the Bench. Live migration pending. |
 | M50 | Monsters in the Compendium | 6 | done | Every stat block and its lore from four monster books, from a private pack each device imports; see [MONSTERS_PLAN.md](MONSTERS_PLAN.md) |
-| M51 | Conditions and effects | 5 | doing | Look up any condition or effect in the Compendium, including how it ends; effect names in spell and monster text open that page; see [STATUS_EFFECTS_PLAN.md](STATUS_EFFECTS_PLAN.md) |
+| M51 | Conditions and effects | 5 | done | Look up any condition or effect in the Compendium, including how it ends; effect names in spell and monster text open that page; see [STATUS_EFFECTS_PLAN.md](STATUS_EFFECTS_PLAN.md) |
 | M52 | DM cockpit | 8 | todo | Later, after the user's go-ahead; see [PLAN.md](PLAN.md) and [DM_RESEARCH.md](DM_RESEARCH.md) |
 | M53 | Ambient mixer | 8 | todo | Later, after the user's go-ahead |
 | M54 | Scene board and TV view | 8 | todo | Later, after the user's go-ahead |
@@ -446,7 +446,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T2: Conditions tab in the Compendium
 - [x] T3: Underlined effect names in spell, monster and Compendium text
 - [x] T4: Character Conditions and Effects on me open the same pages
-- [ ] T5: Verify at both widths and across themes
+- [x] T5: Verify at both widths and across themes
 
 ### M52–M55 — DM tools (later)
 
@@ -492,6 +492,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-29 — M51 T5: Checked both widths and three themes; added e2e for the Conditions tab and effect links, QA items, schema notes and decisions. M51 done.
 - 2026-11-29 — M51 T4: Home Conditions and Effects on you list names open the same effect pages. Links only, no change to character state.
 - 2026-11-29 — M51 T3: Effect names in spell cards, Compendium text and monster stat blocks are underlined and open the effect page in a sheet.
 - 2026-11-29 — M51 T2: Conditions tab in the Compendium with tone chips and pages showing what it does, how it ends, and removers and causes.

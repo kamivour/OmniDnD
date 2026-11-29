@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 12:30 — Conditions and effects, finished
+
+- The Compendium now has a Conditions tab with a page for each condition and common effect: what it does, how it ends, and what removes it.
+- Effect names in spell cards, Compendium text, monster stat blocks and on Home are underlined. Tap one to read its page.
+- Please look at the underlines in all three themes and on a phone.
+- Checks pass.
+
 ## 2026-11-29 12:20 — Conditions and effects: Home links
 
 - On Home, condition names and active effects like Bless or Shield of Faith are now links to their effect page.

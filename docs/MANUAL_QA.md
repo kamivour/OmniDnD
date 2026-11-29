@@ -387,6 +387,18 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 - [ ] Use the Monsters tab on a phone during a fight: search, filter by challenge, add a monster to the tracker. Judge whether it is quick enough at the table.
 - [ ] Look at the list and a stat block in a light theme and a dark theme. Note anything hard to read.
 
+## M51 — Conditions and effects
+
+- [ ] Open the Conditions tab on a phone. Judge whether the tone chips (harmful, helpful, mixed) and the list are easy to scan.
+- [ ] Open Poisoned and Concentrating. Judge whether "How it ends" is clear and matches the 2014 rules.
+- [ ] Read a few of our own effect entries (Blessed, Hexed, Raging, Cover). Check each against the book for rules accuracy.
+- [ ] Open a spell card with Frightened or Invisible in its text. Judge whether the underline is visible in dark, parchment and tidewater themes.
+- [ ] Tap an effect link in a spell card. Check the sheet opens over the card and closes back to it.
+- [ ] Tap "Open in Compendium" from that sheet. Check it lands on the right page.
+- [ ] On Home, tap a condition and an effect on you. Judge whether the page helps mid-fight.
+- [ ] Open a monster stat block. Judge whether the underlined effects feel right and not too many.
+- [ ] Inside a campaign with books filtered, check effects still show and link.
+
 ## Rules review — M5
 
 Settled in M16: damage at zero HP counts as a hit even when temporary HP absorb it (D152), and instant death uses the damage left after temporary HP (D151).
