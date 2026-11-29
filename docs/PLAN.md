@@ -410,6 +410,28 @@ Use the [detailed viewer plan](PARTY_READER_PLAN.md) to add a compact Sheet, Spe
 
 Use the [monster design](MONSTERS_PLAN.md). A local pipeline turns four monster book PDFs into one private pack in `data/private/`. Each device imports the pack, and the Compendium gets a Monsters tab with lore. Book text never enters the repo or the hosted build.
 
+## M51 — Conditions and effects
+
+Requested 2026-11-29. Use the [detailed plan](STATUS_EFFECTS_PLAN.md). A Conditions tab in the Compendium covers harmful and helpful effects: what each does, how it ends, and what removes or causes it. Effect names in spell, monster and Compendium text are underlined and open that page.
+
+## M52–M55 — DM tools (later)
+
+Not scheduled. These start only after the user's go-ahead and after M51 (D173, D277). Research, numbers and risks are in [DM_RESEARCH.md](DM_RESEARCH.md). The setup: the DM's laptop shows the map on a TV, players use phones, budget 0 USD. DM screens target laptop and tablet; the player phone view works at 375 px.
+
+| ID | Milestone | Needs | Exit criteria |
+|---|---|---|---|
+| M52 | DM cockpit | M25 | The DM sees live party numbers, builds a 2014 XP encounter that feeds the tracker, keeps homebrew monsters and NPCs, and writes session notes with linked clues |
+| M53 | Ambient mixer | M52 | The DM plays layered sound from the laptop with scene presets; own files plus a few CC0 loops; nothing in the cloud |
+| M54 | Scene board and TV view | M52 | The DM imports a map, aligns the grid, places tokens and removable objects, reveals fog by hand, and shows it on a second window for the TV; device only |
+| M55 | Phones join the map | M54 | Players see the map on phones, move their own token, ping, and tap an object to ask the DM; hidden objects are filtered on the server; an end-of-campaign button exports everything and clears the cloud |
+
+Draft tasks, to detail when each starts:
+
+- **M52:** live party table (HP, AC, passives, conditions, slots, concentration); encounter builder with 2014 XP budgets; homebrew monster and NPC editor; session notes and a clue list with links. Rewards are offers the player accepts (D175).
+- **M53:** mixer with volume per layer; scene presets; import own audio to the device; short CC0 loops loaded on demand; check iOS tap-to-play and screen lock.
+- **M54:** map import downscaled to 4096 px WebP; grid alignment; token and object layers with hide and remove; manual fog; a TV window synced locally; each drag is one undoable command on drop; map code loads only when opened.
+- **M55:** Supabase Storage bucket readable by campaign members, DM-only files in their own path; Realtime moves; phone player view; storage meter; export to zip and clear; weekly keep-alive check for the paused free project; fog depth per Q57, storage fallback per Q58.
+
 ## Risks
 - **Free hosting limits:** Supabase allows 200 live connections and 500 MB of storage; records are capped at 5 MB (our limit). Long event logs grow records; a later fix is a snapshot plus trimmed history.
 - **Security:** shared access depends entirely on row-level security, so every rule gets a test. Invite codes are random, hashed and expire. Emails are never shown to other members.

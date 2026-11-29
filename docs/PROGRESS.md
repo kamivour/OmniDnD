@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M50 Monsters in the Compendium implemented. 289 monster findings still need a page review (Q53).
-**Next up:** Review the [M46 combat design](COMBAT_HIT_DESIGN.md). Live M43 and M47 account checks need a disposable Supabase project. The older Artificer report still needs the affected campaign export.
+**Current milestone:** M51 Conditions and effects ([plan](STATUS_EFFECTS_PLAN.md)). M50 still has 289 monster findings for a page review (Q53).
+**Next up:** After M51, review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project. The older Artificer report still needs the affected campaign export.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -75,6 +75,11 @@ Build for multiple campaigns and characters, including friends' future character
 | M48 | Verify character | 1 | done | Review saved stats, choices, spells and tracked resources on the Sheet. |
 | M49 | Character viewing links | 1 | done | Share an owned character from its Sheet or the Bench. Live migration pending. |
 | M50 | Monsters in the Compendium | 6 | done | Every stat block and its lore from four monster books, from a private pack each device imports; see [MONSTERS_PLAN.md](MONSTERS_PLAN.md) |
+| M51 | Conditions and effects | 5 | doing | Look up any condition or effect in the Compendium, including how it ends; effect names in spell and monster text open that page; see [STATUS_EFFECTS_PLAN.md](STATUS_EFFECTS_PLAN.md) |
+| M52 | DM cockpit | 8 | todo | Later, after the user's go-ahead; see [PLAN.md](PLAN.md) and [DM_RESEARCH.md](DM_RESEARCH.md) |
+| M53 | Ambient mixer | 8 | todo | Later, after the user's go-ahead |
+| M54 | Scene board and TV view | 8 | todo | Later, after the user's go-ahead |
+| M55 | Phones join the map | 8 | todo | Later, after the user's go-ahead |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
 
@@ -435,6 +440,18 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T5: Monsters tab in the Compendium
 - [x] T6: Verify at both widths and across themes
 
+### M51 — Conditions and effects
+
+- [ ] T1: Status data and schema (own words, 2014 only)
+- [ ] T2: Conditions tab in the Compendium
+- [ ] T3: Underlined effect names in spell, monster and Compendium text
+- [ ] T4: Character Conditions and Effects on me open the same pages
+- [ ] T5: Verify at both widths and across themes
+
+### M52–M55 — DM tools (later)
+
+Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-ahead.
+
 ## Review fixes
 
 - [x] Audit all 12 classes across the 2014 PHB, Xanathar's and Tasha's. Restore missing subclasses, spells, picks and verified class mechanics.
@@ -475,6 +492,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-29 — Planned M51 conditions and effects (Compendium tab, linked names in text) and DM tools M52–M55 as later milestones.
 - 2026-11-28 — DM tools research saved in DM_RESEARCH.md: existing tools, storage and speed checks, phases for TV-plus-phones table play. Not scheduled.
 - 2026-11-26 — New character picks alignment from a 3×3 grid (law to chaos across, good to evil down); optional, can be cleared.
 - 2026-11-26 — Q55 fixes: monster reader keeps lost actions, traits and form actions; private overrides fix the rest. Pack flags none. Leftovers in Q56.

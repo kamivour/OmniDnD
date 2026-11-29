@@ -6,6 +6,8 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D279 | 2026-11-29 | In rules text, only the first mention of each condition or effect in a card or page is underlined and opens its page | Keeps text readable instead of a wall of links |
+| D278 | 2026-11-29 | The Conditions tab lists the 15 official conditions plus our own list of common states and spell or class effects (Concentrating, Cover, Blessed, Raging, Hexed, ...), marked harmful, helpful or mixed. Only the 15 are official conditions | Players track these too; the label keeps them apart |
 | D277 | 2026-11-28 | If DM tools are built, they target table play: the DM laptop shows the map on a TV and players use their phones. DM screens are laptop and tablet first (not 375 px); the player phone view still works at 375 px. Maps live in the cloud first, with an end-of-campaign export and clear. Budget stays 0 USD. Still not scheduled ([DM_RESEARCH.md](DM_RESEARCH.md)) | Matches how the group plays |
 | D276 | 2026-11-26 | Monster stat blocks keep what the page prints: a spell save DC that breaks the formula but matches the page stays, and a "pick one" line (a skill choice, a challenge rating by color) becomes a short trait. | Players see what the book shows; nothing is guessed |
 | D275 | 2026-11-26 | "Add to encounter" in the Compendium adds one copy with average hit points, and only while a character's encounter tracker runs. Several copies and rolled hit points stay on the Combat screen. | Keeps one simple button; the tracker already handles the rest |

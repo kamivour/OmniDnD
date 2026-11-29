@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 11:56 — Plans: conditions and effects, DM tools later
+
+- Next up is M51: a Conditions tab in the Compendium with harmful and helpful effects, how each ends, and what removes it.
+- Effect names in spell and monster text will be underlined and open that page.
+- DM tools are now written as milestones M52–M55, to start only when you say so.
+- Checks pass.
+
 ## 2026-11-28 15:49 — DM tools research written down
 
 - New research note on DM tools: free and open-source tools that exist, what maps, tokens and sound would cost in storage and speed, and suggested phases.
