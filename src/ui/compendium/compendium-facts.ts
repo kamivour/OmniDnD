@@ -352,5 +352,7 @@ export function entryFacts(
     }
     case 'item':
       return { facts: itemFacts(entry, registry, variantId), lists: [] };
+    case 'status':
+      return { facts: [], lists: [] };
   }
 }

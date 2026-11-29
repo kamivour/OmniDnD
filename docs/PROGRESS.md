@@ -442,7 +442,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M51 — Conditions and effects
 
-- [ ] T1: Status data and schema (own words, 2014 only)
+- [x] T1: Status data and schema (own words, 2014 only)
 - [ ] T2: Conditions tab in the Compendium
 - [ ] T3: Underlined effect names in spell, monster and Compendium text
 - [ ] T4: Character Conditions and Effects on me open the same pages
@@ -492,6 +492,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-29 — M51 T1: 43 own-words effect entries (conditions, combat states, spell and class effects) added as a new status kind, with data checks.
 - 2026-11-29 — Planned M51 conditions and effects (Compendium tab, linked names in text) and DM tools M52–M55 as later milestones.
 - 2026-11-28 — DM tools research saved in DM_RESEARCH.md: existing tools, storage and speed checks, phases for TV-plus-phones table play. Not scheduled.
 - 2026-11-26 — New character picks alignment from a 3×3 grid (law to chaos across, good to evil down); optional, can be cleared.

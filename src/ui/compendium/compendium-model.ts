@@ -11,7 +11,7 @@ import {
   type ItemType,
 } from '../../engine/catalog';
 import { SCHOOLS } from '../../engine/rules2014';
-import { SourceSchema, type Source } from '../../engine/schema';
+import { SourceSchema, type Source, type StatusDef } from '../../engine/schema';
 import { spellLevelLabel } from '../format';
 
 export const KIND_LABELS: Record<CatalogKind, string> = {
@@ -22,6 +22,15 @@ export const KIND_LABELS: Record<CatalogKind, string> = {
   backgrounds: 'Backgrounds',
   feats: 'Feats',
   equipment: 'Equipment',
+  conditions: 'Conditions',
+};
+
+/** Conditions-tab group headings. */
+export const STATUS_GROUP_LABELS: Record<StatusDef['group'], string> = {
+  condition: 'Conditions',
+  combat: 'In combat',
+  spell: 'From spells',
+  class: 'From class features',
 };
 
 /** Compendium tabs: the catalog kinds, then monsters (M50), which have their own filters. */
@@ -42,6 +51,7 @@ export const KIND_NAMES: Record<CatalogKind, string> = {
   backgrounds: 'Background',
   feats: 'Feat',
   equipment: 'Item',
+  conditions: 'Condition',
 };
 
 export const TIER_LABELS: Record<ItemTier, string> = {
@@ -221,6 +231,8 @@ export function rowMeta(entry: CatalogEntry, className?: (id: string) => string)
       return entry.skills.length ? entry.skills.map(titleCase).join(', ') : '';
     case 'feature':
       return 'Feat';
+    case 'status':
+      return STATUS_GROUP_LABELS[entry.group];
   }
 }
 

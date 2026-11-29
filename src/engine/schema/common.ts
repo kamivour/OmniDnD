@@ -51,6 +51,7 @@ export const REF_KINDS = [
   'feature',
   'item',
   'condition',
+  'status',
   'class',
   'subclass',
   'race',

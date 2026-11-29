@@ -44,7 +44,9 @@ describe('data/content', () => {
     for (const entry of entries) {
       expect(entry, entry.id).toMatchObject({ srd: false, ruleset: '5e-2014' });
       expect(entry.fullText, entry.id).toBeUndefined();
-      expect(entry.summary, entry.id).toBeDefined();
+      // Statuses for conditions show the SRD condition text instead of a summary.
+      if (!(entry.kind === 'status' && entry.conditionId))
+        expect(entry.summary, entry.id).toBeDefined();
     }
   });
 });

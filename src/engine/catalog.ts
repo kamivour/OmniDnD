@@ -15,10 +15,11 @@ import type {
   RefEntry,
   Source,
   SpellDef,
+  StatusDef,
   SubclassDef,
 } from './schema';
 
-/** Compendium tabs (M45). Feats are features with origin `feat`; equipment is every item. */
+/** Compendium tabs (M45, M51). Conditions lists statuses. Feats are features with origin `feat`; equipment is every item. */
 export const CATALOG_KINDS = [
   'spells',
   'classes',
@@ -27,11 +28,12 @@ export const CATALOG_KINDS = [
   'backgrounds',
   'feats',
   'equipment',
+  'conditions',
 ] as const;
 export type CatalogKind = (typeof CATALOG_KINDS)[number];
 
 export type CatalogEntry =
-  SpellDef | ClassDef | SubclassDef | RaceDef | BackgroundDef | FeatureDef | ItemDef;
+  SpellDef | ClassDef | SubclassDef | RaceDef | BackgroundDef | FeatureDef | ItemDef | StatusDef;
 
 /** Item tiers in display order. Items with no rarity are mundane gear. */
 export const ITEM_TIERS = [
@@ -101,6 +103,14 @@ export function itemType(
   return item.category === 'magic' ? 'wondrous' : item.category;
 }
 
+/** Conditions-tab groups in display order. */
+export const STATUS_GROUPS = [
+  'condition',
+  'combat',
+  'spell',
+  'class',
+] as const satisfies readonly StatusDef['group'][];
+
 export interface CatalogFilter {
   text?: string;
   /** Empty or missing means every book. */
@@ -114,6 +124,8 @@ export interface CatalogFilter {
   /** Equipment */
   tiers?: readonly ItemTier[];
   types?: readonly ItemType[];
+  /** Conditions tab */
+  tones?: readonly StatusDef['tone'][];
 }
 
 /** Every bundled entry of one compendium kind, unsorted. */
@@ -136,6 +148,8 @@ export function entryKind(entry: RefEntry): CatalogKind | undefined {
       return 'races';
     case 'background':
       return 'backgrounds';
+    case 'status':
+      return 'conditions';
     case 'item':
       return 'equipment';
     case 'feature':
@@ -193,12 +207,14 @@ export function matchesFilter(
     if (filter.tiers?.length && !filter.tiers.includes(itemTier(entry))) return false;
     if (filter.types?.length && !filter.types.includes(itemType(entry))) return false;
   }
+  if (entry.kind === 'status' && filter.tones?.length && !filter.tones.includes(entry.tone))
+    return false;
   return true;
 }
 
 const byName = (a: CatalogEntry, b: CatalogEntry) => a.name.localeCompare(b.name);
 
-/** Spells by level then name; equipment by tier, then type, then name; the rest by name. */
+/** Spells by level then name; statuses by group; equipment by tier, then type, then name; the rest by name. */
 export function compareEntries(a: CatalogEntry, b: CatalogEntry): number {
   if (a.kind === 'spell' && b.kind === 'spell') return a.level - b.level || byName(a, b);
   if (a.kind === 'item' && b.kind === 'item')
@@ -207,6 +223,8 @@ export function compareEntries(a: CatalogEntry, b: CatalogEntry): number {
       ITEM_TYPES.indexOf(itemType(a)) - ITEM_TYPES.indexOf(itemType(b)) ||
       byName(a, b)
     );
+  if (a.kind === 'status' && b.kind === 'status')
+    return STATUS_GROUPS.indexOf(a.group) - STATUS_GROUPS.indexOf(b.group) || byName(a, b);
   return byName(a, b);
 }
 

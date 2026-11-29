@@ -669,6 +669,42 @@ export const ConditionDefSchema = z
   .strictObject({ kind: z.literal('condition'), id: refId('condition'), ...refBase })
   .refine(srdTextOnly, SRD_TEXT_ONLY);
 
+/** A condition or other effect that has a Compendium page (STATUS_EFFECTS_PLAN.md). Own words; read-only. */
+export const StatusDefSchema = z
+  .strictObject({
+    kind: z.literal('status'),
+    id: refId('status'),
+    ...refBase,
+    tone: z.enum(['harmful', 'helpful', 'mixed']),
+    group: z.enum(['condition', 'combat', 'spell', 'class']),
+    /** The 15 conditions only: rules text comes from this SRD entry. */
+    conditionId: refId('condition').optional(),
+    /** How it ends or how to get rid of it: 1–4 short lines. */
+    ends: z.array(z.string().min(1)).min(1).max(4),
+    /** Spells that end or prevent it. */
+    removedBy: z.array(AnyRefIdSchema).optional(),
+    /** Spells or features that grant it when their text does not name it. */
+    causedBy: z.array(AnyRefIdSchema).optional(),
+    /** Lower-case words that link to this page in rules text. */
+    terms: z
+      .array(z.string().regex(/^[a-z][a-z -]*[a-z]$/, 'Terms are lower case words'))
+      .min(1)
+      .optional(),
+  })
+  .refine((entry) => !entry.srd && entry.source === 'PHB', {
+    message: 'Statuses are own-words entries from the PHB (srd false)',
+    path: ['srd'],
+  })
+  .refine((entry) => entry.fullText === undefined, SRD_TEXT_ONLY)
+  .refine((entry) => (entry.group === 'condition') === (entry.conditionId !== undefined), {
+    message: 'Exactly the condition group links an SRD condition',
+    path: ['conditionId'],
+  })
+  .refine((entry) => entry.group === 'condition' || entry.summary !== undefined, {
+    message: 'Non-condition statuses need a summary',
+    path: ['summary'],
+  });
+
 const CreatureTextSchema = z.strictObject({
   name: z.string().min(1),
   text: z.string().min(1),
@@ -793,6 +829,7 @@ export const RefEntrySchema = z.discriminatedUnion('kind', [
   BackgroundDefSchema,
   ItemDefSchema,
   ConditionDefSchema,
+  StatusDefSchema,
   CreatureDefSchema,
 ]);
 
@@ -865,6 +902,7 @@ export type ItemDef = z.infer<typeof ItemDefSchema>;
 export type ItemCharges = z.infer<typeof ItemChargesSchema>;
 export type ItemRarity = z.infer<typeof ItemRaritySchema>;
 export type ConditionDef = z.infer<typeof ConditionDefSchema>;
+export type StatusDef = z.infer<typeof StatusDefSchema>;
 export type CreatureDef = z.infer<typeof CreatureDefSchema>;
 export type CreatureSize = z.infer<typeof CreatureSizeSchema>;
 export type RefEntry = z.infer<typeof RefEntrySchema>;

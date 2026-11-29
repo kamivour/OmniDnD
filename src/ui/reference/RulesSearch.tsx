@@ -11,6 +11,7 @@ import { crText } from './creature-format';
 
 const KIND_LABEL = {
   condition: 'Condition',
+  status: 'Effect',
   spell: 'Spell',
   feature: 'Feature',
   item: 'Item',

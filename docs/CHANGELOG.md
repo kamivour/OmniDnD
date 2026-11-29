@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 12:03 — Conditions and effects: data
+
+- 43 conditions and effects now exist as data: the 15 conditions, combat states like Dodging and Dying, and spell effects like Hasted.
+- Each says how it ends and what removes it. Nothing shows in the Compendium yet; that comes next.
+- Checks pass.
+
 ## 2026-11-29 11:56 — Plans: conditions and effects, DM tools later
 
 - Next up is M51: a Conditions tab in the Compendium with harmful and helpful effects, how each ends, and what removes it.

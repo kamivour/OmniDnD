@@ -4,6 +4,7 @@ import contentFeatures from '../../data/content/features.json';
 import contentItems from '../../data/content/items.json';
 import contentRaces from '../../data/content/races.json';
 import contentSpells from '../../data/content/spells.json';
+import contentStatuses from '../../data/content/statuses.json';
 import contentSubclasses from '../../data/content/subclasses.json';
 import summaries from '../../data/content/summaries.json';
 import tashaItems from '../../data/content/tasha-items.json';
@@ -69,6 +70,7 @@ export const contentPacks = {
   xanatharItems,
   races: contentRaces,
   spells: contentSpells,
+  statuses: contentStatuses,
   subclasses: contentSubclasses,
   infusionRecipes: [...REPLICATE_RECIPES, ...commonReplicaRecipes].map(({ id, name, level }) => ({
     kind: 'feature',

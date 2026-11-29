@@ -7,12 +7,13 @@ export interface RulesSearchHit {
   kind: RefKind;
   name: string;
   source: string;
-  /** Rules text, shown only for conditions. */
+  /** Rules text, shown for conditions and effects. */
   text?: string;
 }
 
 const KIND_ORDER: RefKind[] = [
   'condition',
+  'status',
   'spell',
   'feature',
   'item',
@@ -40,6 +41,8 @@ export function searchRules(
   const hits: (RulesSearchHit & { rank: number })[] = [];
   for (const entry of registry.entries.values()) {
     if (entry.kind === 'spell' && entry.retired) continue;
+    // A condition's page is its SRD entry, which already has a hit.
+    if (entry.kind === 'status' && entry.group === 'condition') continue;
     if (
       sources &&
       !entryBooks(entry).some(
@@ -60,6 +63,7 @@ export function searchRules(
     if (entry.kind === 'condition' && 'fullText' in entry && typeof entry.fullText === 'string') {
       hit.text = entry.fullText;
     }
+    if (entry.kind === 'status' && entry.summary) hit.text = entry.summary.effect;
     hits.push(hit);
   }
   hits.sort(

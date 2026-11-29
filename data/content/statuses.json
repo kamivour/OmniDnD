@@ -1,0 +1,697 @@
+[
+  {
+    "kind": "status",
+    "id": "status.blinded",
+    "name": "Blinded",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.blinded",
+    "ends": [
+      "Ends when its cause ends.",
+      "Many effects allow a save at the end of each of your turns."
+    ],
+    "removedBy": ["spell.lesser-restoration", "spell.heal"],
+    "terms": ["blinded"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.charmed",
+    "name": "Charmed",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.charmed",
+    "ends": [
+      "Ends when its cause ends.",
+      "Harming the charmer, or the charmer harming you, often ends it early.",
+      "Calm Emotions can suppress it for a while."
+    ],
+    "removedBy": [
+      "spell.greater-restoration",
+      "spell.calm-emotions",
+      "spell.protection-from-evil-and-good"
+    ],
+    "terms": ["charmed"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.deafened",
+    "name": "Deafened",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.deafened",
+    "ends": ["Ends when its cause ends."],
+    "removedBy": ["spell.lesser-restoration", "spell.heal"],
+    "terms": ["deafened"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.exhaustion",
+    "name": "Exhaustion",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.exhaustion",
+    "ends": [
+      "A long rest removes one level, if you also had food and drink.",
+      "Levels stack up to six; at six you die."
+    ],
+    "removedBy": ["spell.greater-restoration"],
+    "terms": ["exhaustion", "exhausted"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.frightened",
+    "name": "Frightened",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.frightened",
+    "ends": [
+      "Ends when its cause ends.",
+      "Many effects allow a save at the end of each of your turns, some only while the source is out of sight.",
+      "Calm Emotions can suppress it for a while."
+    ],
+    "removedBy": ["spell.calm-emotions", "spell.heroism", "spell.protection-from-evil-and-good"],
+    "terms": ["frightened"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.grappled",
+    "name": "Grappled",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.grappled",
+    "ends": [
+      "Use an action to escape: your Strength (Athletics) or Dexterity (Acrobatics) against the grappler’s Strength (Athletics).",
+      "Also ends if the grappler is incapacitated, or if an effect moves you out of its reach."
+    ],
+    "removedBy": [
+      "spell.freedom-of-movement",
+      "spell.misty-step",
+      "spell.dimension-door",
+      "spell.teleport"
+    ],
+    "terms": ["grappled"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.incapacitated",
+    "name": "Incapacitated",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.incapacitated",
+    "ends": ["Ends when its cause ends."],
+    "terms": ["incapacitated"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.invisible",
+    "name": "Invisible",
+    "tone": "helpful",
+    "group": "condition",
+    "conditionId": "condition.invisible",
+    "ends": [
+      "Depends on the source.",
+      "The Invisibility spell ends when you attack or cast a spell."
+    ],
+    "removedBy": ["spell.see-invisibility", "spell.faerie-fire", "spell.true-seeing"],
+    "terms": ["invisible"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.paralyzed",
+    "name": "Paralyzed",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.paralyzed",
+    "ends": [
+      "Ends when its cause ends.",
+      "Hold Person and similar spells allow a save at the end of each of your turns."
+    ],
+    "removedBy": ["spell.lesser-restoration", "spell.freedom-of-movement"],
+    "terms": ["paralyzed"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.petrified",
+    "name": "Petrified",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.petrified",
+    "ends": ["Only magic ends it."],
+    "removedBy": ["spell.greater-restoration"],
+    "terms": ["petrified"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.poisoned",
+    "name": "Poisoned",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.poisoned",
+    "ends": ["Ends when its cause ends or its duration runs out."],
+    "removedBy": ["spell.lesser-restoration", "spell.protection-from-poison"],
+    "terms": ["poisoned"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.prone",
+    "name": "Prone",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.prone",
+    "ends": ["Stand up by spending half your movement.", "You cannot stand up if your speed is 0."],
+    "terms": ["prone"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.restrained",
+    "name": "Restrained",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.restrained",
+    "ends": [
+      "Depends on the source.",
+      "Often an action to break free with a Strength check against a set DC."
+    ],
+    "removedBy": ["spell.freedom-of-movement"],
+    "terms": ["restrained"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.stunned",
+    "name": "Stunned",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.stunned",
+    "ends": ["Ends when its cause ends.", "Often a save at the end of each of your turns."],
+    "terms": ["stunned"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.unconscious",
+    "name": "Unconscious",
+    "tone": "harmful",
+    "group": "condition",
+    "conditionId": "condition.unconscious",
+    "ends": [
+      "Healing wakes a creature that is at 0 hit points.",
+      "Magical sleep ends when you take damage or someone uses an action to shake you awake."
+    ],
+    "removedBy": [
+      "spell.cure-wounds",
+      "spell.healing-word",
+      "spell.mass-cure-wounds",
+      "spell.mass-healing-word",
+      "spell.heal",
+      "spell.power-word-heal"
+    ],
+    "terms": ["unconscious"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.concentrating",
+    "name": "Concentrating",
+    "tone": "mixed",
+    "group": "combat",
+    "summary": {
+      "effect": "You are keeping one spell going. You can concentrate on only one spell at a time."
+    },
+    "ends": [
+      "You cast another spell that needs concentration.",
+      "You are incapacitated or killed.",
+      "You fail a Constitution save after taking damage: DC 10 or half the damage, whichever is higher."
+    ],
+    "terms": ["concentration"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.dodging",
+    "name": "Dodging",
+    "tone": "helpful",
+    "group": "combat",
+    "summary": {
+      "effect": "Attacks against you have disadvantage if you can see the attacker, and you have advantage on Dexterity saving throws."
+    },
+    "ends": ["The start of your next turn.", "You become incapacitated or your speed drops to 0."],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.hidden",
+    "name": "Hidden",
+    "tone": "helpful",
+    "group": "combat",
+    "summary": {
+      "effect": "Nobody can see you. Attacks against you have disadvantage, and your attacks have advantage."
+    },
+    "ends": [
+      "You make noise, attack, or cast a spell.",
+      "Someone finds you with a Wisdom (Perception) check against your Stealth."
+    ],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.surprised",
+    "name": "Surprised",
+    "tone": "harmful",
+    "group": "combat",
+    "summary": {
+      "effect": "You cannot move or act on your first turn of the combat, and you take no reactions until that turn ends."
+    },
+    "ends": ["The end of your first turn in the combat."],
+    "terms": ["surprised"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.dying",
+    "name": "Dying",
+    "tone": "harmful",
+    "group": "combat",
+    "summary": {
+      "effect": "At 0 hit points you make a death saving throw each turn, DC 10. Three successes stabilize you, three failures kill you. A natural 20 brings you back with 1 hit point; a natural 1 counts as two failures."
+    },
+    "ends": [
+      "Any healing.",
+      "Becoming stable.",
+      "Damage counts as a failure (two on a critical hit)."
+    ],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.stable",
+    "name": "Stable",
+    "tone": "mixed",
+    "group": "combat",
+    "summary": {
+      "effect": "You are at 0 hit points but no longer make death saving throws."
+    },
+    "ends": [
+      "You regain 1 hit point after 1d4 hours.",
+      "Any healing.",
+      "Damage starts death saving throws again."
+    ],
+    "terms": ["stable"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.temporary-hit-points",
+    "name": "Temporary hit points",
+    "tone": "helpful",
+    "group": "combat",
+    "summary": {
+      "effect": "A buffer that is lost before your real hit points. They do not stack: when you gain more, keep the higher number."
+    },
+    "ends": [
+      "Damage uses them up first.",
+      "They end when the source’s duration ends, and a long rest clears them."
+    ],
+    "terms": ["temporary hit points", "temporary hit point"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.cover",
+    "name": "Cover",
+    "tone": "helpful",
+    "group": "combat",
+    "summary": {
+      "effect": "Half cover gives +2 to AC and Dexterity saves, three-quarters cover gives +5. Total cover means you cannot be targeted directly."
+    },
+    "ends": ["Moving out of the cover."],
+    "terms": ["half cover", "three-quarters cover", "total cover"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.inspiration",
+    "name": "Inspiration",
+    "tone": "helpful",
+    "group": "combat",
+    "summary": {
+      "effect": "The DM awards it. Spend it for advantage on one attack roll, saving throw or ability check. You can hold only one, and you may give yours to another player."
+    },
+    "ends": ["Spending it."],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.raging",
+    "name": "Raging",
+    "tone": "helpful",
+    "group": "class",
+    "summary": {
+      "effect": "Bonus damage on Strength melee attacks, resistance to bludgeoning, piercing and slashing damage, and advantage on Strength checks and saves. You cannot cast spells."
+    },
+    "ends": [
+      "One minute passes.",
+      "You are knocked unconscious.",
+      "Your turn ends and you have neither attacked nor taken damage since your last turn."
+    ],
+    "causedBy": ["feature.barbarian.rage"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.blessed",
+    "name": "Blessed",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "Add 1d4 to your attack rolls and saving throws."
+    },
+    "ends": ["Concentration ends or one minute passes."],
+    "causedBy": ["spell.bless"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.baned",
+    "name": "Baned",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "Subtract 1d4 from your attack rolls and saving throws."
+    },
+    "ends": ["Concentration ends or one minute passes."],
+    "causedBy": ["spell.bane"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.hasted",
+    "name": "Hasted",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "Double speed, +2 AC, advantage on Dexterity saves, and one extra limited action each turn."
+    },
+    "ends": ["The caster’s concentration ends. You then become lethargic."],
+    "causedBy": ["spell.haste"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.lethargic",
+    "name": "Lethargic",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "You cannot move or act until after your next turn."
+    },
+    "ends": ["After your next turn."],
+    "causedBy": ["spell.haste"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.slowed",
+    "name": "Slowed",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "Half speed, −2 to AC and Dexterity saves, no reactions, and only limited actions on your turn."
+    },
+    "ends": ["A save at the end of each of your turns.", "The caster’s concentration ends."],
+    "causedBy": ["spell.slow"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.heroism",
+    "name": "Heroism",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "You cannot be frightened and gain temporary hit points at the start of each of your turns."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.heroism"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.shield-of-faith",
+    "name": "Shield of Faith",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "A shimmering field gives you +2 AC."
+    },
+    "ends": ["Concentration ends or 10 minutes pass."],
+    "causedBy": ["spell.shield-of-faith"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.blurred",
+    "name": "Blurred",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "Attacks against you have disadvantage, unless the attacker can see through illusions."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.blur"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.sanctuary",
+    "name": "Sanctuary",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "An attacker must pass a Wisdom save or pick a new target."
+    },
+    "ends": ["You attack or cast a spell that affects an enemy."],
+    "causedBy": ["spell.sanctuary"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.protection-from-evil-and-good",
+    "name": "Protection from Evil and Good",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "Aberrations, celestials, elementals, fey, fiends and undead have disadvantage to attack you, and cannot charm, frighten or possess you."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.protection-from-evil-and-good"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.flying",
+    "name": "Flying",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "You have a flying speed."
+    },
+    "ends": ["The spell ends. You fall if you are still in the air."],
+    "causedBy": ["spell.fly"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.enlarged",
+    "name": "Enlarged",
+    "tone": "helpful",
+    "group": "spell",
+    "summary": {
+      "effect": "One size larger, advantage on Strength checks and saves, and +1d4 weapon damage."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.enlarge-reduce"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.reduced",
+    "name": "Reduced",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "One size smaller, disadvantage on Strength checks and saves, and −1d4 weapon damage."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.enlarge-reduce"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.hexed",
+    "name": "Hexed",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "The caster deals an extra 1d6 necrotic damage on hits against you, and you have disadvantage on checks with one ability the caster chose."
+    },
+    "ends": ["Concentration ends.", "Remove Curse ends it."],
+    "removedBy": ["spell.remove-curse"],
+    "causedBy": ["spell.hex"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.marked",
+    "name": "Marked",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "The caster deals an extra 1d6 damage with weapon hits against you and can track you easily."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.hunters-mark"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.outlined",
+    "name": "Outlined",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "Attacks against you have advantage, and you cannot benefit from being invisible."
+    },
+    "ends": ["Concentration ends."],
+    "causedBy": ["spell.faerie-fire"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.cursed",
+    "name": "Cursed",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "Depends on the curse the caster chose."
+    },
+    "ends": ["The spell’s duration runs out.", "Remove Curse or Greater Restoration ends it."],
+    "removedBy": ["spell.remove-curse", "spell.greater-restoration"],
+    "causedBy": ["spell.bestow-curse"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  },
+  {
+    "kind": "status",
+    "id": "status.diseased",
+    "name": "Diseased",
+    "tone": "harmful",
+    "group": "spell",
+    "summary": {
+      "effect": "Depends on the disease the caster chose."
+    },
+    "ends": [
+      "Lesser Restoration, Heal or Greater Restoration can end it, depending on the disease."
+    ],
+    "removedBy": ["spell.lesser-restoration", "spell.heal", "spell.greater-restoration"],
+    "causedBy": ["spell.contagion"],
+    "ruleset": "5e-2014",
+    "source": "PHB",
+    "srd": false
+  }
+]
