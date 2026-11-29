@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 12:17 — Conditions and effects: linked names
+
+- Effect names like restrained, prone or charmed are now underlined in spell cards, Compendium text and monster stat blocks.
+- Tap one to read what it does and how it ends. Close the sheet to return to the spell.
+- Only the first mention in a card is underlined. In the Compendium the page opens in place.
+- Checks pass.
+
 ## 2026-11-29 12:09 — Conditions and effects: Compendium tab
 
 - The Compendium has a Conditions tab with all 43 effects. Filter by Harmful, Helpful or Mixed.

@@ -444,7 +444,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 - [x] T1: Status data and schema (own words, 2014 only)
 - [x] T2: Conditions tab in the Compendium
-- [ ] T3: Underlined effect names in spell, monster and Compendium text
+- [x] T3: Underlined effect names in spell, monster and Compendium text
 - [ ] T4: Character Conditions and Effects on me open the same pages
 - [ ] T5: Verify at both widths and across themes
 
@@ -492,6 +492,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-29 — M51 T3: Effect names in spell cards, Compendium text and monster stat blocks are underlined and open the effect page in a sheet.
 - 2026-11-29 — M51 T2: Conditions tab in the Compendium with tone chips and pages showing what it does, how it ends, and removers and causes.
 - 2026-11-29 — M51 T1: 43 own-words effect entries (conditions, combat states, spell and class effects) added as a new status kind, with data checks.
 - 2026-11-29 — Planned M51 conditions and effects (Compendium tab, linked names in text) and DM tools M52–M55 as later milestones.

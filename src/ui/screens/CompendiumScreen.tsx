@@ -31,6 +31,7 @@ import { SCHOOLS } from '../../engine/rules2014';
 import type { CreatureDef, Source } from '../../engine/schema';
 import { CompendiumDetail } from '../compendium/CompendiumDetail';
 import { StatusDetail } from '../compendium/StatusDetail';
+import { StatusLinkContext } from '../compendium/status-context';
 import { CompendiumArt } from '../compendium/CompendiumArt';
 import { AddToEncounter, MonsterDetail } from '../compendium/MonsterDetail';
 import { PlanButton } from '../compendium/PlanButton';
@@ -242,258 +243,262 @@ export function CompendiumScreen() {
     ) : undefined;
 
   return (
-    <section
-      className={cx(
-        'compendium mx-auto flex min-w-0 max-w-7xl flex-col gap-4',
-        characterId && 'px-4 py-4 lg:px-6',
-      )}
-    >
-      <header className="flex flex-wrap items-center gap-2">
-        <h1 className="font-display text-xl">Compendium</h1>
-        <Link to={`${base}/reference`} className="ml-auto text-sm text-accent underline">
-          Reference
-        </Link>
-      </header>
-      <div
-        role="group"
-        aria-label="Kinds"
-        className="flex flex-wrap gap-1 rounded-card border border-border bg-surface p-1"
+    <StatusLinkContext.Provider value={{ openStatus: openEntry }}>
+      <section
+        className={cx(
+          'compendium mx-auto flex min-w-0 max-w-7xl flex-col gap-4',
+          characterId && 'px-4 py-4 lg:px-6',
+        )}
       >
-        {COMPENDIUM_TABS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={k === tab}
-            onClick={() => update(switchKind(params, k))}
-            className={cx(
-              'inline-flex min-h-11 items-center rounded-btn border px-3 text-sm',
-              k === tab
-                ? 'border-accent bg-surface-2 font-semibold text-accent'
-                : 'border-transparent text-text-muted hover:bg-surface-2 hover:text-text',
-            )}
-          >
-            {TAB_LABELS[k]}
-          </button>
-        ))}
-      </div>
-      {monsters && packMissing && (
-        <p className="text-sm text-text-muted">
-          Only the free SRD monsters are here.{' '}
-          <Link
-            to={`${base}/settings`}
-            onClick={() => scrollToAnchor('settings-monsters')}
-            className="text-accent underline"
-          >
-            Import your monster pack in Settings
-          </Link>{' '}
-          to add the rest.
-        </p>
-      )}
-
-      <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={17}
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
-            />
-            <input
-              type="search"
-              value={params.get('q') ?? ''}
-              placeholder={`Search ${TAB_LABELS[tab].toLowerCase()}`}
-              aria-label={`Search ${TAB_LABELS[tab].toLowerCase()}`}
-              onChange={(e) => {
-                const next = new URLSearchParams(params);
-                if (e.target.value) next.set('q', e.target.value);
-                else next.delete('q');
-                update(next);
-              }}
-              className={cx(inputClass, 'pl-9')}
-            />
-          </div>
-          {filterable && (
+        <header className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-xl">Compendium</h1>
+          <Link to={`${base}/reference`} className="ml-auto text-sm text-accent underline">
+            Reference
+          </Link>
+        </header>
+        <div
+          role="group"
+          aria-label="Kinds"
+          className="flex flex-wrap gap-1 rounded-card border border-border bg-surface p-1"
+        >
+          {COMPENDIUM_TABS.map((k) => (
             <button
+              key={k}
               type="button"
-              aria-expanded={filtersOpen}
-              aria-controls="compendium-filters"
-              onClick={() => setFiltersOpen(!filtersOpen)}
-              className={cx(chip(filtersOpen), 'shrink-0 gap-2')}
+              aria-pressed={k === tab}
+              onClick={() => update(switchKind(params, k))}
+              className={cx(
+                'inline-flex min-h-11 items-center rounded-btn border px-3 text-sm',
+                k === tab
+                  ? 'border-accent bg-surface-2 font-semibold text-accent'
+                  : 'border-transparent text-text-muted hover:bg-surface-2 hover:text-text',
+              )}
             >
-              <SlidersHorizontal size={16} aria-hidden /> Filters
+              {TAB_LABELS[k]}
             </button>
-          )}
+          ))}
         </div>
-        {!monsters && kind === 'equipment' && (
-          <ChipRow label="Tier">
-            {ITEM_TIERS.filter(
-              (tier) =>
-                all.some((e) => e.kind === 'item' && itemTier(e) === tier) ||
-                filter.tiers?.includes(tier),
-            ).map((tier) => {
-              const pressed = filter.tiers?.includes(tier) ?? false;
-              return (
-                <button
-                  key={tier}
-                  type="button"
-                  data-tier={tier}
-                  aria-pressed={pressed}
-                  onClick={() => update(toggleParam(params, 'tier', tier))}
-                  className="compendium-tier inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-border px-2.5 text-sm hover:bg-surface-2"
-                >
-                  {pressed ? (
-                    <Check size={14} aria-hidden />
-                  ) : (
-                    <span aria-hidden className="tier-dot size-2 rounded-full" />
-                  )}
-                  {TIER_LABELS[tier]}
-                </button>
-              );
-            })}
-          </ChipRow>
+        {monsters && packMissing && (
+          <p className="text-sm text-text-muted">
+            Only the free SRD monsters are here.{' '}
+            <Link
+              to={`${base}/settings`}
+              onClick={() => scrollToAnchor('settings-monsters')}
+              className="text-accent underline"
+            >
+              Import your monster pack in Settings
+            </Link>{' '}
+            to add the rest.
+          </p>
         )}
-        {!monsters && kind === 'conditions' && (
-          <ChipRow label="Kind">
-            {STATUS_TONES.map((tone) => {
-              const pressed = filter.tones?.includes(tone) ?? false;
-              return (
-                <button
-                  key={tone}
-                  type="button"
-                  data-tone={tone}
-                  aria-pressed={pressed}
-                  onClick={() => update(toggleParam(params, 'tone', tone))}
-                  className={chip(pressed)}
-                >
-                  {TONE_LABELS[tone]}
-                </button>
-              );
-            })}
-          </ChipRow>
-        )}
-        {filterable && (
-          <div
-            id="compendium-filters"
-            hidden={!filtersOpen}
-            className={filtersOpen ? 'flex flex-col gap-3 border-t border-border pt-3' : undefined}
-          >
-            {monsters ? (
-              <MonsterFilters all={allMonsters} params={params} update={update} />
-            ) : (
-              <KindFilters kind={kind} all={all} params={params} update={update} />
-            )}
-            {books.length > 1 || chosenBooks?.length ? (
-              <ChipRow label="Books">
-                {[...new Set([...books, ...(chosenBooks ?? [])])].map((book) => (
-                  <button
-                    key={book}
-                    type="button"
-                    aria-pressed={chosenBooks?.includes(book) ?? false}
-                    title={SOURCE_NAMES[book]}
-                    onClick={() => update(toggleParam(params, 'book', book))}
-                    className={chip(chosenBooks?.includes(book) ?? false)}
-                  >
-                    {book}
-                  </button>
-                ))}
-              </ChipRow>
-            ) : null}
-          </div>
-        )}
-        {active.length > 0 && (
-          <div role="group" aria-label="Active filters" className="flex flex-wrap gap-1.5">
-            {active.map(({ key, value, label }) => (
+
+        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                size={17}
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
+              />
+              <input
+                type="search"
+                value={params.get('q') ?? ''}
+                placeholder={`Search ${TAB_LABELS[tab].toLowerCase()}`}
+                aria-label={`Search ${TAB_LABELS[tab].toLowerCase()}`}
+                onChange={(e) => {
+                  const next = new URLSearchParams(params);
+                  if (e.target.value) next.set('q', e.target.value);
+                  else next.delete('q');
+                  update(next);
+                }}
+                className={cx(inputClass, 'pl-9')}
+              />
+            </div>
+            {filterable && (
               <button
                 type="button"
-                key={`${key}:${value}`}
-                aria-label={`Remove filter ${label}`}
-                className={cx(chip(true), 'gap-1')}
-                onClick={() => update(toggleParam(params, key, value))}
+                aria-expanded={filtersOpen}
+                aria-controls="compendium-filters"
+                onClick={() => setFiltersOpen(!filtersOpen)}
+                className={cx(chip(filtersOpen), 'shrink-0 gap-2')}
               >
-                {label} <X size={14} aria-hidden />
+                <SlidersHorizontal size={16} aria-hidden /> Filters
               </button>
-            ))}
+            )}
           </div>
-        )}
-        {campaign && kind !== 'conditions' && (
-          <label className="flex min-h-9 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={allBooks}
-              onChange={(e) => {
-                const next = new URLSearchParams(params);
-                if (e.target.checked) next.set('books', 'all');
-                else next.delete('books');
-                update(next);
-              }}
-              className="size-4 accent-accent"
-            />
-            Show all books
-            {!allBooks && <span className="text-text-muted">(now: {campaign.name}'s books)</span>}
-          </label>
-        )}
-        <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-          <span aria-live="polite">
-            {listed.length} of {total} {TAB_LABELS[tab].toLowerCase()}
-          </span>
-          {hasFilters(params) && (
-            <button
-              type="button"
-              onClick={() => update(clearFilters(params))}
-              className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-btn px-2 text-accent"
+          {!monsters && kind === 'equipment' && (
+            <ChipRow label="Tier">
+              {ITEM_TIERS.filter(
+                (tier) =>
+                  all.some((e) => e.kind === 'item' && itemTier(e) === tier) ||
+                  filter.tiers?.includes(tier),
+              ).map((tier) => {
+                const pressed = filter.tiers?.includes(tier) ?? false;
+                return (
+                  <button
+                    key={tier}
+                    type="button"
+                    data-tier={tier}
+                    aria-pressed={pressed}
+                    onClick={() => update(toggleParam(params, 'tier', tier))}
+                    className="compendium-tier inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-border px-2.5 text-sm hover:bg-surface-2"
+                  >
+                    {pressed ? (
+                      <Check size={14} aria-hidden />
+                    ) : (
+                      <span aria-hidden className="tier-dot size-2 rounded-full" />
+                    )}
+                    {TIER_LABELS[tier]}
+                  </button>
+                );
+              })}
+            </ChipRow>
+          )}
+          {!monsters && kind === 'conditions' && (
+            <ChipRow label="Kind">
+              {STATUS_TONES.map((tone) => {
+                const pressed = filter.tones?.includes(tone) ?? false;
+                return (
+                  <button
+                    key={tone}
+                    type="button"
+                    data-tone={tone}
+                    aria-pressed={pressed}
+                    onClick={() => update(toggleParam(params, 'tone', tone))}
+                    className={chip(pressed)}
+                  >
+                    {TONE_LABELS[tone]}
+                  </button>
+                );
+              })}
+            </ChipRow>
+          )}
+          {filterable && (
+            <div
+              id="compendium-filters"
+              hidden={!filtersOpen}
+              className={
+                filtersOpen ? 'flex flex-col gap-3 border-t border-border pt-3' : undefined
+              }
             >
-              <X size={14} aria-hidden /> Clear filters
-            </button>
+              {monsters ? (
+                <MonsterFilters all={allMonsters} params={params} update={update} />
+              ) : (
+                <KindFilters kind={kind} all={all} params={params} update={update} />
+              )}
+              {books.length > 1 || chosenBooks?.length ? (
+                <ChipRow label="Books">
+                  {[...new Set([...books, ...(chosenBooks ?? [])])].map((book) => (
+                    <button
+                      key={book}
+                      type="button"
+                      aria-pressed={chosenBooks?.includes(book) ?? false}
+                      title={SOURCE_NAMES[book]}
+                      onClick={() => update(toggleParam(params, 'book', book))}
+                      className={chip(chosenBooks?.includes(book) ?? false)}
+                    >
+                      {book}
+                    </button>
+                  ))}
+                </ChipRow>
+              ) : null}
+            </div>
+          )}
+          {active.length > 0 && (
+            <div role="group" aria-label="Active filters" className="flex flex-wrap gap-1.5">
+              {active.map(({ key, value, label }) => (
+                <button
+                  type="button"
+                  key={`${key}:${value}`}
+                  aria-label={`Remove filter ${label}`}
+                  className={cx(chip(true), 'gap-1')}
+                  onClick={() => update(toggleParam(params, key, value))}
+                >
+                  {label} <X size={14} aria-hidden />
+                </button>
+              ))}
+            </div>
+          )}
+          {campaign && kind !== 'conditions' && (
+            <label className="flex min-h-9 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={allBooks}
+                onChange={(e) => {
+                  const next = new URLSearchParams(params);
+                  if (e.target.checked) next.set('books', 'all');
+                  else next.delete('books');
+                  update(next);
+                }}
+                className="size-4 accent-accent"
+              />
+              Show all books
+              {!allBooks && <span className="text-text-muted">(now: {campaign.name}'s books)</span>}
+            </label>
+          )}
+          <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+            <span aria-live="polite">
+              {listed.length} of {total} {TAB_LABELS[tab].toLowerCase()}
+            </span>
+            {hasFilters(params) && (
+              <button
+                type="button"
+                onClick={() => update(clearFilters(params))}
+                className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-btn px-2 text-accent"
+              >
+                <X size={14} aria-hidden /> Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div
+          ref={columns}
+          data-inline-detail={inlineDetail && Boolean(shown)}
+          className="compendium-columns grid min-w-0 gap-5"
+        >
+          <ResultList
+            key={listKey}
+            results={listed}
+            group={group}
+            selected={shown?.id}
+            onOpen={openEntry}
+          />
+          {inlineDetail && shown && (
+            <aside
+              ref={readingPanel}
+              tabIndex={-1}
+              aria-label="Compendium entry"
+              className="sticky top-[calc(var(--character-header-height,0px)+16px)] max-h-[calc(100dvh-var(--character-header-height,0px)-32px)] self-start overflow-y-auto rounded-card border border-border bg-surface p-4"
+            >
+              <button
+                type="button"
+                aria-label="Close entry"
+                onClick={closeEntry}
+                className="absolute top-2 right-2 grid size-11 place-items-center rounded-btn text-text-muted hover:text-text"
+              >
+                <X size={20} aria-hidden />
+              </button>
+              {detail}
+            </aside>
           )}
         </div>
-      </div>
-
-      <div
-        ref={columns}
-        data-inline-detail={inlineDetail && Boolean(shown)}
-        className="compendium-columns grid min-w-0 gap-5"
-      >
-        <ResultList
-          key={listKey}
-          results={listed}
-          group={group}
-          selected={shown?.id}
-          onOpen={openEntry}
-        />
-        {inlineDetail && shown && (
-          <aside
-            ref={readingPanel}
-            tabIndex={-1}
-            aria-label="Compendium entry"
-            className="sticky top-[calc(var(--character-header-height,0px)+16px)] max-h-[calc(100dvh-var(--character-header-height,0px)-32px)] self-start overflow-y-auto rounded-card border border-border bg-surface p-4"
+        {!inlineDetail && (
+          <Sheet
+            open={!!shown}
+            onOpenChange={(next) => !next && closeEntry()}
+            title={shown?.name ?? 'Entry'}
+            className="compendium-sheet max-h-[92dvh] sm:w-xl"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              listOpener.current?.focus({ preventScroll: true });
+            }}
           >
-            <button
-              type="button"
-              aria-label="Close entry"
-              onClick={closeEntry}
-              className="absolute top-2 right-2 grid size-11 place-items-center rounded-btn text-text-muted hover:text-text"
-            >
-              <X size={20} aria-hidden />
-            </button>
             {detail}
-          </aside>
+          </Sheet>
         )}
-      </div>
-      {!inlineDetail && (
-        <Sheet
-          open={!!shown}
-          onOpenChange={(next) => !next && closeEntry()}
-          title={shown?.name ?? 'Entry'}
-          className="compendium-sheet max-h-[92dvh] sm:w-xl"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            listOpener.current?.focus({ preventScroll: true });
-          }}
-        >
-          {detail}
-        </Sheet>
-      )}
-    </section>
+      </section>
+    </StatusLinkContext.Provider>
   );
 }
 

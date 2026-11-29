@@ -33,3 +33,23 @@ test('conditions tab: filter, read Poisoned, follow a spell', async ({ page, isM
   await expect(page).toHaveURL(/entry=spell\.lesser-restoration/);
   await noOverflow(page);
 });
+
+test('spell card: tap an underlined effect, read it, close back to the spell', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('omnidnd.sample', '1'));
+  await page.goto('/characters/the-fool/spells');
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^Faerie Fire/ })
+    .click();
+  const link = page.locator('button[data-status="status.invisible"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  await link.click();
+  const sheet = page.getByRole('dialog', { name: 'Invisible', exact: true });
+  await expect(sheet.getByText('How it ends')).toBeVisible();
+  await expect(sheet.getByRole('link', { name: 'Open in Compendium' })).toBeVisible();
+  await noOverflow(page);
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(link).toBeVisible();
+});

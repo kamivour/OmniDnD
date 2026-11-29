@@ -4,6 +4,7 @@ import type { AttackView, FeatureView, SpellView } from '../fixtures/the-fool';
 import { schoolIconId, signed, spellLevelLabel } from '../format';
 import { SPELL_TYPES } from '../spellTypes';
 import { cx } from '../cx';
+import { statusTextRenderer } from '../compendium/status-render';
 import { CostBadge, ConcBadge } from './CostBadge';
 import { Icon } from './Icon';
 import { PipRow } from './PipRow';
@@ -18,6 +19,7 @@ function Card({
   header,
   lines,
   footer,
+  linkEffects = false,
 }: {
   iconId: string;
   fallbackIconId?: string;
@@ -26,7 +28,10 @@ function Card({
   header: ReactNode;
   lines: readonly string[];
   footer?: ReactNode;
+  /** Underline effect names (Restrained, Prone...) and open their pages. */
+  linkEffects?: boolean;
 }) {
+  const text = linkEffects ? statusTextRenderer() : undefined;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-start gap-3">
@@ -41,7 +46,7 @@ function Card({
       </div>
       {lines.map((line) => (
         <p key={line} className="text-text">
-          {line}
+          {text ? text(line) : line}
         </p>
       ))}
       {footer}
@@ -111,6 +116,7 @@ export function SpellCard({
       source={spell.source}
       header={header}
       lines={spell.lines}
+      linkEffects
       footer={links ? <ExternalLinkRow href={spell.url} label="D&D Beyond" /> : undefined}
     />
   );

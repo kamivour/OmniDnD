@@ -3,6 +3,7 @@ import { itemTier, type CatalogEntry } from '../../engine/catalog';
 import { SOURCE_NAMES } from '../../engine/calc/campaign-rules';
 import { registry } from '../../data/registry';
 import { entryFacts, type EntryFacts } from './compendium-facts';
+import { statusTextRenderer } from './status-render';
 import { Markdown } from '../components/Markdown';
 import { inputClass } from '../components/fields';
 import { cx } from '../cx';
@@ -36,6 +37,7 @@ export function CompendiumDetail({
   titleInSheet?: boolean;
 }) {
   const [baseId, setBaseId] = useState('');
+  const text = statusTextRenderer();
   const summary = entry.summary;
   const equipment = entry.kind === 'item' ? equipmentProfile(entry, registry, baseId) : undefined;
   const { facts, lists } = entryFacts(entry, registry, baseId);
@@ -120,11 +122,11 @@ export function CompendiumDetail({
       )}
       {summary && (
         <Section title="Summary">
-          <p>{summary.effect}</p>
+          <p>{text(summary.effect)}</p>
           {SUMMARY_LABELS.map(([key, label]) =>
             summary[key] ? (
               <p key={key}>
-                <span className="font-semibold">{label}:</span> {summary[key]}
+                <span className="font-semibold">{label}:</span> {text(summary[key])}
               </p>
             ) : null,
           )}
@@ -138,7 +140,7 @@ export function CompendiumDetail({
               : 'Rules text (SRD 5.1)'
           }
         >
-          <Markdown text={entry.fullText} />
+          <Markdown text={entry.fullText} renderText={text} />
         </Section>
       ) : (
         !summary &&

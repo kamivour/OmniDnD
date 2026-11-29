@@ -8,6 +8,7 @@ import { cx } from '../cx';
 import { CompendiumArt } from './CompendiumArt';
 import { Section } from './CompendiumDetail';
 import { STATUS_GROUP_LABELS, TONE_LABELS } from './compendium-model';
+import { statusTextRenderer } from './status-render';
 import { causedByIds } from './status-model';
 
 const FIRST = 12;
@@ -34,6 +35,7 @@ export function StatusDetail({
   registry?: Registry;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const text = statusTextRenderer([status.id]);
   const condition = status.conditionId ? registry.get('condition', status.conditionId) : undefined;
   const causes = useMemo(() => causedByIds(status, registry), [status, registry]);
   const shownCauses = showAll ? causes : causes.slice(0, FIRST);
@@ -58,15 +60,15 @@ export function StatusDetail({
       </header>
       <Section title={condition ? 'What it does (SRD 5.1)' : 'What it does'}>
         {condition?.fullText ? (
-          <Markdown text={condition.fullText} />
+          <Markdown text={condition.fullText} renderText={text} />
         ) : (
-          <p>{status.summary?.effect}</p>
+          <p>{status.summary && text(status.summary.effect)}</p>
         )}
       </Section>
       <Section title="How it ends">
         <ul className="flex list-disc flex-col gap-1 pl-5">
           {status.ends.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>{text(line)}</li>
           ))}
         </ul>
       </Section>

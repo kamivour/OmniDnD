@@ -3,6 +3,7 @@ import { syncConfig } from './sync/config';
 import { BrowserRouter, Route, Routes, useMatch } from 'react-router';
 import { CHARACTER_LINK_PATH } from './sync/character-links';
 import { ToastProvider } from './ui/components/ToastProvider';
+import { StatusLinksHost } from './ui/compendium/StatusLinksHost';
 import { AppFrame } from './ui/layout/AppFrame';
 import { HubFrame } from './ui/layout/HubFrame';
 import { NAV } from './ui/layout/nav';
@@ -101,77 +102,82 @@ export function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
-        <WorkspaceOrSharedCopy>
-          <MotionPreference />
-          <AmbientLayer />
-          <PressEffects />
-          {SyncHost && syncConfig && (
-            <Suspense fallback={null}>
-              <SyncHost config={syncConfig} />
-            </Suspense>
-          )}
-          <TourHost />
-          <UpdateBanner />
-          <Routes>
-            <Route element={<HubFrame />}>
-              <Route index element={<CampaignsScreen />} />
-              <Route path="campaigns/new" element={<CampaignSetupScreen />} />
-              <Route path="campaigns/:campaignId/settings" element={<CampaignSetupScreen />} />
-              <Route path="campaigns/:campaignId/party" element={<PartyScreen />} />
-              <Route path="campaigns/:campaignId/characters/new" element={<NewCharacterScreen />} />
-              <Route path="reference" element={<ReferenceScreen />} />
-              <Route path="settings" element={<SettingsScreen />} />
-              <Route path="profile" element={<ProfileScreen />} />
-              <Route path="reset-password" element={<ResetPasswordScreen />} />
-              <Route path="join/:code" element={<JoinScreen />} />
-              <Route path="join" element={<JoinScreen />} />
-              <Route path="reference/credits" element={<CreditsScreen />} />
-              <Route path="reference/tools" element={<ToolsScreen />} />
-              <Route path="compendium" element={<CompendiumScreen />} />
-              <Route path="*" element={<PlaceholderScreen title="Not found" />} />
-            </Route>
-            <Route
-              path="characters/:characterId/print"
-              element={
-                <Suspense fallback={null}>
-                  <PrintScreen />
-                </Suspense>
-              }
-            />
-            <Route path="characters/:characterId" element={<AppFrame />}>
-              <Route index element={<DashboardScreen />} />
-              <Route path="sheet" element={<CharacterSheetScreen />} />
-              <Route path="combat" element={<CombatScreen />} />
-              <Route path="spells" element={<SpellbookScreen />} />
-              <Route path="explore" element={<ExplorationScreen />} />
-              <Route path="inventory" element={<InventoryScreen />} />
-              <Route path="features" element={<FeaturesScreen />} />
-              <Route path="journal" element={<JournalScreen />} />
-              <Route path="todo" element={<TodoScreen />} />
-              <Route path="companions" element={<CompanionsScreen />} />
-              <Route path="reference" element={<ReferenceScreen />} />
-              <Route path="settings" element={<SettingsScreen />} />
-              <Route path="profile" element={<ProfileScreen />} />
-              {NAV.filter((n) => !BUILT.has(n.to)).map((n) => (
+        <StatusLinksHost>
+          <WorkspaceOrSharedCopy>
+            <MotionPreference />
+            <AmbientLayer />
+            <PressEffects />
+            {SyncHost && syncConfig && (
+              <Suspense fallback={null}>
+                <SyncHost config={syncConfig} />
+              </Suspense>
+            )}
+            <TourHost />
+            <UpdateBanner />
+            <Routes>
+              <Route element={<HubFrame />}>
+                <Route index element={<CampaignsScreen />} />
+                <Route path="campaigns/new" element={<CampaignSetupScreen />} />
+                <Route path="campaigns/:campaignId/settings" element={<CampaignSetupScreen />} />
+                <Route path="campaigns/:campaignId/party" element={<PartyScreen />} />
                 <Route
-                  key={n.to}
-                  path={n.to}
-                  element={
-                    <PlaceholderScreen
-                      title={n.label}
-                      milestone={n.milestone ?? 'later'}
-                      phase={n.phase}
-                    />
-                  }
+                  path="campaigns/:campaignId/characters/new"
+                  element={<NewCharacterScreen />}
                 />
-              ))}
-              <Route path="reference/credits" element={<CreditsScreen />} />
-              <Route path="reference/tools" element={<ToolsScreen />} />
-              <Route path="compendium" element={<CompendiumScreen />} />
-              <Route path="*" element={<PlaceholderScreen title="Not found" />} />
-            </Route>
-          </Routes>
-        </WorkspaceOrSharedCopy>
+                <Route path="reference" element={<ReferenceScreen />} />
+                <Route path="settings" element={<SettingsScreen />} />
+                <Route path="profile" element={<ProfileScreen />} />
+                <Route path="reset-password" element={<ResetPasswordScreen />} />
+                <Route path="join/:code" element={<JoinScreen />} />
+                <Route path="join" element={<JoinScreen />} />
+                <Route path="reference/credits" element={<CreditsScreen />} />
+                <Route path="reference/tools" element={<ToolsScreen />} />
+                <Route path="compendium" element={<CompendiumScreen />} />
+                <Route path="*" element={<PlaceholderScreen title="Not found" />} />
+              </Route>
+              <Route
+                path="characters/:characterId/print"
+                element={
+                  <Suspense fallback={null}>
+                    <PrintScreen />
+                  </Suspense>
+                }
+              />
+              <Route path="characters/:characterId" element={<AppFrame />}>
+                <Route index element={<DashboardScreen />} />
+                <Route path="sheet" element={<CharacterSheetScreen />} />
+                <Route path="combat" element={<CombatScreen />} />
+                <Route path="spells" element={<SpellbookScreen />} />
+                <Route path="explore" element={<ExplorationScreen />} />
+                <Route path="inventory" element={<InventoryScreen />} />
+                <Route path="features" element={<FeaturesScreen />} />
+                <Route path="journal" element={<JournalScreen />} />
+                <Route path="todo" element={<TodoScreen />} />
+                <Route path="companions" element={<CompanionsScreen />} />
+                <Route path="reference" element={<ReferenceScreen />} />
+                <Route path="settings" element={<SettingsScreen />} />
+                <Route path="profile" element={<ProfileScreen />} />
+                {NAV.filter((n) => !BUILT.has(n.to)).map((n) => (
+                  <Route
+                    key={n.to}
+                    path={n.to}
+                    element={
+                      <PlaceholderScreen
+                        title={n.label}
+                        milestone={n.milestone ?? 'later'}
+                        phase={n.phase}
+                      />
+                    }
+                  />
+                ))}
+                <Route path="reference/credits" element={<CreditsScreen />} />
+                <Route path="reference/tools" element={<ToolsScreen />} />
+                <Route path="compendium" element={<CompendiumScreen />} />
+                <Route path="*" element={<PlaceholderScreen title="Not found" />} />
+              </Route>
+            </Routes>
+          </WorkspaceOrSharedCopy>
+        </StatusLinksHost>
       </ToastProvider>
     </BrowserRouter>
   );
