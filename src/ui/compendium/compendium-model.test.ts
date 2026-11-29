@@ -68,3 +68,13 @@ describe('compendium URL state', () => {
     expect(titleCase('animal-handling')).toBe('Animal Handling');
   });
 });
+
+describe('conditions tab', () => {
+  it('reads the tone filter only on the conditions tab', async () => {
+    const { readQuery, hasFilters } = await import('./compendium-model');
+    const q = readQuery(new URLSearchParams('kind=conditions&tone=harmful'));
+    expect(q.filter.tones).toEqual(['harmful']);
+    expect(hasFilters(new URLSearchParams('kind=conditions&tone=harmful'))).toBe(true);
+    expect(readQuery(new URLSearchParams('kind=spells&tone=harmful')).filter.tones).toBeUndefined();
+  });
+});

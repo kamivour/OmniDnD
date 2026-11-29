@@ -30,6 +30,7 @@ import { MONSTER_SOURCES, SOURCE_NAMES, entryBooks } from '../../engine/calc/cam
 import { SCHOOLS } from '../../engine/rules2014';
 import type { CreatureDef, Source } from '../../engine/schema';
 import { CompendiumDetail } from '../compendium/CompendiumDetail';
+import { StatusDetail } from '../compendium/StatusDetail';
 import { CompendiumArt } from '../compendium/CompendiumArt';
 import { AddToEncounter, MonsterDetail } from '../compendium/MonsterDetail';
 import { PlanButton } from '../compendium/PlanButton';
@@ -38,7 +39,9 @@ import { equipmentBases, equipmentProfile } from '../compendium/equipment-refere
 import {
   COMPENDIUM_TABS,
   TAB_LABELS,
+  STATUS_TONES,
   TIER_LABELS,
+  TONE_LABELS,
   TYPE_LABELS,
   TYPE_NAMES,
   clearFilters,
@@ -132,7 +135,10 @@ export function CompendiumScreen() {
     () =>
       monsters
         ? []
-        : catalogEntries(registry, kind).filter((e) => !scope || campaignAllows(scope, e)),
+        : catalogEntries(registry, kind).filter(
+            // Effects are rules everyone needs: books never hide them.
+            (e) => !scope || e.kind === 'status' || campaignAllows(scope, e),
+          ),
     [kind, scope, monsters],
   );
   // Monsters (M50): the SRD stat blocks plus a loaded pack, in the campaign's books.
@@ -213,24 +219,27 @@ export function CompendiumScreen() {
   };
 
   const listKey = [...params.entries()].filter(([k]) => k !== 'entry').join('&');
-  const detail = open ? (
-    <CompendiumDetail
-      key={open.id}
-      entry={open}
-      onOpen={openEntry}
-      action={characterId && <PlanButton characterId={characterId} entryId={open.id} />}
-      titleInSheet={!inlineDetail}
-    />
-  ) : openMonster ? (
-    <MonsterDetail
-      key={openMonster.id}
-      creature={openMonster}
-      action={
-        characterId && <AddToEncounter characterId={characterId} creatureId={openMonster.id} />
-      }
-      titleInSheet={!inlineDetail}
-    />
-  ) : undefined;
+  const detail =
+    open?.kind === 'status' ? (
+      <StatusDetail key={open.id} status={open} onOpen={openEntry} titleInSheet={!inlineDetail} />
+    ) : open ? (
+      <CompendiumDetail
+        key={open.id}
+        entry={open}
+        onOpen={openEntry}
+        action={characterId && <PlanButton characterId={characterId} entryId={open.id} />}
+        titleInSheet={!inlineDetail}
+      />
+    ) : openMonster ? (
+      <MonsterDetail
+        key={openMonster.id}
+        creature={openMonster}
+        action={
+          characterId && <AddToEncounter characterId={characterId} creatureId={openMonster.id} />
+        }
+        titleInSheet={!inlineDetail}
+      />
+    ) : undefined;
 
   return (
     <section
@@ -343,6 +352,25 @@ export function CompendiumScreen() {
             })}
           </ChipRow>
         )}
+        {!monsters && kind === 'conditions' && (
+          <ChipRow label="Kind">
+            {STATUS_TONES.map((tone) => {
+              const pressed = filter.tones?.includes(tone) ?? false;
+              return (
+                <button
+                  key={tone}
+                  type="button"
+                  data-tone={tone}
+                  aria-pressed={pressed}
+                  onClick={() => update(toggleParam(params, 'tone', tone))}
+                  className={chip(pressed)}
+                >
+                  {TONE_LABELS[tone]}
+                </button>
+              );
+            })}
+          </ChipRow>
+        )}
         {filterable && (
           <div
             id="compendium-filters"
@@ -387,7 +415,7 @@ export function CompendiumScreen() {
             ))}
           </div>
         )}
-        {campaign && (
+        {campaign && kind !== 'conditions' && (
           <label className="flex min-h-9 items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -533,7 +561,11 @@ function ResultList({
                       </span>
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-xs text-text-muted">
-                      {entry.kind === 'creature' ? entryBooks(entry).join(' · ') : entry.source}
+                      {entry.kind === 'creature'
+                        ? entryBooks(entry).join(' · ')
+                        : entry.kind === 'status'
+                          ? null
+                          : entry.source}
                       <ChevronRight size={14} aria-hidden />
                     </span>
                   </button>

@@ -162,6 +162,39 @@ export function itemArt(item: ItemDef, previewBase?: ItemDef) {
   };
 }
 
+/** Fallback icons for effects; the rest use the orb (spell effects) or the medal. */
+const STATUS_ICONS: Record<string, string> = {
+  blinded: 'catalog.eye',
+  invisible: 'catalog.eye',
+  hidden: 'catalog.eye',
+  outlined: 'catalog.eye',
+  poisoned: 'catalog.potion',
+  diseased: 'catalog.potion',
+  grappled: 'catalog.net',
+  restrained: 'catalog.net',
+  dying: 'catalog.heart',
+  stable: 'catalog.heart',
+  'temporary-hit-points': 'catalog.heart',
+  cover: 'catalog.shield',
+  dodging: 'catalog.shield',
+  'shield-of-faith': 'catalog.shield',
+  concentrating: 'catalog.orb',
+  raging: 'catalog.fist',
+  stunned: 'catalog.fist',
+  charmed: 'catalog.mask',
+  frightened: 'catalog.mask',
+  prone: 'catalog.boots',
+  slowed: 'catalog.boots',
+  hasted: 'catalog.boots',
+  flying: 'catalog.cloak',
+  surprised: 'catalog.dice',
+  inspiration: 'catalog.medal',
+  cursed: 'catalog.moon',
+  hexed: 'catalog.moon',
+  paralyzed: 'catalog.net',
+  unconscious: 'catalog.moon',
+};
+
 export function entryArt(entry: CatalogEntry, previewBase?: ItemDef) {
   if (entry.kind === 'item') return itemArt(entry, previewBase);
   let fallback: string;
@@ -174,6 +207,11 @@ export function entryArt(entry: CatalogEntry, previewBase?: ItemDef) {
       break;
     case 'feature':
       fallback = featIcons.get(entry.id) ?? 'catalog.medal';
+      break;
+    case 'status':
+      fallback =
+        STATUS_ICONS[entry.id.slice('status.'.length)] ??
+        (entry.group === 'spell' ? 'catalog.orb' : 'catalog.medal');
       break;
     case 'race':
       fallback = /dragon/i.test(entry.name)

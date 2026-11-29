@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 12:09 — Conditions and effects: Compendium tab
+
+- The Compendium has a Conditions tab with all 43 effects. Filter by Harmful, Helpful or Mixed.
+- Each page says what the effect does, how it ends, which spells remove it and which spells cause it.
+- Conditions and effects also show up in Find. Underlined names inside spell text come next.
+- Checks pass.
+
 ## 2026-11-29 12:03 — Conditions and effects: data
 
 - 43 conditions and effects now exist as data: the 15 conditions, combat states like Dodging and Dying, and spell effects like Hasted.

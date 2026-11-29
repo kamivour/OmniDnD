@@ -218,7 +218,7 @@ function components({ components: value }: SpellDef): string {
     .join(', ');
 }
 
-function spellLines({ summary, fullText }: SpellDef): string[] {
+export function spellLines({ summary, fullText }: SpellDef): string[] {
   if (!summary) return fullText?.split(/\n\s*\n/).filter(Boolean) ?? [];
   const lines = [summary.effect];
   for (const [key, label] of [

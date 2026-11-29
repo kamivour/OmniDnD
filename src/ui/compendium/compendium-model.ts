@@ -25,6 +25,18 @@ export const KIND_LABELS: Record<CatalogKind, string> = {
   conditions: 'Conditions',
 };
 
+/** Conditions-tab tone chips. */
+export const STATUS_TONES = [
+  'harmful',
+  'helpful',
+  'mixed',
+] as const satisfies readonly StatusDef['tone'][];
+export const TONE_LABELS: Record<StatusDef['tone'], string> = {
+  harmful: 'Harmful',
+  helpful: 'Helpful',
+  mixed: 'Mixed',
+};
+
 /** Conditions-tab group headings. */
 export const STATUS_GROUP_LABELS: Record<StatusDef['group'], string> = {
   condition: 'Conditions',
@@ -144,6 +156,10 @@ export function readQuery(params: URLSearchParams): CompendiumQuery {
     const types = pick(list(params, 'type'), ITEM_TYPES);
     if (types.length) filter.types = types;
   }
+  if (kind === 'conditions') {
+    const tones = pick(list(params, 'tone'), STATUS_TONES);
+    if (tones.length) filter.tones = tones;
+  }
   const entryId = params.get('entry') ?? undefined;
   return { kind, filter, ...(entryId && { entryId }), allBooks: params.get('books') === 'all' };
 }
@@ -178,6 +194,7 @@ export function hasFilters(params: URLSearchParams): boolean {
     'class',
     'tier',
     'type',
+    'tone',
     'book',
     'crmin',
     'crmax',
@@ -200,6 +217,7 @@ export function clearFilters(params: URLSearchParams): URLSearchParams {
 export function groupLabel(entry: CatalogEntry): string {
   if (entry.kind === 'spell') return entry.level === 0 ? 'Cantrips' : `Level ${entry.level}`;
   if (entry.kind === 'item') return TIER_LABELS[itemTier(entry)];
+  if (entry.kind === 'status') return STATUS_GROUP_LABELS[entry.group];
   return '';
 }
 
@@ -232,7 +250,7 @@ export function rowMeta(entry: CatalogEntry, className?: (id: string) => string)
     case 'feature':
       return 'Feat';
     case 'status':
-      return STATUS_GROUP_LABELS[entry.group];
+      return TONE_LABELS[entry.tone];
   }
 }
 
