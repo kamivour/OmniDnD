@@ -9,6 +9,14 @@ import { useCharacter } from '../hooks/useCharacter';
 import { EffectEditor, type EffectEditorRequest } from './EffectEditor';
 import { effectTimingText, remainingEffectTime } from './effects-model';
 import { RollReminders } from './RollReminders';
+import { StatusLink } from '../compendium/StatusText';
+import { statusForEffect } from '../compendium/status-model';
+
+/** The effect's name, opening its Compendium page when the app has one for it. */
+function EffectName({ effect }: { effect: { name: string; sourceId?: string | undefined } }) {
+  const status = statusForEffect(effect);
+  return status ? <StatusLink statusId={status.id}>{effect.name}</StatusLink> : effect.name;
+}
 
 /** Concentration is the caster's state; this list contains only effects on this character. */
 export function LiveEffects() {
@@ -84,7 +92,9 @@ export function LiveEffects() {
                 className="flex min-w-0 items-center gap-2 rounded-card border border-magic/60 bg-surface px-3 py-1"
               >
                 <div className="min-w-0 flex-1 text-sm">
-                  <p className="wrap-anywhere text-text">{effect.name}</p>
+                  <p className="wrap-anywhere text-text">
+                    <EffectName effect={effect} />
+                  </p>
                   <p className="text-xs text-magic">
                     {effectTimingText(effect, live)}
                     {effect.concentration && ' · Your concentration'}

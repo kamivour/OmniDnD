@@ -53,3 +53,22 @@ test('spell card: tap an underlined effect, read it, close back to the spell', a
   await expect(sheet).toHaveCount(0);
   await expect(link).toBeVisible();
 });
+
+test('home: a listed condition opens its page', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('omnidnd.sample', '1'));
+  await page.goto('/characters/the-fool');
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: 'Edit conditions', exact: true })
+    .click();
+  await page.getByRole('checkbox', { name: 'stunned', exact: true }).check();
+  await page.keyboard.press('Escape');
+  await page
+    .getByRole('region', { name: 'Conditions', exact: true })
+    .locator('button[data-status="status.stunned"]')
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Stunned', exact: true });
+  await expect(sheet.getByText('How it ends')).toBeVisible();
+  await sheet.getByRole('link', { name: 'Open in Compendium' }).click();
+  await expect(page).toHaveURL(/compendium\?kind=conditions&entry=status\.stunned/);
+});

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-29 12:20 — Conditions and effects: Home links
+
+- On Home, condition names and active effects like Bless or Shield of Faith are now links to their effect page.
+- Exhaustion is a link too. Nothing about your character changes when you open one.
+- Effects you typed yourself stay plain text.
+- Checks pass.
+
 ## 2026-11-29 12:17 — Conditions and effects: linked names
 
 - Effect names like restrained, prone or charmed are now underlined in spell cards, Compendium text and monster stat blocks.

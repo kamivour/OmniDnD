@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '../../data/registry';
 import { allStatuses } from './status-links';
-import { causedByIds } from './status-model';
+import { causedByIds, statusForEffect } from './status-model';
 
 const status = (id: string) => allStatuses().find((s) => s.id === id)!;
 
@@ -21,5 +21,13 @@ describe('causedByIds', () => {
     const poisoned = status('status.poisoned');
     const ids = causedByIds(poisoned, registry);
     for (const id of poisoned.removedBy ?? []) expect(ids).not.toContain(id);
+  });
+});
+
+describe('statusForEffect', () => {
+  it('finds the page for an effect by its source spell or its name', () => {
+    expect(statusForEffect({ name: 'Bless', sourceId: 'spell.bless' })?.id).toBe('status.blessed');
+    expect(statusForEffect({ name: 'Shield of Faith' })?.id).toBe('status.shield-of-faith');
+    expect(statusForEffect({ name: 'Homebrew aura' })).toBeUndefined();
   });
 });

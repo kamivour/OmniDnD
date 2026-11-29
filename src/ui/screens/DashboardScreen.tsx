@@ -1,3 +1,4 @@
+import { StatusLink } from '../compendium/StatusText';
 import { useState } from 'react';
 import { registry } from '../../data/registry';
 import { ABILITIES } from '../../engine/calc/abilities';
@@ -94,7 +95,9 @@ export function DashboardScreen() {
                     const summary = registry.get('condition', `condition.${condition}`).summary;
                     return (
                       <li key={condition} className="text-sm text-text">
-                        <span className="capitalize">{condition}</span>
+                        <span className="capitalize">
+                          <StatusLink statusId={`status.${condition}`}>{condition}</StatusLink>
+                        </span>
                         {summary && (
                           <span className="block wrap-anywhere text-xs text-text-muted">
                             {summary.effect}
@@ -113,7 +116,10 @@ export function DashboardScreen() {
                   })}
                 </ul>
               )}
-              <p className="text-sm text-text-muted">Exhaustion (2014): {state.live.exhaustion}</p>
+              <p className="text-sm text-text-muted">
+                <StatusLink statusId="status.exhaustion">Exhaustion</StatusLink> (2014):{' '}
+                {state.live.exhaustion}
+              </p>
               {state.live.exhaustion > 0 && (
                 <ol
                   aria-label="Exhaustion effects"
