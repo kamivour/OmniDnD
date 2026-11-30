@@ -1,6 +1,44 @@
 import { expect, test } from './fixtures';
 import { importReview, reviewFile, reviewState, saved } from './review-fixtures';
 
+test('Expertise on a skill a feature grants can be unticked, and Verify then clears', async ({
+  page,
+}) => {
+  // Regression: the Skill Expertise box was locked when the skill came from a feature pick.
+  const file = reviewFile('granted-expertise');
+  file.build.proficiencies.skills = file.build.proficiencies.skills.filter(
+    (id) => id !== 'insight' && id !== 'athletics',
+  );
+  file.build.proficiencyPicks = {
+    ...file.build.proficiencyPicks,
+    'feature.skill-versatility': { skills: ['insight', 'athletics'] },
+  };
+  file.build.proficiencies.expertise = [...file.build.proficiencies.expertise, 'insight'];
+  await importReview(page, file, 'sheet');
+  const main = page.getByRole('main');
+  const verify = page.getByRole('dialog', { name: 'Verify character' });
+  await main.getByRole('button', { name: 'Verify character' }).click();
+  await expect(
+    verify.getByText(/Expertise saved \(.*Insight\), but your classes give 2/),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await main.getByRole('button', { name: 'Edit character', exact: true }).click();
+  const form = main.getByRole('form', { name: 'Edit character build' });
+  const insight = form
+    .getByRole('group', { name: 'Skill Expertise' })
+    .getByRole('checkbox', { name: 'Insight', exact: true });
+  await expect(insight).toBeChecked();
+  await expect(insight).toBeEnabled();
+  await insight.uncheck();
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await saved(page);
+  expect((await reviewState(page, file.build.id)).build.proficiencies.expertise).not.toContain(
+    'insight',
+  );
+  await main.getByRole('button', { name: 'Verify character' }).click();
+  await expect(verify.getByText(/Expertise saved/)).toHaveCount(0);
+});
+
 test('changing a saved skill protects dependent expertise and succeeds after repicking it', async ({
   page,
 }) => {

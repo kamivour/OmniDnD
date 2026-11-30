@@ -492,6 +492,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-11-30 — Review fix: Verify findings now name the problem and the exact fix; Expertise on a feature-granted skill can be unticked again.
 - 2026-11-30 — Review fix: skill breakdowns name each expertise source; View only gets a read-only Verify and shows item names instead of ids.
 - 2026-11-29 — M51 T5: Checked both widths and three themes; added e2e for the Conditions tab and effect links, QA items, schema notes and decisions. M51 done.
 - 2026-11-29 — M51 T4: Home Conditions and Effects on you list names open the same effect pages. Links only, no change to character state.

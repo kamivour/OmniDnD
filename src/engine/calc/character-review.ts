@@ -45,6 +45,9 @@ export interface ReviewFinding {
   route: (typeof REVIEW_GROUPS)[number][1] | 'todo' | 'combat';
 }
 
+/** Findings say what is wrong in the title and how to fix it in the detail. */
+const EDIT = 'Sheet › Edit character';
+
 type ReviewContext = CharacterState & { sheet: Sheet; registry: Registry };
 type AddFinding = (
   id: string,
@@ -65,7 +68,7 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       `base-scores:${index}`,
       'review',
       issue,
-      'The campaign may have changed its score method or allowed a custom roll. Review the saved base scores.',
+      `Fix: correct the base scores in ${EDIT}. Leave them if your DM allowed this method or roll.`,
     );
 
   const originIds = [
@@ -81,8 +84,8 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       add(
         `origin:${id}`,
         'review',
-        `Review ${row?.name ?? id}`,
-        'This origin or class is missing from the catalogue or its source is disabled in this campaign.',
+        `${row?.name ?? id} is not available in this campaign`,
+        `Its book is turned off in the campaign, or the app does not have it. Fix: turn the book on in the campaign settings, or pick another option in ${EDIT}.`,
       );
   }
 
@@ -91,8 +94,8 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
     add(
       'subrace-parent',
       'review',
-      `${race.name} does not match the selected race`,
-      'Check the race and subrace pairing on the Sheet.',
+      `Subrace ${race.name} does not belong to the saved race`,
+      `Fix: pick a matching race and subrace in ${EDIT}.`,
     );
   const classIds = new Set<string>();
   for (const { classId, subclassId, level } of build.classes) {
@@ -101,18 +104,25 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       add(
         `class-duplicate:${classId}`,
         'review',
-        `${def.name} is recorded more than once`,
-        'A class normally has one entry that records all of its levels.',
+        `${def.name} is listed twice`,
+        `Fix: keep one ${def.name} entry with all its levels in ${EDIT}.`,
       );
     classIds.add(classId);
     if (subclassId) {
       const subclass = registry.get('subclass', subclassId);
-      if (subclass.classId !== classId || level < def.subclassLevel)
+      if (subclass.classId !== classId)
         add(
           `subclass:${classId}`,
           'review',
-          `Review ${subclass.name} for ${def.name} ${level}`,
-          `This subclass belongs to ${registry.get('class', subclass.classId).name}, and ${def.name} gains its subclass at level ${def.subclassLevel}.`,
+          `${subclass.name} is a ${registry.get('class', subclass.classId).name} subclass, not ${def.name}`,
+          `Fix: pick a ${def.name} subclass in ${EDIT}.`,
+        );
+      else if (level < def.subclassLevel)
+        add(
+          `subclass:${classId}`,
+          'review',
+          `${def.name} ${level} is too low for ${subclass.name}`,
+          `${def.name} gets a subclass at level ${def.subclassLevel}. Fix: remove the subclass or raise the level in ${EDIT}.`,
         );
     }
     const rule = MULTICLASS_RULES[classId];
@@ -124,8 +134,8 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       add(
         `multiclass:${classId}`,
         'review',
-        `${def.name} multiclass prerequisite · ${minimumText(rule)}`,
-        'Current scores may differ from the scores when you took the class. Confirm the original choice with your DM.',
+        `Scores are too low to multiclass into ${def.name} (needs ${minimumText(rule)})`,
+        'Ignore this if your scores met it when you took the class. Otherwise ask your DM.',
       );
   }
 
@@ -141,16 +151,23 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
     if (source.startsWith('ASI:')) spentAsis.set(source, [...(spentAsis.get(source) ?? []), value]);
   }
   for (const [source, values] of spentAsis) {
-    if (
-      !asiSources.has(source) ||
+    const level = source.slice('ASI:'.length).trim();
+    if (!asiSources.has(source))
+      add(
+        `asi:${source}`,
+        'review',
+        `${level} does not give an Ability Score Improvement`,
+        `Fix: remove this bonus or move it to a level that gives one in ${EDIT}.`,
+      );
+    else if (
       values.some((value) => value !== 1 && value !== 2) ||
       values.reduce((sum, value) => sum + value, 0) !== 2
     )
       add(
         `asi:${source}`,
         'review',
-        `Review ${source}`,
-        'A standard ASI adds +2 to one score or +1 to each of two scores at a class level that earns an improvement.',
+        `${level} improvement adds ${values.map((value) => `+${value}`).join(' and ')}`,
+        `An improvement gives +2 to one score or +1 to two scores. Fix: correct it in ${EDIT}.`,
       );
   }
 
@@ -164,18 +181,19 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       add(
         `hp-entry:${entry.level}`,
         'review',
-        `Level ${entry.level} HP entry is ${entry.value}`,
         expected === undefined
-          ? `This class rolls a d${die} before adding Constitution.`
-          : `The recorded method normally uses ${expected} before adding Constitution.`,
+          ? `Level ${entry.level} HP roll is ${entry.value}, but a d${die} rolls 1–${die}`
+          : `Level ${entry.level} HP is ${entry.value}, but the ${entry.method} method gives ${expected}`,
+        `Fix: correct the level ${entry.level} HP entry in ${EDIT}. Enter the die result only; the app adds Constitution.`,
       );
   }
   if (live.hp > sheet.maxHp.value)
     add(
       'hp-over-max',
       'excess',
-      `HP is ${live.hp}/${sheet.maxHp.value}`,
-      'Current HP exceeds the computed maximum. Temporary HP is tracked separately.',
+      `Current HP ${live.hp} is above the maximum of ${sheet.maxHp.value}`,
+      'Fix: lower current HP on Combat. Temporary HP goes in its own box.',
+      'combat',
     );
   for (const [die, spent] of Object.entries(live.hitDiceSpent)) {
     const max = sheet.hitDice.find((entry) => entry.die === die)?.max ?? 0;
@@ -183,8 +201,9 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
       add(
         `hit-dice:${die}`,
         'excess',
-        `${spent} ${die} Hit Dice spent · ${max} maximum`,
-        'Review spent Hit Dice against the current classes.',
+        `${spent} ${die} Hit Dice spent, but you have only ${max}`,
+        'This happens after class levels change. Fix: take a long rest to reset spent Hit Dice.',
+        'combat',
       );
   }
   const overrides = new Map(overrideTargets(ctx).map((target) => [target.path, target.label]));
@@ -192,8 +211,8 @@ function reviewBuild(ctx: ReviewContext, add: AddFinding) {
     add(
       `override:${index}`,
       'review',
-      `Override · ${overrides.get(path) ?? path}`,
-      note || 'Check this saved override with your DM.',
+      `${overrides.get(path) ?? path} is set by hand`,
+      `${note ? `Your note: ${note} ` : ''}This number replaces the app's math. Fix: remove the override on the Sheet when you no longer need it.`,
     );
 }
 
@@ -214,7 +233,7 @@ function reviewSpells(ctx: ReviewContext, add: AddFinding) {
           `spell-count:${classId}:${list}`,
           'excess',
           detail,
-          'Always-prepared subclass spells and separate feature picks have their own allowances.',
+          'Fix: unprepare or forget the extra spells on Spells. Always-prepared subclass spells and feat spells do not count.',
         );
       }
     }
@@ -224,7 +243,7 @@ function reviewSpells(ctx: ReviewContext, add: AddFinding) {
           `spell-rule:${classId}:${index}`,
           'review',
           detail,
-          'Check the spell level, list and campaign sources. Keep any exception confirmed by your DM.',
+          'Fix: remove or swap the spell on Spells. Keep it only if your DM allowed it.',
         );
     }
     const rows = build.spells.filter((entry) => entry.classId === classId);
@@ -236,8 +255,8 @@ function reviewSpells(ctx: ReviewContext, add: AddFinding) {
       add(
         `spell-duplicates:${classId}`,
         'review',
-        `${details.name} has repeated spell entries`,
-        'Compare the saved entries in this casting source. The same spell can belong to different sources.',
+        `${details.name} lists the same spell twice`,
+        'Fix: remove the extra copy on Spells. The same spell from a different class or feat is fine.',
       );
   }
   const featSources = new Set(featSpellSources(ctx).map(({ featureId }) => featureId));
@@ -265,8 +284,8 @@ function reviewSpells(ctx: ReviewContext, add: AddFinding) {
       add(
         `slots:${level}`,
         'excess',
-        `Level ${level} slots spent · ${spent}/${max}`,
-        'Compare the number spent with the current slot pool, including added slots.',
+        `${spent} level ${level} slots used, but you have only ${max}`,
+        'This happens after class levels change. Fix: take a long rest, or restore the extra slots on Spells.',
       );
   });
   const pactMax = sheet.slots.pact?.count ?? 0;
@@ -274,8 +293,8 @@ function reviewSpells(ctx: ReviewContext, add: AddFinding) {
     add(
       'pact-slots',
       'excess',
-      `Pact slots spent · ${live.pactSlotsUsed}/${pactMax}`,
-      'Pact Magic has its own pool, separate from regular spell slots.',
+      `${live.pactSlotsUsed} Pact slots used, but you have only ${pactMax}`,
+      'Fix: take a short or long rest, or restore the extra Pact slots on Spells.',
     );
 }
 
@@ -287,8 +306,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
       add(
         `source:${id}`,
         'review',
-        `Review ${def?.name ?? id}`,
-        'This saved feature is missing from the catalogue or from the enabled books.',
+        `${def?.name ?? id} is not available in this campaign`,
+        `Its book is turned off in the campaign, or the app does not have it. Fix: turn the book on in the campaign settings, or remove the feature in ${EDIT}.`,
       );
   }
   for (const id of Object.keys(live.featureUsesSpent)) {
@@ -297,8 +316,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
       add(
         `feature-uses:${id}`,
         'excess',
-        `${registry.get('feature', id).name} spent · ${uses.spent}/${uses.max}`,
-        'A change to the build, an override or an older counter may explain the difference.',
+        `${registry.get('feature', id).name}: ${uses.spent} uses spent, but you have only ${uses.max}`,
+        'This happens after the build changes. Fix: rest, or restore the extra uses on Features.',
       );
   }
   const known = [...new Set(build.featureIds.filter((id) => id.startsWith(INFUSION_PREFIX)))];
@@ -308,8 +327,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
     add(
       'infusions-known',
       'excess',
-      `${known.length} infusions known · ${knownMax} allowed`,
-      'Each Replicate Magic Item recipe counts as one known infusion.',
+      `${known.length} infusions known, but Artificer ${level} knows ${knownMax}`,
+      'Each Replicate Magic Item recipe counts as one. Fix: remove the extra infusions under To do.',
       'todo',
     );
   if (known.length) {
@@ -318,8 +337,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
       add(
         `infusion-option:${id}`,
         'review',
-        `Review ${registry.entries.get(id)?.name ?? id}`,
-        'Check the required Artificer level and enabled book for this infusion.',
+        `${registry.entries.get(id)?.name ?? id} is not available at Artificer ${level}`,
+        'It needs a higher Artificer level, or its book is turned off. Fix: swap it under To do.',
         'todo',
       );
   }
@@ -328,8 +347,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
     add(
       'infusions-stale',
       'review',
-      'Some saved infusion assignments are inactive',
-      'Check for forgotten infusions, repeated assignments or gear that is no longer present.',
+      'Some infusions point to missing or repeated items',
+      'Fix: end those infusions on Inventory.',
       'inventory',
     );
   const activeMax = infusionLimit(build);
@@ -337,8 +356,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
     add(
       'infusions-active',
       'excess',
-      `${active} active infusions · ${activeMax} tracked limit`,
-      'Check which infusions are still active and whether any armor-only allowance applies.',
+      `${active} infusions active, but the limit is ${activeMax}`,
+      'Fix: end the extra infusions on Inventory.',
       'inventory',
     );
   const expired = live.effects.filter(
@@ -348,8 +367,8 @@ function reviewFeatures(ctx: ReviewContext, add: AddFinding) {
     add(
       `effect:${effect.id}`,
       'review',
-      `${effect.name} has reached its end time`,
-      'Check whether the effect should still be active at the current Game Clock time.',
+      `${effect.name} has run out but is still on`,
+      'Its end time has passed on the Game Clock. Fix: end it on Combat, or extend it if it still applies.',
       'combat',
     );
 }
@@ -361,8 +380,8 @@ function reviewInventory(ctx: ReviewContext, add: AddFinding) {
     add(
       'attunement',
       'excess',
-      `${attuned} attuned items · ${sheet.attunementLimit} allowed`,
-      'The limit counts items currently marked as attuned, including depleted records.',
+      `${attuned} items attuned, but the limit is ${sheet.attunementLimit}`,
+      'Used-up items still count while marked attuned. Fix: end attunement to the extra items on Inventory.',
     );
   for (const item of build.items) {
     const def = registry.get('item', item.itemId);
@@ -372,18 +391,23 @@ function reviewInventory(ctx: ReviewContext, add: AddFinding) {
       add(
         `charges:${item.instanceId}`,
         'excess',
-        `${name} charges · ${record.charges}/${def.charges.max}`,
-        'The number of charges exceeds this item’s recorded capacity.',
+        `${name} has ${record.charges} charges, but holds at most ${def.charges.max}`,
+        'Fix: set the charges on Inventory.',
       );
     if (record?.qty === 0 && (record.equipped || record.attuned))
       add(
         `depleted:${item.instanceId}`,
         'review',
-        `${name} has quantity 0`,
-        'The item still has an equipped or attuned flag. Review whether it is present.',
+        `${name} is used up but still ${record.attuned ? 'attuned' : 'equipped'}`,
+        'Fix: unequip it or end attunement on Inventory, or raise its quantity if you still have it.',
       );
     for (const check of containerChecks(ctx, item.instanceId, item.container))
-      add(`container:${item.instanceId}`, 'review', `Review where ${name} is stored`, check.reason);
+      add(
+        `container:${item.instanceId}`,
+        'review',
+        `${name} is stored inside a container that does not work`,
+        `${check.reason}. Fix: move it to another container on Inventory.`,
+      );
   }
   for (const { instanceId, name, pounds, capacityPounds, overCapacity } of containerLoads(
     ctx,
@@ -393,8 +417,8 @@ function reviewInventory(ctx: ReviewContext, add: AddFinding) {
       add(
         `capacity:${instanceId}`,
         'excess',
-        `${name} contains ${pounds} lb · ${capacityPounds} lb capacity`,
-        'Confirm the outcome with your DM.',
+        `${name} holds ${pounds} lb, but fits only ${capacityPounds} lb`,
+        'Fix: move some items out on Inventory. Ask your DM what happens to an overfull container.',
       );
   }
 }
@@ -410,15 +434,17 @@ function reviewCompanions(ctx: ReviewContext, add: AddFinding) {
       add(
         `companion-hp:${stored.id}`,
         'excess',
-        `${companion.name} HP · ${live.hp}/${maxHp}`,
-        'Compare current HP with the maximum from this form and owner.',
+        `${companion.name} has ${live.hp} HP, but its maximum is ${maxHp}`,
+        'Fix: lower its HP on Companions.',
       );
     if (live.hp === 0 || (live.endsAt !== undefined && live.endsAt <= ctx.live.clock.seconds))
       add(
         `companion-active:${stored.id}`,
         'review',
-        `${companion.name} is still active`,
-        'The companion has 0 HP or has reached its recorded expiry time.',
+        live.hp === 0
+          ? `${companion.name} is at 0 HP but still active`
+          : `${companion.name}'s time is up but it is still active`,
+        'Fix: dismiss it on Companions, or keep it if your DM says it stays.',
       );
     for (const use of companion.uses) {
       const spent = live.usesSpent[use.id] ?? 0;
@@ -426,8 +452,8 @@ function reviewCompanions(ctx: ReviewContext, add: AddFinding) {
         add(
           `companion-use:${stored.id}:${use.id}`,
           'excess',
-          `${companion.name} · ${use.name} spent ${spent}/${use.max}`,
-          'Compare the saved uses with this companion’s current form.',
+          `${companion.name}: ${use.name} used ${spent} times, but it has ${use.max}`,
+          'Fix: restore the extra uses on Companions, or rest.',
         );
     }
     const limit = companion.limit;
@@ -444,8 +470,8 @@ function reviewCompanions(ctx: ReviewContext, add: AddFinding) {
       add(
         `companion-limit:${key}`,
         'excess',
-        `${count} active companions in ${name}’s group · ${max} allowed`,
-        'Check the shared limit for this feature or spell.',
+        `${count} companions like ${name} are active, but only ${max} allowed`,
+        'Fix: dismiss the extra companions on Companions.',
       );
   }
 }
@@ -470,8 +496,8 @@ export function verifyCharacter(
       id: `schema:${index}`,
       group: 'Build & stats',
       status: 'review',
-      title: `Invalid save field · ${path.join('.')}`,
-      detail: message,
+      title: `Broken save data in ${path.join('.')}`,
+      detail: `${message}. Fix: undo the last change, or import a working backup.`,
       route: 'sheet',
     }));
 
@@ -501,8 +527,8 @@ export function verifyCharacter(
       group: 'Build & stats',
       status: 'review',
       route: 'sheet',
-      title: `Missing catalogue reference · ${id}`,
-      detail: 'The app needs this reference before it can check dependent character values.',
+      title: `The app does not know ${id}`,
+      detail: `Other checks wait until this is fixed. Fix: load the homebrew or book that has it, or remove it in ${EDIT}.`,
     }));
   const ctx = { ...state, registry, sheet: sheet ?? computeSheet(state, bundled) };
   reviewBuild(ctx, addFor('Build & stats', 'sheet'));
@@ -526,7 +552,7 @@ export function verifyCharacter(
           `pending:${item.id}`,
           'review',
           item.label,
-          'Confirm whether these choices were recorded directly on an older sheet.',
+          'Not picked yet, or saved straight onto an older sheet. Fix: pick it under To do if it is missing.',
         );
       continue;
     }
@@ -542,7 +568,7 @@ export function verifyCharacter(
       `pending:${item.id}`,
       'missing',
       item.label,
-      'The app found an open choice based on the recorded class levels and features.',
+      `Your levels or features give this choice, and it is not picked yet. Fix: pick it ${item.area === 'spells' ? 'on Spells' : 'under To do'}.`,
     );
   }
   return findings;

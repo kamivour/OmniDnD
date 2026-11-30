@@ -71,21 +71,30 @@ const levelFor = (build: CharacterState['build'], id: string) =>
 
 const normalize = (value: string) => value.trim().toLowerCase();
 
+const titleCase = (value: string) =>
+  value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+/** Where Verify sends people to change saved proficiencies by hand. */
+const EDITOR = 'Sheet › Edit character › Proficiencies and languages';
+
 function excessDetail(build: CharacterState['build'], sheet: Sheet, kind: CountKind): string {
   const base = new Set(build.proficiencies[kind].map(normalize));
+  const label = (value: string) => (kind === 'skills' ? titleCase(value) : value);
+  const ticked = [...new Set(build.proficiencies[kind])].map(label);
   const additions = new Set(
     sheet.grantedProficiencies
       .filter((entry) => entry.kind === kind && !base.has(normalize(entry.value)))
-      .map(({ value }) =>
-        kind === 'skills'
-          ? value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
-          : value,
-      ),
+      .map(({ value }) => label(value)),
   );
-  const detail = additions.size
-    ? `The base list has ${base.size} entries. Saved features add ${[...additions].join(', ')}.`
-    : `The base list already contains ${base.size} entries.`;
-  return `${detail} Review earlier choices and any DM grants.`;
+  const where =
+    kind === 'skills'
+      ? `untick the extra ones under Skill proficiency in ${EDITOR}`
+      : `delete the extra lines under Languages in ${EDITOR}`;
+  return [
+    `Saved by hand: ${ticked.join(', ') || 'none'}.`,
+    ...(additions.size ? [`Saved features add ${[...additions].join(', ')}.`] : []),
+    `Fix: ${where}. Keep them only if your DM allowed them.`,
+  ].join(' ');
 }
 
 export function reviewProficiencies(
@@ -104,12 +113,12 @@ export function reviewProficiencies(
     add(
       'proficiency-budget',
       'review',
-      'Proficiency allowance needs review',
-      'A recorded class has no proficiency budget in the app.',
+      'Skill and language limits are not checked',
+      'The app has no starting proficiency data for one of your classes. Count skills and languages by hand with your DM.',
     );
   } else {
     for (const [key, count, label] of [
-      ['skills', skillCount, 'skill proficiencies'],
+      ['skills', skillCount, 'skills'],
       ['languages', languageCount, 'languages'],
     ] as const) {
       const { min, max } = budget[key];
@@ -117,15 +126,17 @@ export function reviewProficiencies(
         add(
           `proficiency-${key}`,
           'excess',
-          `${count} ${label} recorded · up to ${max} from the build`,
+          `Too many ${label}: ${count} saved, your build gives up to ${max}`,
           excessDetail(build, sheet, key),
         );
       if (count < min)
         add(
           `proficiency-${key}`,
           'missing',
-          `${count} ${label} recorded · ${min} expected from the build`,
-          'Review the choices from your origin, classes and features. Confirm any substitutions with your DM.',
+          `Missing ${label}: ${count} saved, your build gives ${min}`,
+          key === 'skills'
+            ? `Fix: pick the open skill choices under To do, or tick them under Skill proficiency in ${EDITOR}.`
+            : `Fix: pick the open language choices under To do, or add them under Languages in ${EDITOR}.`,
         );
     }
     const combinedMax = budget.skills.max + budget.languages.max - budget.sharedChoices;
@@ -138,33 +149,42 @@ export function reviewProficiencies(
       add(
         'proficiency-shared',
         'excess',
-        `${skillCount + languageCount} skills and languages recorded · up to ${combinedMax} together`,
-        'A choice that grants a skill or a language can contribute to either list once.',
+        `Too many skills and languages together: ${skillCount + languageCount} saved, up to ${combinedMax}`,
+        `A choice of "a skill or a language" counts only once. Fix: remove one extra skill or language in ${EDITOR}.`,
       );
   }
 
+  const nameOf = (id: string) => registry.entries.get(id)?.name ?? titleCase(id);
+  const listFor = (id: string) => (id.startsWith('item.') ? 'Tool' : 'Skill');
   const trained = new Set<string>([...sheet.proficiencies.skills, ...sheet.proficiencies.tools]);
   for (const id of new Set(sheet.proficiencies.expertise)) {
     if (!trained.has(id))
       add(
         `expertise-${id}`,
         'review',
-        `Expertise in ${registry.entries.get(id)?.name ?? id.replaceAll('-', ' ')} has no proficiency`,
-        'Expertise normally doubles an existing proficiency. Check the saved proficiency and expertise choices.',
+        `${nameOf(id)} has Expertise but no proficiency`,
+        `Expertise only doubles a proficiency you already have. Fix: in ${EDITOR}, tick ${nameOf(id)} under ${listFor(id) === 'Tool' ? 'Tool and instrument' : 'Skill'} proficiency, or untick it under ${listFor(id)} Expertise.`,
       );
   }
-  const classExpertise = build.classes.reduce(
-    (sum, { classId, level }) =>
-      sum + (EXPERTISE_TOTALS[classId]?.findLast(([at]) => at <= level)?.[1] ?? 0),
-    0,
-  );
-  if (new Set(build.proficiencies.expertise).size > classExpertise)
+  const expertiseClasses = build.classes.flatMap(({ classId, level }) => {
+    const count = EXPERTISE_TOTALS[classId]?.findLast(([at]) => at <= level)?.[1] ?? 0;
+    return count
+      ? [{ name: `${registry.entries.get(classId)?.name ?? classId} ${level}`, count }]
+      : [];
+  });
+  const classExpertise = expertiseClasses.reduce((sum, { count }) => sum + count, 0);
+  const savedExpertise = [...new Set(build.proficiencies.expertise)];
+  if (savedExpertise.length > classExpertise) {
+    const names = savedExpertise.map(nameOf);
     add(
       'expertise-count',
       'review',
-      `${new Set(build.proficiencies.expertise).size} base Expertise choices · ${classExpertise} from class levels`,
-      'Review Expertise stored on the build. Feats, traits and DM grants can provide additional Expertise.',
+      classExpertise
+        ? `${savedExpertise.length} Expertise saved (${names.join(', ')}), but your classes give ${classExpertise}`
+        : `${names.join(', ')} ${names.length === 1 ? 'has' : 'have'} Expertise, but no class you have gives it`,
+      `${classExpertise ? `Expertise comes from ${expertiseClasses.map(({ name }) => name).join(', ')}. ` : ''}Fix: in ${EDITOR}, untick the extra entries under Skill Expertise or Tool Expertise. Keep them only if a feat, trait or your DM gave them.`,
     );
+  }
 
   const savedPicks = Object.entries(build.proficiencyPicks ?? {});
   for (const [id, picks] of savedPicks) {

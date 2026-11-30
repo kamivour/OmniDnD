@@ -23,8 +23,8 @@ describe('Verify character', () => {
     const before = structuredClone(state);
     const findings = verifyCharacter(state, registry);
     expect(findings.map(({ status, title }) => [status, title])).toEqual([
-      ['excess', '15 skill proficiencies recorded · up to 10 from the build'],
-      ['excess', '4 languages recorded · up to 3 from the build'],
+      ['excess', 'Too many skills: 15 saved, your build gives up to 10'],
+      ['excess', 'Too many languages: 4 saved, your build gives up to 3'],
     ]);
     expect(findings[0]?.detail).toContain('Athletics, History, Animal Handling, Arcana, Survival');
     expect(findings[1]?.detail).toContain('Saved features add Dwarvish');
@@ -172,17 +172,27 @@ describe('Verify character', () => {
     );
   });
 
+  it('names extra Expertise and says where to remove it', () => {
+    const state = structuredClone(freshState);
+    state.build.proficiencies = computeSheet(state, registry).proficiencies;
+    state.build.proficiencies.expertise.push('insight');
+    const finding = verifyCharacter(state, registry).find(({ id }) => id === 'expertise-count');
+    expect(finding?.title).toMatch(/^3 Expertise saved \(.*Insight\), but your classes give 2$/);
+    expect(finding?.detail).toContain('Expertise comes from Bard');
+    expect(finding?.detail).toContain('untick the extra entries under Skill Expertise');
+  });
+
   it('reports structurally missing records and unresolved references without throwing', () => {
     const state = structuredClone(freshState);
     delete state.live.items['rapier-1'];
     expect(verifyCharacter(state, registry)).toEqual([
-      expect.objectContaining({ title: 'Invalid save field · live.items' }),
+      expect.objectContaining({ title: 'Broken save data in live.items' }),
     ]);
     state.live.items['rapier-1'] = freshState.live.items['rapier-1']!;
     state.build.items[0]!.itemId = 'item.missing-test-reference';
     expect(verifyCharacter(state, registry)).toEqual([
       expect.objectContaining({
-        title: 'Missing catalogue reference · item.missing-test-reference',
+        title: 'The app does not know item.missing-test-reference',
       }),
     ]);
   });
@@ -238,7 +248,10 @@ describe('Verify character', () => {
       second: { status: 'active', hp: 6, tempHp: 2, conditions: [], usesSpent: {} },
     };
     expect(verifyCharacter(state, registry).filter(({ group }) => group === 'Companions')).toEqual([
-      expect.objectContaining({ id: 'Companions:companion-hp:first', title: 'Companion HP · 7/6' }),
+      expect.objectContaining({
+        id: 'Companions:companion-hp:first',
+        title: 'Companion has 7 HP, but its maximum is 6',
+      }),
       expect.objectContaining({ id: 'Companions:companion-active:first' }),
       expect.objectContaining({ id: 'Companions:companion-limit:test-summon' }),
     ]);

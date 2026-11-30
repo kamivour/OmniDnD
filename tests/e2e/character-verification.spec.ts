@@ -21,9 +21,9 @@ test('Verify character reports excess proficiencies without editing the saved ch
   await verify.click();
   const dialog = page.getByRole('dialog', { name: 'Verify character' });
   await expect(
-    dialog.getByText('15 skill proficiencies recorded · up to 10 from the build'),
+    dialog.getByText('Too many skills: 15 saved, your build gives up to 10'),
   ).toBeVisible();
-  await expect(dialog.getByText('4 languages recorded · up to 3 from the build')).toBeVisible();
+  await expect(dialog.getByText('Too many languages: 4 saved, your build gives up to 3')).toBeVisible();
   const spells = dialog.getByRole('region', { name: 'Spells' });
   await expect(spells.getByText("Fireball exceeds Bard's level 2 spell limit.")).toBeVisible();
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);

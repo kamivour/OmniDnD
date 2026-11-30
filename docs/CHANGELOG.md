@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-30 15:17 — Clearer Verify messages
+
+- Each Verify finding now says what is wrong, names the skills or items involved, and ends with a "Fix:" step that tells you where to change it.
+- Extra Expertise now lists the skills, for example "Insight has Expertise, but no class you have gives it".
+- Fixed: you could not untick Expertise on a skill that came from a race trait or feature (for example a cleric's Insight). The box is no longer locked.
+- Checks pass.
+
 ## 2026-11-30 14:55 — Trace where expertise comes from
 
 - Tapping a skill now shows where its expertise comes from: the feature, the Bard or Rogue class, or "entered by hand, no class grants it".

@@ -247,6 +247,9 @@ export function SheetBuildEditor({ onDone }: { onDone: () => void }) {
       id.startsWith('item.'),
     ),
   );
+  const grantedSkills = new Set(
+    sheet.grantedProficiencies.filter((row) => row.kind === 'skills').map((row) => row.value),
+  );
   const toggleProficiency = (
     key: keyof CharacterBuild['proficiencies'],
     id: string,
@@ -751,18 +754,24 @@ export function SheetBuildEditor({ onDone }: { onDone: () => void }) {
           label="Skill proficiency"
           options={skills}
           selected={proficiencies.skills}
-          disabled={(id) => proficiencies.expertise.includes(id)}
+          disabled={(id) => proficiencies.expertise.includes(id) && !grantedSkills.has(id)}
           onChange={(id, checked) => toggleProficiency('skills', id, checked)}
         />
         <ChoiceList
           label="Skill Expertise"
           options={skills}
           selected={proficiencies.expertise}
-          disabled={(id) => !proficiencies.skills.includes(id as (typeof SKILLS)[number])}
+          // A ticked Expertise always stays removable, even when its skill comes from a feature.
+          disabled={(id) =>
+            !proficiencies.expertise.includes(id) &&
+            !proficiencies.skills.includes(id as (typeof SKILLS)[number]) &&
+            !grantedSkills.has(id)
+          }
           onChange={(id, checked) => toggleProficiency('expertise', id, checked)}
         />
         <p className="text-xs text-text-muted">
-          Remove a skill's Expertise before removing its proficiency.
+          Remove a skill's Expertise before removing its proficiency. Skills from race or features
+          can take Expertise without a tick above.
         </p>
         <ChoiceList
           label="Armor proficiency"
