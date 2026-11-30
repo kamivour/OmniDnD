@@ -167,7 +167,9 @@ export function CharacterReader({
           </Link>
         ))}
       </nav>
-      {section.id === 'sheet' && <PartyReaderSheet key={build.id} sheet={sheet} />}
+      {section.id === 'sheet' && (
+        <PartyReaderSheet key={build.id} state={state} sheet={sheet} references={references} />
+      )}
       {section.id === 'spells' && (
         <PartyReaderSpells key={build.id} state={state} sheet={sheet} references={references} />
       )}

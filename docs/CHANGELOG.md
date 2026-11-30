@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-30 14:55 — Trace where expertise comes from
+
+- Tapping a skill now shows where its expertise comes from: the feature, the Bard or Rogue class, or "entered by hand, no class grants it".
+- A party member's View only sheet has a Verify character button. It lists rule problems but cannot change anything.
+- View only sheets show weapon and tool names (Battleaxe, Brewer's Supplies) instead of internal ids.
+- Checks pass.
+
 ## 2026-11-29 12:30 — Conditions and effects, finished
 
 - The Compendium now has a Conditions tab with a page for each condition and common effect: what it does, how it ends, and what removes it.

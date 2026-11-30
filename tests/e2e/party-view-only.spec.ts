@@ -34,6 +34,15 @@ test('party characters use a separate reader on every character route, including
   await expect(page.getByText('1d8+2 piercing', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(attack).toBeFocused();
+  // Viewers can trace numbers: expertise names its source, items show names, Verify reads only.
+  const sheetRegion = page.getByRole('region', { name: 'Sheet', exact: true });
+  await expect(sheetRegion.getByText('expertise · Bard').first()).toBeVisible();
+  await expect(sheetRegion.getByText(/item\./)).toHaveCount(0);
+  await sheetRegion.getByRole('button', { name: 'Verify character' }).click();
+  const verify = page.getByRole('dialog', { name: 'Verify character' });
+  await expect(verify.getByText(/reads the shared copy/)).toBeVisible();
+  await expect(verify.getByRole('link', { name: /^Open / })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Find', exact: true }).click();
   await page.getByRole('combobox', { name: 'Find', exact: true }).fill('Inventory');
   await page.getByRole('option', { name: /^Inventory Shared character/ }).click();

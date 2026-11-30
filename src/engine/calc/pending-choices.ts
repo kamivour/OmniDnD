@@ -6,6 +6,7 @@ import { openProficiencyPicks } from './proficiencies';
 import { openAsiChoices } from './asi-choices';
 import { computeSheet, type CharacterState } from './sheet';
 import { spellSelectionDetails } from './spell-selections';
+import { EXPERTISE_TOTALS } from '../rules2014';
 
 export type PendingKind =
   | 'subclass'
@@ -280,17 +281,7 @@ export const FEAT_OPTION_FAMILIES: (OptionFamily & { featId: string })[] = [
   },
 ];
 
-/** Skills (or tools) with double proficiency: Rogue 1 and 6, Bard 3 and 10. */
-export const EXPERTISE_TOTALS: Record<string, [number, number][]> = {
-  'class.rogue': [
-    [1, 2],
-    [6, 4],
-  ],
-  'class.bard': [
-    [3, 2],
-    [10, 4],
-  ],
-};
+export { EXPERTISE_TOTALS };
 
 /** True when the feature belongs to this pick list (its own prefix or a listed Tasha option). */
 export function familyIncludes(family: OptionFamily, id: string): boolean {

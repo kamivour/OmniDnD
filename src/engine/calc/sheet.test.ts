@@ -126,6 +126,30 @@ describe('computeSheet: The Fool (TEST_CHARACTER §4)', () => {
     });
   });
 
+  it('names where each expertise comes from in the breakdown', () => {
+    expect(sheet.skills.deception.parts).toContainEqual({ label: 'Expertise · Bard', value: 4 });
+    // A cleric has no Expertise feature, so a hand-entered pick says so.
+    const cleric = computeSheet(
+      {
+        ...state,
+        build: {
+          ...state.build,
+          classes: [{ ...state.build.classes[0]!, classId: 'class.cleric', subclassId: undefined }],
+          proficiencies: {
+            ...state.build.proficiencies,
+            skills: [...state.build.proficiencies.skills, 'insight'],
+            expertise: ['insight'],
+          },
+        },
+      },
+      registry,
+    );
+    expect(cleric.skills.insight.parts).toContainEqual({
+      label: 'Expertise · entered by hand, no class grants it',
+      value: 4,
+    });
+  });
+
   it('computes passives and initiative (JoAT adds to initiative, D51)', () => {
     expect(sheet.passives.perception.value).toBe(13);
     expect(sheet.passives.investigation.value).toBe(13);

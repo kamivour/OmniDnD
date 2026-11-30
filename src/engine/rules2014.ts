@@ -45,6 +45,18 @@ export const SKILL_ABILITY: Record<Skill, Ability> = {
   survival: 'WIS',
 };
 
+/** Skills (or tools) with double proficiency: Rogue 1 and 6, Bard 3 and 10. */
+export const EXPERTISE_TOTALS: Record<string, [number, number][]> = {
+  'class.rogue': [
+    [1, 2],
+    [6, 4],
+  ],
+  'class.bard': [
+    [3, 2],
+    [10, 4],
+  ],
+};
+
 /** The 14 PHB 2014 conditions. Exhaustion is a separate 0–6 level, not a condition here. */
 export const CONDITIONS = [
   'blinded',

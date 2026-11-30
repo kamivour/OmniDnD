@@ -29,9 +29,12 @@ const routeLabels: Record<ReviewFinding['route'], string> = {
 export function CharacterVerification({
   state,
   sheet,
+  readOnly = false,
 }: {
   state: CharacterState;
   sheet: CalculatedSheet;
+  /** Someone else's character: findings only, no links into screens that edit. */
+  readOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -67,8 +70,9 @@ export function CharacterVerification({
               : 'No discrepancies found in the checks below.'}
           </p>
           <p className="text-xs text-text-muted">
-            This check reads your current save. Confirm house rules, DM grants and past choices with
-            your table.
+            {readOnly
+              ? 'This check reads the shared copy. Only the owner can change these choices; confirm house rules and DM grants with them.'
+              : 'This check reads your current save. Confirm house rules, DM grants and past choices with your table.'}
           </p>
           {REVIEW_GROUPS.map(([group]) => {
             const rows = findings.filter((finding) => finding.group === group);
@@ -88,13 +92,15 @@ export function CharacterVerification({
                         <p className="text-xs font-semibold text-warn">{statusLabels[status]}</p>
                         <p className="text-sm font-semibold text-text">{title}</p>
                         <p className="text-sm text-text-muted">{detail}</p>
-                        <Link
-                          to={`${base}/${route}`}
-                          onClick={() => setOpen(false)}
-                          className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
-                        >
-                          Open {routeLabels[route]}
-                        </Link>
+                        {!readOnly && (
+                          <Link
+                            to={`${base}/${route}`}
+                            onClick={() => setOpen(false)}
+                            className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
+                          >
+                            Open {routeLabels[route]}
+                          </Link>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -1,9 +1,14 @@
-import type { Sheet } from '../../engine/calc/sheet';
+import type { CharacterState, Sheet } from '../../engine/calc/sheet';
 import { ABILITIES } from '../../engine/calc/abilities';
+import type { Registry } from '../../engine/registry';
 import { signed, skillName } from '../format';
 import { Icon } from '../components/Icon';
 import { RuleCard } from '../components/cards';
+import { CharacterVerification } from '../sheet/CharacterVerification';
 import { ReaderRow, ReaderSection } from './ReaderSection';
+
+const titleCase = (value: string) =>
+  value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const damage = (attack: Sheet['attacks'][number]) =>
   attack.damage
@@ -17,8 +22,17 @@ function Skills({ skills }: { skills: [string, Sheet['skills'][keyof Sheet['skil
         <li key={name} className="flex justify-between gap-2 border-b border-border py-1 text-sm">
           <span>
             {skillName(name)}
-            {skill.proficiency !== 'none' && (
-              <span className="text-xs text-text-muted"> · {skill.proficiency}</span>
+            {skill.proficiency === 'proficient' && (
+              <span className="text-xs text-text-muted"> · proficient</span>
+            )}
+            {skill.proficiency === 'expertise' && (
+              <span className="text-xs text-text-muted">
+                {' '}
+                ·{' '}
+                {skill.parts
+                  .find(({ label }) => label.startsWith('Expertise'))
+                  ?.label.replace('Expertise', 'expertise') ?? 'expertise'}
+              </span>
             )}
           </span>
           <span className="shrink-0 font-medium tabular-nums">{signed(skill.value)}</span>
@@ -28,12 +42,32 @@ function Skills({ skills }: { skills: [string, Sheet['skills'][keyof Sheet['skil
   );
 }
 
-export function PartyReaderSheet({ sheet }: { sheet: Sheet }) {
+export function PartyReaderSheet({
+  state,
+  sheet,
+  references,
+}: {
+  state: CharacterState;
+  sheet: Sheet;
+  references: Registry;
+}) {
   const skills = Object.entries(sheet.skills);
+  const itemName = (id: string) => references.get('item', id).name;
   const proficiencies = [
-    ['Armor', sheet.proficiencies.armor],
-    ['Weapons', sheet.proficiencies.weapons],
-    ['Tools', sheet.proficiencies.tools],
+    ['Armor', sheet.proficiencies.armor.map(titleCase)],
+    [
+      'Weapons',
+      sheet.proficiencies.weapons.map((id) =>
+        id.startsWith('item.') ? itemName(id) : titleCase(id),
+      ),
+    ],
+    [
+      'Tools',
+      sheet.proficiencies.tools.map(
+        (id) =>
+          `${itemName(id)}${sheet.proficiencies.expertise.includes(id) ? ' (Expertise)' : ''}`,
+      ),
+    ],
     ['Languages', sheet.proficiencies.languages],
   ] as const;
   return (
@@ -62,6 +96,9 @@ export function PartyReaderSheet({ sheet }: { sheet: Sheet }) {
     >
       {(open, selected) => (
         <>
+          <div className="flex justify-end">
+            <CharacterVerification state={state} sheet={sheet} readOnly />
+          </div>
           <dl className="grid grid-cols-3 gap-2 text-sm">
             {[
               ['Speed', `${sheet.speed.value} ft`],

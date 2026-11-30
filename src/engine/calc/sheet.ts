@@ -16,6 +16,7 @@ import { recordedLevel, xpForLevel } from './advancement';
 import { encumbrance, type Encumbrance } from './encumbrance';
 import {
   CARRY_PER_STR,
+  EXPERTISE_TOTALS,
   HEAVY_ARMOR_SPEED_PENALTY,
   ATTUNEMENT_LIMIT,
   SKILL_ABILITY,
@@ -346,6 +347,10 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
 
   const expertise = new Set<string>(profs.expertise);
   const proficientSkills = new Set<string>(profs.skills);
+  // Classes whose levels so far grant Expertise picks; base build expertise is credited to them.
+  const expertiseClasses = build.classes
+    .filter(({ classId, level }) => EXPERTISE_TOTALS[classId]?.some(([at]) => at <= level))
+    .map(({ classId }) => registry.entries.get(classId)?.name ?? classId);
   const skills = Object.fromEntries(
     SKILLS.map((skill) => {
       const kind = expertise.has(skill)
@@ -355,7 +360,14 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
           : 'none';
       const parts = [
         modPart(SKILL_ABILITY[skill]),
-        ...(kind === 'expertise' ? [{ label: 'Expertise', value: proficiency * 2 }] : []),
+        ...(kind === 'expertise'
+          ? [
+              {
+                label: expertiseLabel(owned.granted, skill, expertiseClasses),
+                value: proficiency * 2,
+              },
+            ]
+          : []),
         ...(kind === 'proficient' ? [proficiencyPart] : []),
         ...modifierParts('checks'),
         ...(kind === 'none' ? unproficientCheckParts(SKILL_ABILITY[skill]) : []),
@@ -789,6 +801,28 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
 }
 
 const withBreath = (breath: BreathWeapon | undefined) => (breath ? { breathWeapon: breath } : {});
+
+/**
+ * Names where an expertise comes from, so a breakdown can be traced. A feature grant names the
+ * feature; a base build pick names the classes that grant Expertise, or says no class does.
+ */
+export function expertiseLabel(
+  granted: readonly GrantedProficiency[],
+  skill: string,
+  expertiseClasses: readonly string[],
+): string {
+  const sources = [
+    ...new Set(
+      granted
+        .filter((row) => row.kind === 'expertise' && row.value === skill)
+        .map((row) => row.source),
+    ),
+  ];
+  if (sources.length) return `Expertise · ${sources.join(', ')}`;
+  return expertiseClasses.length
+    ? `Expertise · ${expertiseClasses.join(', ')}`
+    : 'Expertise · entered by hand, no class grants it';
+}
 
 /** Label for an ability bonus source: the entry name when the source is a reference id. */
 function sourceLabel(source: string, registry: Registry): string {
