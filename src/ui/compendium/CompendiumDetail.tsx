@@ -173,6 +173,8 @@ export function CompendiumFacts({
               'Classes',
               'Languages',
               'Applies to',
+              'Goes on',
+              'Creates',
             ].includes(label);
             return (
               <div

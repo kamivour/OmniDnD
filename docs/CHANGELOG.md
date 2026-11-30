@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-11-30 15:48 — Infusions in the Compendium
+
+- New Infusions tab in the Compendium, grouped by Artificer level. Each page shows the minimum level, what item it goes on, and whether it needs attunement.
+- Replicate Magic Item recipes link to the magic item they make, and that item's page links back to the recipe.
+- The common-item Replicate pick is now called "Common item" in the picker too. Find "infusion" or "homunculus" to jump to the tab.
+- Checks pass.
+
 ## 2026-11-30 15:17 — Clearer Verify messages
 
 - Each Verify finding now says what is wrong, names the skills or items involved, and ends with a "Fix:" step that tells you where to change it.

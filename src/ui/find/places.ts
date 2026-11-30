@@ -379,6 +379,23 @@ export const PLACES: readonly FindEntry[] = [
     target: { kind: 'go', path: 'compendium?kind=monsters' },
   },
   {
+    id: 'go.compendium-infusions',
+    group: 'go',
+    title: 'Artificer infusions',
+    detail: 'Compendium: what each infusion does, its level and item',
+    synonyms: [
+      'infusion',
+      'infusions',
+      'infuse',
+      'infused item',
+      'artificer',
+      'replicate magic item',
+      'replica',
+      'homunculus',
+    ],
+    target: { kind: 'go', path: 'compendium?kind=infusions' },
+  },
+  {
     id: 'go.compendium-conditions',
     group: 'go',
     title: 'Conditions and effects',

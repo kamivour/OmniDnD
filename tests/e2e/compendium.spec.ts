@@ -311,3 +311,25 @@ test('compendium: Monsters tab filters SRD stat blocks and adds one to the open 
   await expect(tracker).toContainText('Goblin');
   await noOverflow(page);
 });
+
+test('compendium: Infusions tab shows each infusion and links Replicate recipes to their items', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/compendium');
+  await page.getByRole('button', { name: 'Infusions', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Artificer level 6' })).toBeVisible();
+  await page.getByRole('button', { name: /^Infusion: Repulsion Shield/ }).click();
+  const panel = entryPanel(page, isMobile);
+  await expect(panel.getByText('6+', { exact: true })).toBeVisible();
+  await expect(panel.getByText('A shield', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Required', { exact: true })).toBeVisible();
+  await page.goto('/compendium?kind=infusions&q=bag+of+holding');
+  await page.getByRole('button', { name: /^Replicate Magic Item: Bag of Holding/ }).click();
+  await panel.getByRole('button', { name: 'Bag of Holding', exact: true }).click();
+  await expect(panel.getByText('Uncommon', { exact: true })).toBeVisible();
+  await expect(
+    panel.getByRole('button', { name: 'Replicate Magic Item: Bag of Holding', exact: true }),
+  ).toBeVisible();
+  await noOverflow(page);
+});

@@ -141,4 +141,47 @@ describe('compendium facts', () => {
     expect(plate).not.toHaveProperty('Strength');
     expect(plate).not.toHaveProperty('Stealth');
   });
+
+  it('infusions show Artificer level, what they go on and attunement', () => {
+    expect(facts('infusions', 'Infusion: Repulsion Shield')).toEqual({
+      'Artificer level': '6+',
+      'Goes on': 'A shield',
+      Attunement: 'Required',
+    });
+    expect(facts('infusions', 'Infusion: Enhanced Defense')).toMatchObject({
+      'Artificer level': '2+',
+      Attunement: 'No',
+    });
+    expect(facts('infusions', 'Infusion: Homunculus Servant')['Goes on']).toMatch(/100 gp/);
+    expect(facts('infusions', 'Replicate Magic Item: Common item').Creates).toMatch(
+      /not a potion or scroll/,
+    );
+  });
+
+  it('a Replicate recipe links the item, and the item links back', () => {
+    const recipe = entryFacts(
+      find('infusions', 'Replicate Magic Item: Quiver of Ehlonna'),
+      registry,
+    );
+    expect(Object.fromEntries(recipe.facts)).toMatchObject({
+      'Artificer level': '10+',
+      Rarity: 'Uncommon',
+    });
+    expect(recipe.lists).toEqual([
+      { title: 'Creates', items: [{ label: 'Efficient Quiver', id: 'item.efficient-quiver' }] },
+    ]);
+    expect(entryFacts(find('equipment', 'Bag of Holding'), registry).lists).toEqual([
+      {
+        title: 'Artificer infusion',
+        items: [
+          {
+            label: 'Replicate Magic Item: Bag of Holding',
+            level: 2,
+            id: 'feature.artificer.infusion-replicate-magic-item-bag-of-holding',
+          },
+        ],
+      },
+    ]);
+    expect(entryFacts(find('equipment', 'Potion of Healing'), registry).lists).toEqual([]);
+  });
 });

@@ -1969,13 +1969,13 @@
   {
     "kind": "feature",
     "id": "feature.artificer.infusion-replicate-magic-item",
-    "name": "Replicate Magic Item: Table choice",
+    "name": "Replicate Magic Item: Common item",
     "ruleset": "5e-2014",
     "source": "TCE",
     "srd": false,
     "summaryReviewed": false,
     "summary": {
-      "effect": "Keep the recipe you recorded for an existing pick. For a new pick, record an eligible common item in your notes. Potions and scrolls are excluded."
+      "effect": "Artificer level 2+. Replicate one common magic item that is not a potion or scroll, and note which item you chose. The higher-level named items are separate picks. Older picks keep the recipe they recorded."
     },
     "origin": "class",
     "activation": "special"

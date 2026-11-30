@@ -10,6 +10,14 @@ import {
   type ItemTier,
   type ItemType,
 } from '../../engine/catalog';
+import {
+  HOMUNCULUS_INFUSION,
+  INFUSIONS,
+  infusionKey,
+  infusionMinimumLevel,
+  isCompendiumInfusion,
+  isReplicateInfusion,
+} from '../../engine/calc/infusions';
 import { SCHOOLS } from '../../engine/rules2014';
 import { SourceSchema, type Source, type StatusDef } from '../../engine/schema';
 import { spellLevelLabel } from '../format';
@@ -21,6 +29,7 @@ export const KIND_LABELS: Record<CatalogKind, string> = {
   races: 'Races',
   backgrounds: 'Backgrounds',
   feats: 'Feats',
+  infusions: 'Infusions',
   equipment: 'Equipment',
   conditions: 'Conditions',
 };
@@ -62,6 +71,7 @@ export const KIND_NAMES: Record<CatalogKind, string> = {
   races: 'Race',
   backgrounds: 'Background',
   feats: 'Feat',
+  infusions: 'Infusion',
   equipment: 'Item',
   conditions: 'Condition',
 };
@@ -213,11 +223,13 @@ export function clearFilters(params: URLSearchParams): URLSearchParams {
   return next;
 }
 
-/** Group header for a sorted list: spell level or item tier. Other kinds are one group. */
+/** Group header for a sorted list: spell level, item tier, effect group or Artificer level. Other kinds are one group. */
 export function groupLabel(entry: CatalogEntry): string {
   if (entry.kind === 'spell') return entry.level === 0 ? 'Cantrips' : `Level ${entry.level}`;
   if (entry.kind === 'item') return TIER_LABELS[itemTier(entry)];
   if (entry.kind === 'status') return STATUS_GROUP_LABELS[entry.group];
+  if (entry.kind === 'feature' && isCompendiumInfusion(entry.id))
+    return `Artificer level ${infusionMinimumLevel(entry.id)}`;
   return '';
 }
 
@@ -248,7 +260,7 @@ export function rowMeta(entry: CatalogEntry, className?: (id: string) => string)
     case 'background':
       return entry.skills.length ? entry.skills.map(titleCase).join(', ') : '';
     case 'feature':
-      return 'Feat';
+      return isCompendiumInfusion(entry.id) ? infusionMeta(entry.id) : 'Feat';
     case 'status':
       return TONE_LABELS[entry.tone];
   }
@@ -262,3 +274,43 @@ export const titleCase = (text: string) =>
     .join(' ');
 
 export type { Source };
+
+/** What each infusion goes on, by gear rule. Own words. */
+export const INFUSION_TARGETS: Record<string, string> = {
+  weapon: 'A simple or martial weapon',
+  thrown: 'A simple or martial weapon with the thrown property',
+  ammunition: 'A simple or martial weapon with the ammunition property',
+  armor: 'A suit of armor',
+  shield: 'A shield',
+  defense: 'A suit of armor or a shield',
+  focus: 'A rod, staff or wand',
+  robes: 'A suit of armor or robes',
+  boots: 'A pair of boots',
+  helmet: 'A helmet',
+  ring: 'A ring',
+};
+
+/** Short target for list rows, by gear rule. */
+const INFUSION_TARGET_NAMES: Record<string, string> = {
+  weapon: 'Weapon',
+  thrown: 'Thrown weapon',
+  ammunition: 'Ammunition weapon',
+  armor: 'Armor',
+  shield: 'Shield',
+  defense: 'Armor or shield',
+  focus: 'Rod, staff or wand',
+  robes: 'Armor or robes',
+  boots: 'Boots',
+  helmet: 'Helmet',
+  ring: 'Ring',
+};
+
+/** List row line for an infusion: what it goes on, and attunement. */
+export function infusionMeta(id: string): string {
+  if (id === HOMUNCULUS_INFUSION) return 'Gem or crystal · creates a companion';
+  if (isReplicateInfusion(id)) return 'Replicate Magic Item';
+  const rule = INFUSIONS[infusionKey(id)];
+  if (!rule) return 'Infusion';
+  const target = INFUSION_TARGET_NAMES[rule.gear] ?? 'Item';
+  return rule.attunement ? `${target} · attunement` : target;
+}

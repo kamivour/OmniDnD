@@ -27,6 +27,7 @@ import {
   monsterEntries,
 } from '../../engine/bestiary';
 import { MONSTER_SOURCES, SOURCE_NAMES, entryBooks } from '../../engine/calc/campaign-rules';
+import { isCompendiumInfusion } from '../../engine/calc/infusions';
 import { SCHOOLS } from '../../engine/rules2014';
 import type { CreatureDef, Source } from '../../engine/schema';
 import { CompendiumDetail } from '../compendium/CompendiumDetail';
@@ -605,6 +606,7 @@ function resultMeta(entry: CatalogEntry): string {
           : undefined;
     return stat ? `${type} · ${stat}` : type;
   }
+  if (entry.kind === 'feature' && isCompendiumInfusion(entry.id)) return rowMeta(entry);
   if (entry.kind === 'feature') {
     const prerequisite = featPrerequisite(entry);
     return prerequisite ? `Needs ${prerequisite}` : 'Feat';

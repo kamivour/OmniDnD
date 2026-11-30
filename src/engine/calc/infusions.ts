@@ -21,6 +21,35 @@ const recipeLevels = new Map(REPLICATE_RECIPES.map(({ id, level }) => [id, level
 
 export const isReplicateInfusion = (id: string) =>
   id === REPLICATE_INFUSION || recipeLevels.has(id) || id.startsWith(COMMON_REPLICA_PREFIX);
+
+/** Compendium pages: standard infusions, named recipes and the common-item pick. Per-item common recipes stay out. */
+export const isCompendiumInfusion = (id: string) =>
+  id.startsWith(INFUSION_PREFIX) && !id.startsWith(COMMON_REPLICA_PREFIX);
+
+/** Tasha's tables use a name the SRD item list does not. */
+const REPLICA_ITEM_IDS: Readonly<Record<string, string>> = {
+  'Quiver of Ehlonna': 'item.efficient-quiver',
+  'Belt of Hill Giant Strength': 'item.belt-of-giant-strength-hill',
+};
+
+/** The magic item a recipe creates, when the registry has it. */
+export function replicaItemId(registry: Registry, recipeId: string): string | undefined {
+  if (recipeId.startsWith(COMMON_REPLICA_PREFIX))
+    return `item.${recipeId.slice(COMMON_REPLICA_PREFIX.length)}`;
+  const recipe = REPLICATE_RECIPES.find(({ id }) => id === recipeId);
+  if (!recipe) return undefined;
+  const mapped = REPLICA_ITEM_IDS[recipe.name];
+  if (mapped) return registry.entries.has(mapped) ? mapped : undefined;
+  const id = `item.${recipe.name.toLowerCase().replaceAll(' ', '-')}`;
+  return registry.entries.get(id)?.kind === 'item' ? id : undefined;
+}
+
+/** The named recipe that creates this item, if any. */
+export const replicaRecipeForItem = (itemId: string) =>
+  REPLICATE_RECIPES.find(
+    ({ name }) =>
+      (REPLICA_ITEM_IDS[name] ?? `item.${name.toLowerCase().replaceAll(' ', '-')}`) === itemId,
+  );
 export const RESISTANT_ARMOR_TYPES = [
   'acid',
   'cold',

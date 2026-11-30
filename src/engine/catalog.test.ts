@@ -24,7 +24,10 @@ describe('compendium catalog', () => {
       const wanted =
         ['class', 'subclass', 'race', 'background', 'item', 'status'].includes(entry.kind) ||
         (entry.kind === 'spell' && !entry.retired) ||
-        (entry.kind === 'feature' && entry.origin === 'feat');
+        (entry.kind === 'feature' &&
+          (entry.origin === 'feat' ||
+            (entry.id.startsWith('feature.artificer.infusion-') &&
+              !entry.id.includes('replicate-magic-item-common-'))));
       expect(entryKind(entry) !== undefined, entry.id).toBe(wanted);
     }
     for (const kind of CATALOG_KINDS)
@@ -196,4 +199,23 @@ describe('compendium catalog', () => {
       ]);
     },
   );
+
+  it('lists infusions and named Replicate recipes by Artificer level, standard first', () => {
+    const infusions = searchCatalog(registry, 'infusions');
+    const ids = infusions.map(({ id }) => id);
+    expect(ids[0]).toBe('feature.artificer.infusion-armor-of-magical-strength');
+    expect(ids).toContain('feature.artificer.infusion-homunculus-servant');
+    expect(ids).toContain('feature.artificer.infusion-replicate-magic-item');
+    expect(ids).toContain('feature.artificer.infusion-replicate-magic-item-bag-of-holding');
+    expect(ids.some((id) => id.includes('replicate-magic-item-common-'))).toBe(false);
+    expect(
+      ids.indexOf('feature.artificer.infusion-replicate-magic-item-bag-of-holding'),
+    ).toBeLessThan(ids.indexOf('feature.artificer.infusion-repulsion-shield'));
+    expect(ids.indexOf('feature.artificer.infusion-returning-weapon')).toBeLessThan(
+      ids.indexOf('feature.artificer.infusion-replicate-magic-item-bag-of-holding'),
+    );
+    expect(ids.at(-1)).toMatch(/replicate-magic-item-/);
+    expect(searchCatalog(registry, 'infusions', { text: 'bag of holding' })).toHaveLength(1);
+    expect(searchCatalog(registry, 'feats', { text: 'infusion' })).toEqual([]);
+  });
 });

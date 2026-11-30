@@ -1,9 +1,20 @@
 import { itemTier, itemType, type CatalogEntry } from '../../engine/catalog';
 import { optionalTashaSpellClasses } from '../../engine/calc/class-spell-lists';
+import {
+  HOMUNCULUS_INFUSION,
+  INFUSIONS,
+  REPLICATE_INFUSION,
+  infusionKey,
+  infusionMinimumLevel,
+  isCompendiumInfusion,
+  isReplicateInfusion,
+  replicaItemId,
+  replicaRecipeForItem,
+} from '../../engine/calc/infusions';
 import type { Registry } from '../../engine/registry';
 import type { ItemDef, SpellDef } from '../../engine/schema';
 import { skillName } from '../format';
-import { TIER_LABELS, TYPE_NAMES, titleCase } from './compendium-model';
+import { INFUSION_TARGETS, TIER_LABELS, TYPE_NAMES, titleCase } from './compendium-model';
 import { equipmentProfile } from './equipment-reference';
 
 /** One labelled value in the facts grid. */
@@ -152,6 +163,59 @@ function itemFacts(item: ItemDef, registry: Registry, variantId?: string): Fact[
   if (item.weight !== undefined && item.weight > 0) facts.push(['Weight', `${item.weight} lb`]);
   if (!base && bases.length === 0 && item.baseItemId) facts.push(['Base item', item.baseItemId]);
   return facts;
+}
+
+/** Artificer level, what the infusion goes on and attunement; a recipe links the item it creates. */
+function infusionFacts(id: string, registry: Registry): EntryFacts {
+  const facts: Fact[] = [['Artificer level', `${infusionMinimumLevel(id)}+`]];
+  if (id === REPLICATE_INFUSION) {
+    facts.push(['Creates', 'A common magic item that is not a potion or scroll']);
+    return { facts, lists: [] };
+  }
+  if (isReplicateInfusion(id)) {
+    const itemId = replicaItemId(registry, id);
+    const item = itemId ? registry.entries.get(itemId) : undefined;
+    if (item?.kind !== 'item') return { facts, lists: [] };
+    const tier = itemTier(item);
+    if (tier !== 'mundane') facts.push(['Rarity', TIER_LABELS[tier]]);
+    facts.push(['Attunement', item.attunement ? 'Required' : 'No']);
+    return { facts, lists: [{ title: 'Creates', items: [{ label: item.name, id: item.id }] }] };
+  }
+  if (id === HOMUNCULUS_INFUSION) {
+    facts.push(['Goes on', 'A gem or crystal worth at least 100 gp'], ['Attunement', 'No']);
+    return { facts, lists: [] };
+  }
+  const rule = INFUSIONS[infusionKey(id)];
+  if (rule) {
+    facts.push(['Goes on', INFUSION_TARGETS[rule.gear] ?? 'An item']);
+    facts.push(['Attunement', rule.attunement ? 'Required' : 'No']);
+  }
+  return { facts, lists: [] };
+}
+
+/** On a magic item page: the infusion that lets an Artificer make it. */
+function replicaList(item: ItemDef): FactList[] {
+  const recipe = replicaRecipeForItem(item.id);
+  const common =
+    item.rarity === 'common' && !['potion', 'scroll'].includes(itemType(item))
+      ? { id: REPLICATE_INFUSION, level: 2 }
+      : undefined;
+  const found = recipe ?? common;
+  if (!found) return [];
+  return [
+    {
+      title: 'Artificer infusion',
+      items: [
+        {
+          label: recipe
+            ? `Replicate Magic Item: ${recipe.name}`
+            : 'Replicate Magic Item: Common item',
+          level: found.level,
+          id: found.id,
+        },
+      ],
+    },
+  ];
 }
 
 const titleWord = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
@@ -335,6 +399,7 @@ export function entryFacts(
       };
     }
     case 'feature': {
+      if (isCompendiumInfusion(entry.id)) return infusionFacts(entry.id, registry);
       const facts: Fact[] = [['Prerequisite', featPrerequisite(entry) ?? 'None']];
       const g = entry.grants;
       if (g?.ability?.length)
@@ -351,7 +416,7 @@ export function entryFacts(
       return { facts, lists: [] };
     }
     case 'item':
-      return { facts: itemFacts(entry, registry, variantId), lists: [] };
+      return { facts: itemFacts(entry, registry, variantId), lists: replicaList(entry) };
     case 'status':
       return { facts: [], lists: [] };
   }

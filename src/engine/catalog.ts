@@ -1,4 +1,5 @@
 import { sourceAllows } from './calc/campaign-rules';
+import { infusionMinimumLevel, isCompendiumInfusion, isReplicateInfusion } from './calc/infusions';
 import {
   classSpellAllows,
   optionalTashaSpellClasses,
@@ -19,7 +20,10 @@ import type {
   SubclassDef,
 } from './schema';
 
-/** Compendium tabs (M45, M51). Conditions lists statuses. Feats are features with origin `feat`; equipment is every item. */
+/**
+ * Compendium tabs (M45, M51). Conditions lists statuses. Feats are features with origin `feat`;
+ * Infusions are the Artificer's infusions and named Replicate Magic Item recipes; equipment is every item.
+ */
 export const CATALOG_KINDS = [
   'spells',
   'classes',
@@ -27,6 +31,7 @@ export const CATALOG_KINDS = [
   'races',
   'backgrounds',
   'feats',
+  'infusions',
   'equipment',
   'conditions',
 ] as const;
@@ -153,7 +158,11 @@ export function entryKind(entry: RefEntry): CatalogKind | undefined {
     case 'item':
       return 'equipment';
     case 'feature':
-      return entry.origin === 'feat' ? 'feats' : undefined;
+      return entry.origin === 'feat'
+        ? 'feats'
+        : isCompendiumInfusion(entry.id)
+          ? 'infusions'
+          : undefined;
     default:
       return undefined;
   }
@@ -214,7 +223,10 @@ export function matchesFilter(
 
 const byName = (a: CatalogEntry, b: CatalogEntry) => a.name.localeCompare(b.name);
 
-/** Spells by level then name; statuses by group; equipment by tier, then type, then name; the rest by name. */
+/**
+ * Spells by level then name; statuses by group; equipment by tier, then type, then name;
+ * infusions by Artificer level, standard before Replicate; the rest by name.
+ */
 export function compareEntries(a: CatalogEntry, b: CatalogEntry): number {
   if (a.kind === 'spell' && b.kind === 'spell') return a.level - b.level || byName(a, b);
   if (a.kind === 'item' && b.kind === 'item')
@@ -225,6 +237,12 @@ export function compareEntries(a: CatalogEntry, b: CatalogEntry): number {
     );
   if (a.kind === 'status' && b.kind === 'status')
     return STATUS_GROUPS.indexOf(a.group) - STATUS_GROUPS.indexOf(b.group) || byName(a, b);
+  if (isCompendiumInfusion(a.id) && isCompendiumInfusion(b.id))
+    return (
+      infusionMinimumLevel(a.id) - infusionMinimumLevel(b.id) ||
+      Number(isReplicateInfusion(a.id)) - Number(isReplicateInfusion(b.id)) ||
+      byName(a, b)
+    );
   return byName(a, b);
 }
 

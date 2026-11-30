@@ -3,6 +3,14 @@ import type { ItemDef } from '../../engine/schema';
 import { registry } from '../../data/registry';
 import { schoolIconId } from '../format';
 import type { GameIconId } from '../icons/game-icons';
+import {
+  HOMUNCULUS_INFUSION,
+  INFUSIONS,
+  infusionKey,
+  isCompendiumInfusion,
+  isReplicateInfusion,
+  replicaItemId,
+} from '../../engine/calc/infusions';
 import { equipmentBases, equipmentReferences } from './equipment-reference';
 
 type CatalogIcon = Extract<GameIconId, `catalog.${string}`>;
@@ -195,8 +203,36 @@ const STATUS_ICONS: Record<string, string> = {
   unconscious: 'catalog.moon',
 };
 
+const GEAR_ICONS: Record<string, CatalogIcon> = {
+  weapon: 'catalog.sword',
+  thrown: 'catalog.axe',
+  ammunition: 'catalog.bow',
+  armor: 'catalog.armor',
+  shield: 'catalog.shield',
+  defense: 'catalog.shield',
+  focus: 'catalog.wand',
+  robes: 'catalog.cloak',
+  boots: 'catalog.boots',
+  helmet: 'catalog.helmet',
+  ring: 'catalog.ring',
+};
+
+/** Infusions show what they go on; Replicate recipes and the Homunculus get their own. */
+function infusionIcon(id: string): CatalogIcon | undefined {
+  if (!isCompendiumInfusion(id)) return undefined;
+  if (id === HOMUNCULUS_INFUSION) return 'catalog.heart';
+  if (isReplicateInfusion(id)) return 'catalog.tool';
+  return GEAR_ICONS[INFUSIONS[infusionKey(id)]?.gear ?? ''];
+}
+
 export function entryArt(entry: CatalogEntry, previewBase?: ItemDef) {
   if (entry.kind === 'item') return itemArt(entry, previewBase);
+  // A Replicate recipe looks like the item it makes.
+  const replica =
+    entry.kind === 'feature' && isReplicateInfusion(entry.id)
+      ? registry.entries.get(replicaItemId(registry, entry.id) ?? '')
+      : undefined;
+  if (replica?.kind === 'item') return itemArt(replica);
   let fallback: string;
   switch (entry.kind) {
     case 'spell':
@@ -206,7 +242,7 @@ export function entryArt(entry: CatalogEntry, previewBase?: ItemDef) {
       fallback = entry.classId;
       break;
     case 'feature':
-      fallback = featIcons.get(entry.id) ?? 'catalog.medal';
+      fallback = featIcons.get(entry.id) ?? infusionIcon(entry.id) ?? 'catalog.medal';
       break;
     case 'status':
       fallback =
