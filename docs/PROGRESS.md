@@ -80,6 +80,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M53 | Ambient mixer | 8 | todo | Later, after the user's go-ahead |
 | M54 | Scene board and TV view | 8 | todo | Later, after the user's go-ahead |
 | M55 | Phones join the map | 8 | todo | Later, after the user's go-ahead |
+| Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
 
