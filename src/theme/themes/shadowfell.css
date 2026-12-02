@@ -1,15 +1,17 @@
-/* Shadowfell: a drained, grey echo of the world, where colour is scarce. */
+/* Shadowfell: ink and gloom. A drained land of fog, ruins and dead trees in bleeding ink, an
+   old printed face for headings, a book serif for reading, and cards that gloom creeps into.
+   Colour is scarce: greys everywhere, so danger, healing and spell types are what stand out. */
 :root[data-theme='shadowfell'],
 [data-theme='shadowfell'] {
   color-scheme: dark;
 
   --omni-bg: #0e0f10;
   --omni-surface: #17191b;
-  --omni-surface-2: #1f2225;
-  --omni-border: #34383c;
-  --omni-text: #e6e9eb;
-  --omni-text-muted: #a2a8ad;
-  --omni-accent: #b9c6cf;
+  --omni-surface-2: #202326;
+  --omni-border: #3a3f44;
+  --omni-text: #e8eaec;
+  --omni-text-muted: #a6acb1;
+  --omni-accent: #c3ccd3;
   --omni-magic: #b5a6e6;
   --omni-danger: #ff7a7a;
   --omni-heal: #8fd6a8;
@@ -23,9 +25,87 @@
   --omni-type-debuff: #e6cd7a;
   --omni-type-utility: #aeb4b9;
 
-  --omni-bg-image:
-    radial-gradient(120% 70% at 50% 50%, transparent 40%, rgb(0 0 0 / 0.55) 100%),
-    linear-gradient(180deg, rgb(150 160 170 / 0.06), transparent 50%);
+  --omni-font-display: 'IM Fell English', 'Cinzel Variable', Georgia, serif;
+  --omni-radius-card: 2px;
+  --omni-radius-btn: 2px;
+  --omni-shadow-pop: 0 0 0 1px #5a6066, 0 18px 40px rgb(0 0 0 / 0.8);
+
+  --shadow-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.52 0 0 0 0 0.54 0.3 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--shadow-grain), url('../art/shadowfell-scene.svg');
+}
+
+/* Film grain repeats at its own size; the scene covers the page. Body text is a book serif,
+   sized to match the usual letter height. */
+:root[data-theme='shadowfell'] body {
+  background-size:
+    180px 180px,
+    cover;
+  background-position:
+    0 0,
+    center;
+  font-family: 'EB Garamond Variable', Georgia, serif;
+  font-size-adjust: ex-height 0.5;
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='shadowfell'] [data-theme]:not([data-theme='shadowfell'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+}
+
+[data-theme='shadowfell'] .font-display {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Page headings: pale ink that bleeds a little into the dark. */
+[data-theme='shadowfell'] .font-display.text-xl {
+  color: #f0f2f3;
+  text-shadow:
+    0 0 1px rgb(240 242 243 / 0.6),
+    0 0 16px rgb(0 0 0 / 0.95);
+}
+
+/* Cards: a pale line with gloom creeping in from every edge and a faint wash of light at the
+   top. Cards inside cards and spell rows stay plain, so dense lists stay calm. */
+[data-theme='shadowfell'] .rounded-card.border {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.65);
+}
+
+[data-theme='shadowfell'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: rgb(200 206 211 / 0.3);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%);
+  box-shadow:
+    inset 0 0 48px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 14px rgb(200 206 211 / 0.05),
+    0 14px 32px rgb(0 0 0 / 0.7);
+}
+
+[data-theme='shadowfell'] .rounded-card .rounded-card.border {
+  box-shadow: none;
+}
+
+/* Buttons: hovering pulls the shadows in around the edge; the main action is ash-white paper. */
+[data-theme='shadowfell'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #e8eaec;
+  box-shadow:
+    inset 0 0 10px rgb(0 0 0 / 0.7),
+    0 0 18px rgb(0 0 0 / 0.9);
+}
+
+[data-theme='shadowfell'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(180deg, #eef1f3 0%, #c3ccd3 55%, #97a2ab 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 22 24 / 0.5),
+    0 4px 14px rgb(0 0 0 / 0.6);
+}
+
+[data-theme='shadowfell'] :focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.7);
 }
 
 /* Title: pale grey letters with a band of shadow across them. At full the shadow passes slowly

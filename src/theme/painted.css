@@ -8,7 +8,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -20,7 +21,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -32,7 +34,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -44,7 +47,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -56,7 +60,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -68,7 +73,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
@@ -82,7 +88,8 @@
     [data-theme='feywild'],
     [data-theme='icewind-dale'],
     [data-theme='fire'],
-    [data-theme='nine-hells']
+    [data-theme='nine-hells'],
+    [data-theme='shadowfell']
   )
   body {
   font-variant-numeric: lining-nums tabular-nums;

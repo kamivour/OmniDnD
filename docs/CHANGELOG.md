@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:34 — Shadowfell: ink and gloom look
+
+- Shadowfell (still hidden) now shows a drained land of fog, leaning ruins, ink-drawn dead trees and crows under a pale lost sun.
+- Headings use an old printed face and body text a book serif. Cards have gloom creeping in from their edges, and colour is kept for what matters.
+- Checks pass.
+
 ## 2026-12-03 03:26 — Nine Hells is back
 
 - Nine Hells is offered in Settings again, now as an infernal contract with a chain and contract frame.
