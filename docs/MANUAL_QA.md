@@ -419,6 +419,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Barovia: gothic and eerie, candlelit, not cheesy. Is the book font comfortable on spell lists?
 - [ ] Feywild: dreamy and magical, not childish. Do the italic headings and soft body font read well?
 - [ ] Icewind Dale: cold and vast, aurora-lit. Do the uncial headings read easily?
+- [ ] Fire: hot and forged, not garish. Is the condensed body font easy to read on long spell text?
 
 ## Rules review — M5
 

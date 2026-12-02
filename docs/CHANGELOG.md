@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:15 — Fire is back
+
+- Elemental Plane of Fire is offered in Settings again, now as an obsidian forge with a basalt and lava frame.
+- Check that long spell text stays comfortable in the condensed body font.
+- Next: Nine Hells.
+- Checks pass.
+
 ## 2026-12-03 03:14 — Fire: basalt and lava frame
 
 - On wide screens, Fire frames the page with basalt columns split by lava, dripping lava, flames, fire salamanders, obsidian shards and braziers on cracked crust.

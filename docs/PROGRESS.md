@@ -495,7 +495,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Barovia (look, frame, gate)
 - [x] Feywild (look, frame, gate)
 - [x] Icewind Dale (look, frame, gate)
-- [ ] Elemental Plane of Fire (look, frame, gate)
+- [x] Elemental Plane of Fire (look, frame, gate)
 - [ ] Nine Hells (look, frame, gate)
 - [ ] Shadowfell (look, frame, gate)
 - [ ] Underdark (look, frame, gate)
@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Fire gate: phone and desktop checked, smooth at full, still at off; Fire is now offered in Settings.
 - 2026-12-03 — Fire frame: basalt column, lava drips, flames, salamanders, obsidian and braziers; dancing flames, pulsing lava and sparks at full.
 - 2026-12-03 — Fire look: painted basalt forge, Metamorphous headings, Barlow Semi Condensed body, bevelled obsidian cards with molten underglow.
 - 2026-12-03 — Icewind Dale gate: phone and desktop checked, 60 fps, still when off; lining figures in all reworked theme fonts; unhidden.

@@ -105,7 +105,6 @@ export const THEMES = [
   },
   {
     id: 'fire',
-    hidden: true,
     name: 'Elemental Plane of Fire',
     hint: 'An obsidian forge: basalt, lava seams and molten buttons.',
     group: 'planes',
