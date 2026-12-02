@@ -38,6 +38,16 @@
     rgb(195 205 255 / 0.25) 3px,
     transparent 5px
   );
+  --astral-cord: rgb(220 228 255 / 0.55);
+  --astral-cord-dim: rgb(140 150 210 / 0.45);
+  --astral-star-core: #ffffff;
+  --astral-glow: rgb(190 200 255 / 0.22);
+  --astral-planet: #4a4f9a;
+  --astral-planet-lit: #c9d0ff;
+  --astral-ring: #b8c2ff;
+  --astral-rock: #1f2350;
+  --astral-rock-rim: #c3cdff;
+  --astral-tail: #d6dcff;
   --omni-bg-image: url('../art/astral-sea-scene.svg');
 }
 
@@ -189,5 +199,74 @@
 @keyframes omni-star-drift {
   to {
     transform: translate3d(-6vw, 3vh, 0);
+  }
+}
+
+/* Frame art: everything gives off a little starlight. */
+[data-theme='astral-sea'] .astral-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 3px rgb(190 200 255 / 0.45));
+}
+
+/* Full effects: stars twinkle and the astrolabe's rings turn. */
+:root[data-theme='astral-sea'][data-fx='full'] .astral-twinkle {
+  animation: astral-twinkle calc(2.4s + mod(var(--i, 0) * 3, 5) * 0.4s) ease-in-out infinite
+    alternate;
+}
+
+:root[data-theme='astral-sea'][data-fx='full'] .astral-turn {
+  animation: astral-turn 60s linear infinite;
+}
+
+@keyframes astral-twinkle {
+  from {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.1) rotate(20deg);
+    opacity: 1;
+  }
+}
+
+@keyframes astral-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Full effects: now and then a shooting star crosses the window. */
+[data-drift='meteors'] > span {
+  top: calc(mod(var(--i) * 17, 50) * 1%);
+  left: calc(30% + mod(var(--i) * 29, 70) * 1%);
+  width: 140px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff, rgb(195 205 255 / 0.6) 30%, transparent);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+
+[data-drift='meteors'] > span:nth-child(n + 5) {
+  display: none;
+}
+
+:root[data-theme='astral-sea'][data-fx='full'] [data-drift='meteors'] > span {
+  animation: astral-meteor calc(9s + mod(var(--i) * 4, 7) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -2.9s);
+}
+
+@keyframes astral-meteor {
+  0%,
+  88% {
+    transform: translate3d(0, 0, 0) rotate(155deg) scaleX(0.2);
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-30vw, 18vh, 0) rotate(155deg) scaleX(1);
+    opacity: 0;
   }
 }

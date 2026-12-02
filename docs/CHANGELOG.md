@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:57 — Astral Sea: silver cord frame
+
+- On wide screens, Astral Sea frames the page with a braided silver cord, four-pointed stars, ringed planets, a crescent moonlet, a comet, drifting rocks and an astrolabe on a floating isle.
+- At full effects the painted nebula stays visible under shimmering currents, stars twinkle, the astrolabe turns and shooting stars cross the window.
+- Checks pass.
+
 ## 2026-12-03 03:53 — Astral Sea: silver void look
 
 - Astral Sea (still hidden) now shows a violet and indigo nebula with silver currents, drifting islands, a dead god's stone hand and constellations.

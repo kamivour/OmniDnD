@@ -8,6 +8,7 @@ import { Basalt, Brazier, Crust, Flames, LavaDrip, Salamander, Shards } from './
 import { Chain, Contract, Grate, Imp, Seal, Sigil, Spikes } from './hells';
 import { Feather, Hourglass, Lilies, Mirror, Mist, Raven, Trunk, Wraith } from './shadowfell';
 import { Amethyst, CaveFloor, Dripstone, Glowcaps, Spider, Stalactites, Web } from './underdark';
+import { Astrolabe, Comet, Cord, Isle, Moonlet, Planet, Rock, Sparkle } from './astral';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -228,6 +229,34 @@ const UNDERDARK: FrameArt = {
   },
 };
 
+/** Astral Sea: a braided silver cord among stars, a ringed planet, a moonlet, a comet and
+ * drifting rocks; an astrolabe on a floating isle. */
+const ASTRAL_SEA: FrameArt = {
+  spines: [{ Motif: Cord, width: 24, height: 120, at: 0.32 }],
+  left: [
+    { Motif: Sparkle, top: 8, dx: 30, size: 44, turn: 0 },
+    { Motif: Planet, top: 20, dx: 12, size: 83, turn: -10, ratio: 1.4 },
+    { Motif: Sparkle, top: 38, dx: -14, size: 29, turn: 0 },
+    { Motif: Rock, top: 48, dx: 30, size: 73, turn: 14 },
+    { Motif: Comet, top: 64, dx: 6, size: 73, turn: 0, ratio: 1.8 },
+    { Motif: Sparkle, top: 80, dx: 30, size: 34, turn: 0 },
+  ],
+  right: [
+    { Motif: Moonlet, top: 10, dx: 24, size: 86, turn: 0 },
+    { Motif: Sparkle, top: 28, dx: -10, size: 36, turn: 0 },
+    { Motif: Rock, top: 40, dx: 20, size: 60, turn: -20 },
+    { Motif: Sparkle, top: 56, dx: 34, size: 26, turn: 0 },
+    { Motif: Planet, top: 66, dx: 4, size: 70, turn: 12, ratio: 1.4 },
+  ],
+  ground: {
+    tile: { Motif: Isle, width: 120, height: 32 },
+    bits: [
+      { Motif: Astrolabe, top: 0, dx: 4, size: 73, turn: 0 },
+      { Motif: Rock, top: 0, dx: 12, size: 44, turn: 10 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -239,4 +268,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'nine-hells': NINE_HELLS,
   shadowfell: SHADOWFELL,
   underdark: UNDERDARK,
+  'astral-sea': ASTRAL_SEA,
 };

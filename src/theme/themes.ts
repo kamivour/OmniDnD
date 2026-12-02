@@ -39,7 +39,8 @@ export type DriftEffect =
   | 'sparks'
   | 'cinders'
   | 'feathers'
-  | 'motes';
+  | 'motes'
+  | 'meteors';
 
 export interface ThemeInfo {
   id: string;
@@ -182,11 +183,12 @@ export const THEMES = [
     id: 'astral-sea',
     hidden: true,
     name: 'Astral Sea',
-    hint: 'Silver on deep indigo; stars in the title.',
+    hint: 'The silver void: nebulae, drifting islands and starlit glass.',
     group: 'planes',
     scheme: 'dark',
     title: true,
     ambient: 'stars',
+    drift: 'meteors',
     synonyms: ['astral', 'space', 'stars', 'night sky', 'cosmic', 'void', 'spelljammer', 'silver'],
   },
   {

@@ -730,7 +730,8 @@ void main() {
 }
 `;
 
-/* Astral Sea: a nebula and silver currents among stars; the pointer bends starlight around it. */
+/* Astral Sea: nebula shimmer, silver currents and twinkling stars over the painted void; the
+   pointer bends starlight around it. Drawn see-through over the scene. */
 const ASTRAL_SEA = /* glsl */ `
 float stars(vec2 p, float scale, float t, float seed) {
   vec2 g = p * scale;
@@ -758,7 +759,8 @@ void main() {
   vec2 lens = (p - m) / (md + 1e-3);
   vec2 sp = q - lens * 0.012 / (md + 0.06) * smoothstep(0.6, 0.0, md);
 
-  vec3 col = mix(vec3(0.05, 0.06, 0.15), vec3(0.03, 0.035, 0.1), uv.y);
+  // Drawn over the painted void: only light is added, premultiplied.
+  vec3 col = vec3(0.0);
 
   // A slowly turning nebula in violet, blue and rose.
   vec2 np = q * 1.1 + vec2(t * 0.01, 0.0);
@@ -766,7 +768,7 @@ void main() {
   float neb = fbm(np * 1.5 + w * 2.5);
   vec3 nebc = mix(vec3(0.45, 0.25, 0.85), vec3(0.25, 0.4, 0.95), w.y);
   nebc = mix(nebc, vec3(0.9, 0.35, 0.6), smoothstep(0.55, 0.8, w.x));
-  col += nebc * pow(neb, 2.5) * 0.55;
+  col += nebc * pow(neb, 2.5) * 0.22;
 
   // Silver currents flowing through the sea.
   float flow = q.y * 3.0 + q.x * 0.6 + fbm(q * 1.5 + vec2(t * 0.04, 0.0)) * 3.5;
@@ -775,8 +777,7 @@ void main() {
   col += vec3(0.75, 0.8, 1.0) * current * glints * 0.1;
 
   // Stars in three depths, the nearest drifting slightly.
-  col += vec3(0.9, 0.92, 1.0) * stars(sp, 40.0, t, 1.0) * 0.4;
-  col += vec3(0.85, 0.9, 1.0) * stars(sp + vec2(t * 0.003, 0.0), 22.0, t, 4.0) * 0.6;
+    col += vec3(0.85, 0.9, 1.0) * stars(sp + vec2(t * 0.003, 0.0), 22.0, t, 4.0) * 0.6;
   col += vec3(1.0, 0.95, 0.9) * stars(sp + vec2(t * 0.007, 0.0), 11.0, t, 9.0) * 0.8;
 
   // A shooting star now and then.
@@ -810,8 +811,8 @@ void main() {
     col += vec3(0.7, 0.6, 1.0) * exp(-pow((dist - age * 0.25) * 70.0, 2.0)) * fade * 0.5;
   }
 
-  col *= 1.0 - 0.4 * pow(length(uv - 0.5) * 1.2, 2.0);
-  gl_FragColor = vec4(col, 1.0);
+  float shade = 0.35 * pow(length(uv - 0.5) * 1.2, 2.0);
+  gl_FragColor = vec4(min(col, vec3(1.0)), shade);
 }
 `;
 
@@ -1142,7 +1143,7 @@ export const SHADERS: Partial<Record<ThemeId, ShaderSpec>> = {
   feywild: { fragment: FEYWILD, ripples: true },
   shadowfell: { fragment: SHADOWFELL, ripples: true, overlay: true },
   underdark: { fragment: UNDERDARK, ripples: true, overlay: true },
-  'astral-sea': { fragment: ASTRAL_SEA, ripples: true },
+  'astral-sea': { fragment: ASTRAL_SEA, ripples: true, overlay: true },
   mechanus: { fragment: MECHANUS, ripples: true },
   barovia: { fragment: BAROVIA, ripples: true },
   'mount-celestia': { fragment: MOUNT_CELESTIA, ripples: true },
