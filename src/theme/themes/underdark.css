@@ -1,4 +1,6 @@
-/* Underdark: deep cave violet, lit by faerzress and glowing fungus. */
+/* Underdark: the faerzress caverns. A vast cave veined with violet light over a still lake,
+   angular calligraphic headings, a rounded sans for reading, rough-chipped stone cards with
+   fungus glowing along their lower edge, and a glowing crystal for the main action. */
 :root[data-theme='underdark'],
 [data-theme='underdark'] {
   color-scheme: dark;
@@ -6,9 +8,9 @@
   --omni-bg: #0d0a16;
   --omni-surface: #161126;
   --omni-surface-2: #1e1833;
-  --omni-border: #352b52;
+  --omni-border: #3a2f5a;
   --omni-text: #efeafc;
-  --omni-text-muted: #b0a6cc;
+  --omni-text-muted: #b3a9cf;
   --omni-accent: #5ff2d8;
   --omni-magic: #c79eff;
   --omni-danger: #ff6f8a;
@@ -23,9 +25,99 @@
   --omni-type-debuff: #ffd36b;
   --omni-type-utility: #b6add0;
 
-  --omni-bg-image:
-    radial-gradient(60% 40% at 0% 100%, rgb(80 240 210 / 0.12), transparent 70%),
-    radial-gradient(70% 45% at 100% 0%, rgb(160 100 255 / 0.16), transparent 70%);
+  --omni-font-display: 'Almendra', 'Cinzel Variable', Georgia, serif;
+  --omni-radius-card: 8px;
+  --omni-radius-btn: 6px;
+  --omni-shadow-pop: 0 0 0 1px #5a4a8a, 0 18px 40px rgb(0 0 0 / 0.8);
+
+  --under-fungus: rgb(95 242 216 / 0.35);
+  --under-faerzress: rgb(176 124 255 / 0.35);
+  --under-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0 0.14 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--under-grain), url('../art/underdark-scene.svg');
+}
+
+/* The grain repeats at its own size; the cavern covers the page. */
+:root[data-theme='underdark'] body {
+  background-size:
+    180px 180px,
+    cover;
+  background-position:
+    0 0,
+    center;
+  font-family: 'Overlock', var(--font-sans);
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='underdark'] [data-theme]:not([data-theme='underdark'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+}
+
+[data-theme='underdark'] .font-display {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='underdark'] .font-display.text-xl {
+  color: #f3eeff;
+  text-shadow:
+    0 0 14px rgb(176 124 255 / 0.6),
+    0 2px 0 #05030a;
+}
+
+/* Rough-chipped stone: uneven bevelled corners where the browser can draw them. Spell rows keep
+   plain corners. */
+@supports (corner-shape: bevel) {
+  [data-theme='underdark'] .rounded-card:not(.border-l-4) {
+    corner-shape: bevel;
+    border-radius: 14px 6px 16px 9px / 9px 14px 6px 15px;
+  }
+
+  [data-theme='underdark'] .rounded-btn {
+    corner-shape: bevel;
+    border-radius: 8px 4px 9px 5px / 5px 8px 4px 9px;
+  }
+}
+
+/* Cards: dark stone with fungus light glowing up from the bottom edge and a faint violet seam
+   at the top. Cards inside cards and spell rows stay plain, so dense lists stay calm. */
+[data-theme='underdark'] .rounded-card.border {
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.6);
+}
+
+[data-theme='underdark'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: #43376a;
+  background-image:
+    linear-gradient(0deg, rgb(95 242 216 / 0.07), transparent 30%),
+    linear-gradient(180deg, rgb(176 124 255 / 0.06), transparent 18%);
+  box-shadow:
+    inset 0 -1px 0 rgb(95 242 216 / 0.45),
+    inset 0 1px 0 rgb(176 124 255 / 0.18),
+    0 6px 18px -6px rgb(95 242 216 / 0.18),
+    0 12px 30px rgb(0 0 0 / 0.65);
+}
+
+[data-theme='underdark'] .rounded-card .rounded-card.border {
+  box-shadow: none;
+}
+
+/* Buttons: hovering wakes the faerzress; the main action is a glowing crystal. */
+[data-theme='underdark'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #b07cff;
+  box-shadow: 0 0 14px var(--under-faerzress);
+}
+
+[data-theme='underdark'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(160deg, #c8fff4 0%, #5ff2d8 45%, #2bb5b0 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 0 18px var(--under-fungus);
+}
+
+[data-theme='underdark'] :focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 16px var(--under-faerzress);
 }
 
 /* Title: letters fade from faerzress violet to fungus cyan, with a violet glow behind them. */

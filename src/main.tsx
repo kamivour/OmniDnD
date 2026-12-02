@@ -23,6 +23,9 @@ import '@fontsource/spectral/latin-600.css';
 import '@fontsource/spectral/latin-700.css';
 import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource-variable/eb-garamond/wght.css';
+import '@fontsource/almendra/latin-700.css';
+import '@fontsource/overlock/latin-400.css';
+import '@fontsource/overlock/latin-700.css';
 import './index.css';
 
 import { StrictMode } from 'react';

@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:45 — Underdark: faerzress cavern look
+
+- Underdark (still hidden) now shows a vast cavern veined with violet faerzress, a still lake, a hidden city's spires, amethyst crystals and glowing mushrooms.
+- Headings are angular calligraphy; body text is a rounded sans. Cards are chipped stone with fungus light along the bottom, and the main button is a glowing crystal.
+- Checks pass.
+
 ## 2026-12-03 03:40 — Shadowfell is back
 
 - Shadowfell is offered in Settings again, now in ink and gloom with a raven and wraith frame.
