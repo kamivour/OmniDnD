@@ -1,0 +1,74 @@
+/* Side frame (src/ui/theme/decor/ThemeDecor.tsx, D282): art in each free side margin of the hub
+   screens on wide windows. A fixed layer behind the content; the right column is the left one
+   mirrored. Each theme's CSS styles its own art and, at full effects only, its motion. */
+.omni-frame {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.omni-frame-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.omni-frame-side-right {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.omni-frame-spine {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.omni-frame-spine > svg,
+.omni-frame-bit > svg,
+.omni-frame-ground > svg {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+
+.omni-frame-spine > svg,
+.omni-frame-ground > svg {
+  width: auto;
+}
+
+.omni-frame-bit {
+  position: absolute;
+  transform: rotate(var(--turn));
+  transform-origin: 50% 85%;
+}
+
+.omni-frame-bit-hang {
+  transform-origin: 50% 0;
+}
+
+.omni-frame-ground {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  height: 32px;
+}
+
+.omni-frame-bit-ground {
+  bottom: 14px;
+}
+
+@media (forced-colors: active) {
+  .omni-frame {
+    display: none;
+  }
+}

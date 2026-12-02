@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../cx';
+import type { MotifProps } from './frame';
 
 /**
  * Bloom garden motifs: flat "sticker" flowers with an ink outline. Every colour comes from a CSS
@@ -8,16 +9,8 @@ import { cx } from '../../cx';
  * Petal angles and lengths wobble a little on purpose, so the shapes feel drawn by hand.
  */
 
-/** Petal colours, 1 to 5: cream, lilac, pink, butter, peach (dusk tones at night). */
-export type BloomTone = 1 | 2 | 3 | 4 | 5;
-
-export interface MotifProps {
-  tone?: BloomTone;
-  className?: string;
-  style?: CSSProperties;
-}
-
-const petal = (tone: BloomTone) => `var(--bloom-petal-${tone})`;
+/** Petal colours, tone 1 to 5: cream, lilac, pink, butter, peach (dusk tones at night). */
+const petal = (tone: number) => `var(--bloom-petal-${tone})`;
 const INK = 'var(--bloom-outline)';
 const CENTER = 'var(--bloom-center)';
 const DOT = 'var(--bloom-dot)';

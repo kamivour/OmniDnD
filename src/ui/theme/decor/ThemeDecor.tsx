@@ -1,59 +1,12 @@
-import { useEffect, useState, type ComponentType, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useLocation } from 'react-router';
 import { useActiveTheme, useFxLevel } from '../../hooks/useTheme';
-import {
-  Daisy,
-  Grass,
-  Leaf,
-  Octa,
-  Puff,
-  StarFlower,
-  Vine,
-  type BloomTone,
-  type MotifProps,
-} from './motifs';
-import { gardenColumn, MAX_COLUMN } from './garden';
+import type { ThemeId } from '../../../theme/themes';
+import { frameColumn, MAX_COLUMN, type Bit, type FrameArt } from './frame';
+import { FRAMES } from './frames';
 
-interface Bit {
-  Motif: ComponentType<MotifProps>;
-  tone?: BloomTone;
-  /** Height on the screen, in percent. */
-  top: number;
-  /** Offset from the vine, in px at full column width. */
-  dx: number;
-  size: number;
-  turn: number;
-}
-
-const LEFT: Bit[] = [
-  { Motif: Daisy, tone: 1, top: 9, dx: 6, size: 60, turn: -8 },
-  { Motif: Leaf, top: 19, dx: 34, size: 32, turn: 15 },
-  { Motif: Puff, tone: 2, top: 28, dx: -6, size: 48, turn: 0 },
-  { Motif: StarFlower, tone: 4, top: 43, dx: 12, size: 52, turn: 12 },
-  { Motif: Leaf, top: 53, dx: -26, size: 30, turn: -100 },
-  { Motif: Octa, tone: 3, top: 61, dx: 2, size: 56, turn: -6 },
-  { Motif: Daisy, tone: 5, top: 76, dx: 16, size: 44, turn: 10 },
-];
-
-const RIGHT: Bit[] = [
-  { Motif: Octa, tone: 2, top: 12, dx: 4, size: 54, turn: 8 },
-  { Motif: Daisy, tone: 3, top: 27, dx: 14, size: 48, turn: -10 },
-  { Motif: Leaf, top: 37, dx: -24, size: 30, turn: -95 },
-  { Motif: StarFlower, tone: 5, top: 47, dx: 0, size: 50, turn: -14 },
-  { Motif: Puff, tone: 3, top: 62, dx: 16, size: 44, turn: 0 },
-  { Motif: Daisy, tone: 1, top: 75, dx: -4, size: 54, turn: 6 },
-];
-
-/** Low flowers that sit on the grass, from the outer edge in. */
-const GROUND: Bit[] = [
-  { Motif: StarFlower, tone: 2, top: 0, dx: 0, size: 30, turn: -10 },
-  { Motif: Daisy, tone: 1, top: 0, dx: 0, size: 34, turn: 6 },
-];
-
-const VINE_W = 44;
-const VINE_H = 132;
-const VINES = 12;
-const GRASS_W = 96;
+/** Tiles enough spine to cover a tall window. */
+const SPINE_PX = 2000;
 
 /** Free px between the hub content and each window edge, kept up to date. */
 function useSideRoom(): number {
@@ -74,92 +27,126 @@ function useSideRoom(): number {
   return room;
 }
 
-function Side({ width, bits, right }: { width: number; bits: Bit[]; right?: boolean }) {
-  const scale = Math.max(0.7, width / MAX_COLUMN);
-  const vine = width * 0.3;
-  const center = vine + VINE_W / 2;
+function Piece({
+  bit,
+  left,
+  top,
+  scale,
+  index,
+  ground,
+}: {
+  bit: Bit;
+  left: number;
+  top?: string;
+  scale: number;
+  index: number;
+  ground?: boolean;
+}) {
+  const { Motif, tone, size, turn, ratio = 1, hang } = bit;
+  const height = size * scale;
+  const width = height * ratio;
   return (
-    <div className={right ? 'bloom-side bloom-side-right' : 'bloom-side'} style={{ width }}>
-      <div className="bloom-vine" style={{ left: vine }}>
-        {Array.from({ length: VINES }, (_, i) => (
-          <Vine key={i} style={{ width: VINE_W, height: VINE_H }} />
-        ))}
-      </div>
-      {bits.map(({ Motif, tone, top, dx, size, turn }, i) => {
-        const px = size * scale;
-        return (
-          <div
-            key={i}
-            className="bloom-bit"
-            style={
-              {
-                top: `${top}%`,
-                left: center + dx * scale - px / 2,
-                width: px,
-                height: px,
-                '--i': i + (right ? 7 : 0),
-                '--turn': `${turn}deg`,
-              } as CSSProperties
-            }
-          >
-            <Motif tone={tone} />
-          </div>
-        );
-      })}
-      <div className="bloom-ground">
-        {Array.from({ length: Math.ceil(width / GRASS_W) }, (_, i) => (
-          <Grass key={i} style={{ width: GRASS_W, height: GRASS_W / 3 }} />
-        ))}
-        {GROUND.map(({ Motif, tone, size, turn }, i) => (
-          <div
-            key={i}
-            className="bloom-bit bloom-bit-ground"
-            style={
-              {
-                left: 8 + i * (width * 0.45),
-                width: size,
-                height: size,
-                '--i': i + 3,
-                '--turn': `${turn}deg`,
-              } as CSSProperties
-            }
-          >
-            <Motif tone={tone} />
-          </div>
-        ))}
-      </div>
+    <div
+      className={[
+        'omni-frame-bit',
+        ground && 'omni-frame-bit-ground',
+        hang && 'omni-frame-bit-hang',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={
+        {
+          top,
+          left: left - width / 2,
+          width,
+          height,
+          '--i': index,
+          '--turn': `${turn}deg`,
+        } as CSSProperties
+      }
+    >
+      <Motif tone={tone} />
     </div>
   );
 }
 
-function GardenFrame() {
-  const width = gardenColumn(useSideRoom());
+function Side({ art, width, right }: { art: FrameArt; width: number; right?: boolean }) {
+  const scale = Math.max(0.7, width / MAX_COLUMN);
+  const spine = art.spines?.[0];
+  const center = spine ? width * (spine.at ?? 0.3) + spine.width / 2 : width / 2;
+  const bits = right ? art.right : art.left;
+  return (
+    <div
+      className={right ? 'omni-frame-side omni-frame-side-right' : 'omni-frame-side'}
+      style={{ width }}
+    >
+      {art.spines?.map(({ Motif, width: w, height: h, at = 0.3, from = -24 }, s) => (
+        <div key={s} className="omni-frame-spine" style={{ left: width * at, top: from }}>
+          {Array.from({ length: Math.ceil(SPINE_PX / h) }, (_, i) => (
+            <Motif key={i} style={{ width: w, height: h }} />
+          ))}
+        </div>
+      ))}
+      {bits.map((bit, i) => (
+        <Piece
+          key={i}
+          bit={bit}
+          left={center + bit.dx * scale}
+          top={`${bit.top}%`}
+          scale={scale}
+          index={i + (right ? 7 : 0)}
+        />
+      ))}
+      {art.ground && (
+        <div className="omni-frame-ground">
+          {Array.from({ length: Math.ceil(width / art.ground.tile.width) }, (_, i) => {
+            const { Motif, width: w, height: h } = art.ground!.tile;
+            return <Motif key={i} style={{ width: w, height: h }} />;
+          })}
+          {art.ground.bits.map((bit, i) => (
+            <Piece
+              key={i}
+              bit={bit}
+              left={8 + i * width * 0.45 + bit.size / 2 + bit.dx}
+              scale={1}
+              index={i + 3}
+              ground
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SideFrame({ art }: { art: FrameArt }) {
+  const width = frameColumn(useSideRoom());
   if (!width) return null;
   return (
-    <div aria-hidden className="bloom-garden">
-      <Side width={width} bits={LEFT} />
-      <Side width={width} bits={RIGHT} right />
+    <div aria-hidden className="omni-frame">
+      <Side art={art} width={width} />
+      <Side art={art} width={width} right />
     </div>
   );
 }
 
-/** Pieces that fall or twinkle over the background; bloom.css draws them. */
+/** Pieces that fall, rise or twinkle over the background; the theme's CSS draws them. */
 const DRIFT = 14;
 
 /**
- * Garden decoration for themes that declare `garden` (Bloom): flowers in the free side margins
- * (still at lite and off, swaying at full), and drifting petals or sparkles at full only.
+ * Theme decoration: art in the free side margins for themes with a frame (still at lite and
+ * off, moving at full), and drifting pieces for themes that declare `drift`, at full only.
  * Decoration only: hidden from screen readers, never takes a click, sits behind the content.
  */
 export function ThemeDecor() {
   const theme = useActiveTheme();
   const fx = useFxLevel();
-  if (!theme.garden) return null;
+  const art = FRAMES[theme.id as ThemeId];
   return (
     <>
-      <GardenFrame />
-      {fx === 'full' && (
-        <div aria-hidden className="omni-ambient bloom-drift" data-drift={theme.garden}>
+      {art && <SideFrame key={theme.id} art={art} />}
+      {fx === 'full' && theme.drift && (
+        <div aria-hidden className="omni-ambient omni-drift" data-drift={theme.drift}>
           {Array.from({ length: DRIFT }, (_, i) => (
             <span key={i} style={{ '--i': i } as CSSProperties} />
           ))}

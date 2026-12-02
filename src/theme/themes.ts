@@ -29,6 +29,9 @@ export type AmbientEffect =
   | 'mist'
   | 'rays';
 
+/** Decoration pieces over the background (ThemeDecor), at the full effect level. */
+export type DriftEffect = 'petals' | 'sparkles';
+
 export interface ThemeInfo {
   id: string;
   name: string;
@@ -42,10 +45,10 @@ export interface ThemeInfo {
   /** Press feedback: a water ripple, or a glass sheen that follows the pointer. */
   press?: 'ripple' | 'sheen';
   /**
-   * Garden frame: flowers in the free side margins on wide screens, plus drifting petals or
-   * sparkles at the full effect level (src/ui/theme/decor).
+   * Pieces drifting over the background at the full effect level, drawn by the theme's CSS
+   * (src/ui/theme/decor). Side-frame art is listed in src/ui/theme/decor/frames.ts.
    */
-  garden?: 'petals' | 'sparkles';
+  drift?: DriftEffect;
   /** Extra words for Find. */
   synonyms: readonly string[];
   /** Kept in code but left out of the picker and Find until it is reworked. */
@@ -216,7 +219,7 @@ export const THEMES = [
     hint: 'A sunny pastel garden with hand-drawn headings.',
     group: 'garden',
     title: true,
-    garden: 'petals',
+    drift: 'petals',
     scheme: 'light',
     synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cute', 'cozy', 'spring', 'sunny', 'lilac'],
   },
@@ -226,7 +229,7 @@ export const THEMES = [
     hint: 'The same garden after dark, in plum and rose.',
     group: 'garden',
     title: true,
-    garden: 'sparkles',
+    drift: 'sparkles',
     scheme: 'dark',
     synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cozy', 'purple', 'plum', 'gloomy'],
   },

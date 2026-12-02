@@ -45,14 +45,13 @@ Fonts are free OFL candidates from `@fontsource`; the preview step picks the fin
 - Load each display font only when its theme is active.
 - A shader entry per theme in `src/ui/theme/shaders.ts`, matched to its still background.
 
-## Per-theme tasks (one commit each, as for Bloom)
+## Per-theme tasks (one commit each)
 
-1. Palette, background image and controls.
-2. Title, headings and font.
-3. Shader at full effects.
-4. Art set: preview it; **the user approves** before the frame.
-5. Frame and signature motion.
-6. Gate: screenshots at 375 px and 1440 px, contrast test, nothing moves when effects are off, about 60 fps; unhide the theme; docs.
+Every hidden theme already has a GPU background at full; it is tuned, not rewritten. The user asked for all themes in one run (2026-12-03), so the art is reviewed at each gate, not before the frame.
+
+1. **Look:** palette, painted still background, control shapes, title, headings and font.
+2. **Frame:** art set, side frame, drift pieces and signature motion; shader tuned to match.
+3. **Gate:** screenshots at 375 px and 1440 px, contrast test, nothing moves when effects are off, about 60 fps; unhide the theme; docs.
 
 ## Rules (same as Bloom)
 

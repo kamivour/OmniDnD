@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:31 — Theme rework: groundwork
+
+- Started reworking the 11 hidden themes, in this order: Barovia, Feywild, Icewind Dale, Fire, then the rest.
+- The Bloom side frame now works for any theme, so each reworked theme can add its own margin art. Bloom looks the same as before.
+- Checks pass.
+
 ## 2026-12-02 20:52 — Bloom themes: hand font everywhere, softer corners
 
 - All text in Bloom Day and Bloom Night now uses the hand-drawn font with a soft pastel shadow, not only headings.

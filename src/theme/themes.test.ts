@@ -177,7 +177,7 @@ describe('theme effects', () => {
       const css = themeCss(theme.id) + (SHARED_CSS[theme.id] ?? '');
       if (theme.title) expect(css, theme.id).toMatch(/\.omni-title/);
       if (theme.ambient) expect(css, theme.id).toContain(`[data-ambient='${theme.ambient}']`);
-      if (theme.garden) expect(css, theme.id).toContain(`[data-drift='${theme.garden}']`);
+      if (theme.drift) expect(css, theme.id).toContain(`[data-drift='${theme.drift}']`);
     }
   });
 });

@@ -198,72 +198,8 @@
   filter: drop-shadow(0 0 4px var(--bloom-halo));
 }
 
-/* Garden frame (ThemeDecor): flowers on a vine in each free side margin, grass at the foot.
-   A fixed layer behind the content; the right column is the left one mirrored. */
-.bloom-garden {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  contain: strict;
-}
-
-.bloom-side {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-}
-
-.bloom-side-right {
-  right: 0;
-  left: auto;
-  transform: scaleX(-1);
-}
-
-.bloom-vine {
-  position: absolute;
-  top: -24px;
-  display: flex;
-  flex-direction: column;
-}
-
-.bloom-vine > svg,
-.bloom-bit > svg,
-.bloom-ground > svg {
-  display: block;
-  flex: none;
-  width: 100%;
-  height: 100%;
-}
-
-.bloom-vine > svg,
-.bloom-ground > svg {
-  width: auto;
-}
-
-.bloom-bit {
-  position: absolute;
-  transform: rotate(var(--turn));
-  transform-origin: 50% 85%;
-}
-
-.bloom-ground {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  height: 32px;
-}
-
-.bloom-bit-ground {
-  bottom: 14px;
-}
-
 /* Full effects: each flower sways a little, out of step with its neighbours. */
-:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full'] .bloom-bit {
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full'] .omni-frame-bit {
   animation: bloom-sway calc(5s + mod(var(--i) * 7, 5) * 1s) ease-in-out infinite alternate;
   animation-delay: calc(var(--i) * -1.3s);
 }
@@ -363,11 +299,5 @@
   50% {
     transform: translateY(-14px) scale(1) rotate(45deg);
     opacity: 0.9;
-  }
-}
-
-@media (forced-colors: active) {
-  .bloom-garden {
-    display: none;
   }
 }

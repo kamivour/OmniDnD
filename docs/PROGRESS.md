@@ -491,8 +491,18 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 ### Side — Hidden theme rework ([THEME_REWORK_PLAN.md](THEME_REWORK_PLAN.md))
 
-- [ ] Shared groundwork: per-theme decor, card shapes, lazy fonts
-- [ ] Then six tasks per theme (palette, type, shader, art, frame, gate) in the agreed order
+- [x] Shared groundwork: one side-frame system for any theme's art
+- [ ] Barovia (look, frame, gate)
+- [ ] Feywild (look, frame, gate)
+- [ ] Icewind Dale (look, frame, gate)
+- [ ] Elemental Plane of Fire (look, frame, gate)
+- [ ] Nine Hells (look, frame, gate)
+- [ ] Shadowfell (look, frame, gate)
+- [ ] Underdark (look, frame, gate)
+- [ ] Astral Sea (look, frame, gate)
+- [ ] Mechanus (look, frame, gate)
+- [ ] Mount Celestia (look, frame, gate)
+- [ ] Prism (look, frame, gate)
 
 ## Backlog (not scheduled)
 
@@ -508,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Theme rework groundwork: the Bloom side frame became a shared system, so any theme can add its own margin art and drifting pieces.
 - 2026-12-02 — Bloom polish: all text in the hand font with a soft shadow; tall buttons get 24 px corners so text clears the outline; picker previews keep their fonts.
 - 2026-12-02 — Bloom gate: both themes checked at phone and desktop width, smooth at full effects, still when off; design, decision and manual QA docs updated.
 - 2026-12-02 — Bloom garden frame: vines, flowers and grass fill free side margins on wide hub screens; petals (Day) or sparkles (Night) drift at full effects.
