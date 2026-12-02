@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:02 — Mechanus: clockwork look
+
+- Mechanus (still hidden) now shows a machine hall of great brass and steel gears, girders, hanging lamps and a pressure gauge.
+- Headings are geometric deco capitals over an engineered semi-condensed body. Cards are brushed steel with brass corner brackets and machined chamfers; buttons click down.
+- Checks pass.
+
 ## 2026-12-03 03:58 — Astral Sea is back
 
 - Astral Sea is offered in Settings again, now as the silver void with a silver cord frame.

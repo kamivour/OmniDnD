@@ -28,6 +28,11 @@ import '@fontsource/overlock/latin-400.css';
 import '@fontsource/overlock/latin-700.css';
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource-variable/jost/wght.css';
+import '@fontsource/federo/latin-400.css';
+import '@fontsource/saira-semi-condensed/latin-400.css';
+import '@fontsource/saira-semi-condensed/latin-500.css';
+import '@fontsource/saira-semi-condensed/latin-600.css';
+import '@fontsource/saira-semi-condensed/latin-700.css';
 import './index.css';
 
 import { StrictMode } from 'react';

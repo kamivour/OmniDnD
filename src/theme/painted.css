@@ -11,7 +11,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -26,7 +27,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -41,7 +43,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -56,7 +59,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -71,7 +75,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -86,7 +91,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
@@ -103,7 +109,8 @@
     [data-theme='nine-hells'],
     [data-theme='shadowfell'],
     [data-theme='underdark'],
-    [data-theme='astral-sea']
+    [data-theme='astral-sea'],
+    [data-theme='mechanus']
   )
   body {
   font-variant-numeric: lining-nums tabular-nums;

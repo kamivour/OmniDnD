@@ -1,4 +1,6 @@
-/* Mechanus: brass and steel, the plane of perfect order and turning gears. */
+/* Mechanus: the clockwork plane. Great gears meshing in the dark, geometric deco capitals over
+   an engineered semi-condensed body, brushed-steel plates with brass corner brackets and machined
+   chamfers, and controls that click in steps. */
 :root[data-theme='mechanus'],
 [data-theme='mechanus'] {
   color-scheme: dark;
@@ -6,10 +8,10 @@
   --omni-bg: #101214;
   --omni-surface: #191c1f;
   --omni-surface-2: #22262a;
-  --omni-border: #3a4046;
+  --omni-border: #3e454c;
   --omni-text: #eef0f2;
-  --omni-text-muted: #a9b0b7;
-  --omni-accent: #d9b26a;
+  --omni-text-muted: #aab1b8;
+  --omni-accent: #dcb46c;
   --omni-magic: #a9b4ff;
   --omni-danger: #ff6b6b;
   --omni-heal: #7fd99a;
@@ -23,22 +25,123 @@
   --omni-type-debuff: #f4e07a;
   --omni-type-utility: #b3b9bf;
 
+  --omni-font-display: 'Federo', 'Cinzel Variable', Georgia, serif;
   --omni-radius-card: 3px;
   --omni-radius-btn: 2px;
+  --omni-shadow-pop: 0 0 0 1px #8a6c32, 0 18px 40px rgb(0 0 0 / 0.75);
 
-  /* A brass gear: a dashed ring makes the teeth. */
+  --mech-brass: #c9a05a;
+  --mech-shine: rgb(240 208 138 / 0.35);
+  --mech-bracket: linear-gradient(var(--mech-brass), var(--mech-brass));
   --mech-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23d9b26a'%3E%3Ccircle cx='50' cy='50' r='40' stroke-width='12' stroke-dasharray='7.85 7.85'/%3E%3Ccircle cx='50' cy='50' r='31' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='9' stroke-width='6'/%3E%3Cpath d='M50 22v19M50 59v19M22 50h19M59 50h19' stroke-width='5'/%3E%3C/svg%3E");
-  --omni-bg-image:
-    linear-gradient(rgb(200 210 220 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(200 210 220 / 0.035) 1px, transparent 1px),
-    radial-gradient(70% 45% at 50% 0%, rgb(217 178 106 / 0.1), transparent 70%);
+  --omni-bg-image: url('../art/mechanus-scene.svg');
 }
 
+/* The machine hall covers the page. */
 :root[data-theme='mechanus'] body {
+  background-size: cover;
+  background-position: center;
+  font-family: 'Saira Semi Condensed', var(--font-sans);
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='mechanus'] [data-theme]:not([data-theme='mechanus'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+}
+
+[data-theme='mechanus'] .font-display {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+[data-theme='mechanus'] .font-display.text-xl {
+  color: #f6ead0;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 12px rgb(220 180 108 / 0.35);
+}
+
+/* Machined chamfers where the browser can draw them. */
+@supports (corner-shape: bevel) {
+  :root[data-theme='mechanus'] {
+    --omni-radius-card: 10px;
+    --omni-radius-btn: 6px;
+  }
+
+  [data-theme='mechanus'] :is(.rounded-card:not(.border-l-4), .rounded-btn) {
+    corner-shape: bevel;
+  }
+}
+
+/* Cards: brushed steel with brass brackets at the corners. Cards inside cards and spell rows
+   stay plain, so dense lists stay calm. */
+[data-theme='mechanus'] .rounded-card.border {
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.55);
+}
+
+[data-theme='mechanus'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: #4a525a;
+  background-image:
+    var(--mech-bracket), var(--mech-bracket), var(--mech-bracket), var(--mech-bracket),
+    var(--mech-bracket), var(--mech-bracket), var(--mech-bracket), var(--mech-bracket),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 40%);
   background-size:
-    32px 32px,
-    32px 32px,
+    18px 2px,
+    2px 18px,
+    18px 2px,
+    2px 18px,
+    18px 2px,
+    2px 18px,
+    18px 2px,
+    2px 18px,
+    100% 100%,
     100% 100%;
+  background-repeat: no-repeat;
+  background-position:
+    top 5px left 8px,
+    top 8px left 5px,
+    top 5px right 8px,
+    top 8px right 5px,
+    bottom 5px left 8px,
+    bottom 8px left 5px,
+    bottom 5px right 8px,
+    bottom 8px right 5px,
+    0 0,
+    0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 12px 28px rgb(0 0 0 / 0.6);
+}
+
+[data-theme='mechanus'] .rounded-card .rounded-card.border {
+  box-shadow: none;
+}
+
+/* Buttons: hovering lights the brass edge; the main action is a brass key that clicks down. */
+[data-theme='mechanus'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: var(--mech-brass);
+  box-shadow: 0 0 12px var(--mech-shine);
+}
+
+[data-theme='mechanus'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(180deg, #f3d898 0%, #dcb46c 50%, #a8843e 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 220 / 0.7),
+    inset 0 -2px 0 rgb(80 56 20 / 0.6),
+    0 2px 0 #3a2c14;
+}
+
+[data-theme='mechanus'] .rounded-btn:active {
+  transform: translateY(1px);
+}
+
+[data-theme='mechanus'] :focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 12px var(--mech-shine);
 }
 
 /* Title: steel letters edged in brass, with a small gear beside them. */
