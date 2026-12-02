@@ -33,6 +33,8 @@ import '@fontsource/saira-semi-condensed/latin-400.css';
 import '@fontsource/saira-semi-condensed/latin-500.css';
 import '@fontsource/saira-semi-condensed/latin-600.css';
 import '@fontsource/saira-semi-condensed/latin-700.css';
+import '@fontsource/forum/latin-400.css';
+import '@fontsource-variable/lora/wght.css';
 import './index.css';
 
 import { StrictMode } from 'react';

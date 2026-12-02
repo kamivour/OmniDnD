@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:11 — Mount Celestia: radiant look
+
+- Mount Celestia (still hidden) now shows a terraced mountain in light above a sea of clouds, with marble columns at the edges.
+- Headings use classical capitals over a calm book font; cards look like marble with a gilded edge, and the main button is gold leaf.
+- Check that pale text on the light background stays easy to read.
+- Checks pass.
+
 ## 2026-12-03 04:05 — Mechanus is back
 
 - Mechanus is offered in Settings again, now as a clockwork hall with a gear and pendulum frame.

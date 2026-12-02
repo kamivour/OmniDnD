@@ -12,7 +12,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -28,7 +29,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -44,7 +46,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -60,7 +63,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -76,7 +80,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -92,7 +97,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
@@ -110,7 +116,8 @@
     [data-theme='shadowfell'],
     [data-theme='underdark'],
     [data-theme='astral-sea'],
-    [data-theme='mechanus']
+    [data-theme='mechanus'],
+    [data-theme='mount-celestia']
   )
   body {
   font-variant-numeric: lining-nums tabular-nums;

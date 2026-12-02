@@ -34,7 +34,7 @@ Fonts are free OFL candidates from `@fontsource`; the preview step picks the fin
 
 **Barovia — gothic horror.** Background: mist over a dark forest, castle silhouette, blood-red moon. Controls: wrought-iron filigree corners on cards; focus glows like candlelight. Type: blackletter (UnifrakturMaguntia) for headings only. Frame: iron gate bars and bare trees, candles with flickering flames at the bottom. Motion: mist drift, candle flicker, a rare bat.
 
-**Mount Celestia — radiant heaven (light).** Background: sea of clouds with slow god rays. Controls: marble-textured cards with a gilded edge and a soft halo on hover. Type: gold-foil decorative serif (Cinzel Decorative). Frame: white columns with laurel vines. Motion: light rays turn, motes rise, a gold glint sweeps the title.
+**Mount Celestia — radiant heaven (light).** Background: sea of clouds with slow god rays. Controls: marble-textured cards with a gilded edge and a soft halo on hover. Type: classical capitals (Forum) over a book serif (Lora). Frame: white columns with laurel vines. Motion: light rays turn, motes rise, a gold glint sweeps the title.
 
 **Prism — holographic glass.** Background: liquid colour gradient shader. Controls: frosted glass with a rainbow refraction edge and a holographic foil sheen that follows the pointer. Type: clean geometric sans (Sora or Outfit). Frame: floating glass prisms that split light. Motion: sheen and slow colour flow.
 
