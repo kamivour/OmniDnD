@@ -31,6 +31,18 @@
   --bloom-heading-fill: #fffaf2;
   --bloom-outline: #3a2a4a;
   --bloom-soft-drop: #dccbf5;
+  /* Garden motifs (src/ui/theme/decor): petals 1–5, centres, dots, leaves, halo. */
+  --bloom-petal-1: #fffaf2;
+  --bloom-petal-2: #cdb6f7;
+  --bloom-petal-3: #f7aac6;
+  --bloom-petal-4: #ffd768;
+  --bloom-petal-5: #ffbe94;
+  --bloom-center: #ffcf4a;
+  --bloom-dot: #7b55c0;
+  --bloom-leaf: #96d4a0;
+  --bloom-leaf-2: #4f9a62;
+  --bloom-shine: #ffffff;
+  --bloom-halo: rgb(255 250 242 / 0.9);
   --omni-radius-card: 22px;
   --omni-radius-btn: 999px;
   --omni-shadow-pop: 0 3px 0 #3a2a4a, 0 12px 28px rgb(58 42 74 / 0.22);

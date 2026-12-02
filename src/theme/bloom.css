@@ -160,3 +160,13 @@
     transform: scale(0.6) rotate(45deg);
   }
 }
+
+/* Garden motifs (src/ui/theme/decor): the outline stays 2 px at any size, with a soft halo. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bloom-motif * {
+  vector-effect: non-scaling-stroke;
+}
+
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bloom-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 4px var(--bloom-halo));
+}

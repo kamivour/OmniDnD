@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 14:14 — Bloom themes: flower art
+
+- Drew a set of sticker flowers for the Bloom garden frame: daisy, pompom, star flower, eight-petal flower, leaf and vine.
+- Nothing shows in the app yet. The next step puts them along the sides of wide screens.
+- Checks pass.
+
 ## 2026-12-02 11:12 — Bloom themes: moving swirl background
 
 - With full effects on, the Bloom swirls now drift and curl slowly. Moving the pointer leaves a soft glow, and tapping opens a gentle ring.

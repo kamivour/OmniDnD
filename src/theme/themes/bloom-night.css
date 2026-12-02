@@ -31,6 +31,18 @@
   --bloom-heading-fill: #f6eefe;
   --bloom-outline: #120c1c;
   --bloom-soft-drop: #4f3a70;
+  /* Garden motifs: dusk petals that glow faintly against the dark. */
+  --bloom-petal-1: #efe4fb;
+  --bloom-petal-2: #9e86e0;
+  --bloom-petal-3: #d488ae;
+  --bloom-petal-4: #f0c870;
+  --bloom-petal-5: #e79f86;
+  --bloom-center: #f4c75e;
+  --bloom-dot: #4b3474;
+  --bloom-leaf: #5f9f86;
+  --bloom-leaf-2: #2f6152;
+  --bloom-shine: #fff6e0;
+  --bloom-halo: rgb(201 177 248 / 0.35);
   --omni-radius-card: 22px;
   --omni-radius-btn: 999px;
   --omni-shadow-pop: 0 3px 0 #0f0a18, 0 12px 28px rgb(8 4 14 / 0.6);
