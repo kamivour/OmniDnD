@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:58 — Prism: glass frame
+
+- On wide screens, Prism frames the page with a beaded glass rod, prisms that spill small rainbows, crystal points, glass orbs, cubes, a diamond and glints, with crystal clusters on a glass ledge.
+- At full effects the glass bobs and tilts, the diamond turns, glints flare, rainbows shimmer and soft coloured bokeh drifts.
+- Checks pass.
+
 ## 2026-12-03 04:48 — Prism: holographic look
 
 - Prism (still hidden) now shows iridescent ribbons of light and faceted glass shards in deep indigo.

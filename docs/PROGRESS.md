@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Prism frame: glass rod, prisms with rainbows, crystal points, orbs, cubes, diamond, glints, clusters on a glass ledge; drifting bokeh.
 - 2026-12-03 — Prism look: ribbon and shard scene, Sora headings, Outfit body, glass cards with rainbow edge and foil sheen, iridescent main button.
 - 2026-12-03 — Mount Celestia gate: phone and desktop checked, smooth at full, still at off; scene terraces softened; now offered in Settings.
 - 2026-12-03 — Mount Celestia frame: laurel columns, sun disc, doves, clouds, wreath, lyre, plumes, flaming urn; rising glints; rays and mist drawn over the scene.

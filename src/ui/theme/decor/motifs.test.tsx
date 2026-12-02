@@ -11,6 +11,7 @@ import { UNDERDARK_MOTIFS } from './underdark';
 import { ASTRAL_MOTIFS } from './astral';
 import { MECHANUS_MOTIFS } from './mechanus';
 import { CELESTIA_MOTIFS } from './celestia';
+import { PRISM_MOTIFS } from './prism';
 import { MOTIFS } from './motifs';
 
 /** Each theme's frame art, with the prefix its colour variables must use. */
@@ -26,6 +27,7 @@ const SETS: [string, string, Record<string, ComponentType>][] = [
   ['Astral Sea', 'astral', ASTRAL_MOTIFS],
   ['Mechanus', 'mech', MECHANUS_MOTIFS],
   ['Mount Celestia', 'celestia', CELESTIA_MOTIFS],
+  ['Prism', 'prism', PRISM_MOTIFS],
 ];
 
 describe.each(SETS)('%s frame art', (_, prefix, motifs) => {

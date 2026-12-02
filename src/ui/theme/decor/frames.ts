@@ -21,6 +21,7 @@ import {
   Valve,
 } from './mechanus';
 import { Cloud, Column, Dove, Laurel, Lyre, Plume, Steps, SunDisc, Urn } from './celestia';
+import { Cluster, Cube, Diamond, Glint, Ledge, Orb, Point, Prism, Rod } from './prism';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -323,6 +324,36 @@ const MOUNT_CELESTIA: FrameArt = {
   },
 };
 
+/** Prism: a glass rod with refracting beads; prisms, crystals, an orb, a cube, a diamond and
+ * glints floating beside it; crystal clusters on a glass ledge. */
+const PRISM: FrameArt = {
+  spines: [{ Motif: Rod, width: 24, height: 120, at: 0.3 }],
+  left: [
+    { Motif: Prism, top: 9, dx: 26, size: 100, turn: -8 },
+    { Motif: Glint, top: 22, dx: -12, size: 26, turn: 0 },
+    { Motif: Orb, top: 30, dx: 34, size: 70, turn: 0 },
+    { Motif: Point, top: 46, dx: 4, size: 93, turn: 16, ratio: 0.5 },
+    { Motif: Glint, top: 58, dx: 40, size: 20, turn: 0 },
+    { Motif: Cube, top: 66, dx: 24, size: 75, turn: 8 },
+    { Motif: Diamond, top: 80, dx: -6, size: 60, turn: 0, ratio: 0.75 },
+  ],
+  right: [
+    { Motif: Diamond, top: 8, dx: 30, size: 73, turn: 0, ratio: 0.75 },
+    { Motif: Glint, top: 20, dx: 0, size: 24, turn: 0 },
+    { Motif: Cube, top: 30, dx: 22, size: 68, turn: -10 },
+    { Motif: Prism, top: 46, dx: 4, size: 90, turn: 12 },
+    { Motif: Glint, top: 60, dx: 40, size: 18, turn: 0 },
+    { Motif: Orb, top: 70, dx: 20, size: 58, turn: 0 },
+  ],
+  ground: {
+    tile: { Motif: Ledge, width: 120, height: 32 },
+    bits: [
+      { Motif: Cluster, top: 0, dx: 4, size: 88, turn: 0, ratio: 1.2 },
+      { Motif: Point, top: 0, dx: 12, size: 65, turn: -8, ratio: 0.5 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -337,4 +368,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'astral-sea': ASTRAL_SEA,
   mechanus: MECHANUS,
   'mount-celestia': MOUNT_CELESTIA,
+  prism: PRISM,
 };

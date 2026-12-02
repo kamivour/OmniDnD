@@ -37,6 +37,17 @@
   --prism-surface-2-solid: #282b49;
 
   --prism-glass: rgb(22 24 50 / 0.86);
+  --prism-art-glass: rgb(190 200 255 / 0.16);
+  --prism-art-glass-deep: rgb(140 130 255 / 0.28);
+  --prism-art-edge: rgb(232 236 255 / 0.85);
+  --prism-art-shine: #ffffff;
+  --prism-art-red: #ff6fae;
+  --prism-art-orange: #ffa36a;
+  --prism-art-yellow: #ffe676;
+  --prism-art-green: #7affb8;
+  --prism-art-cyan: #6fd8ff;
+  --prism-art-blue: #9488ff;
+  --prism-art-violet: #da86ff;
   --prism-spectrum: #ff6fae, #ffa36a, #ffe676, #7affb8, #6fd8ff, #9488ff, #da86ff, #ff6fae;
 }
 
@@ -257,5 +268,105 @@
   }
   to {
     transform: translate3d(12vmax, 9vmax, 0) scale(1.18);
+  }
+}
+
+/* Frame art: glass glows faintly against the dark. */
+[data-theme='prism'] .prism-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgb(150 140 255 / 0.35));
+}
+
+/* Full effects: glass pieces bob and tilt, the diamond turns, glints flare, rainbows shimmer. */
+:root[data-theme='prism'][data-fx='full'] .prism-float {
+  animation: prism-float calc(6s + var(--i, 0) * 0.6s) ease-in-out infinite alternate;
+}
+
+:root[data-theme='prism'][data-fx='full'] .prism-turn {
+  animation: prism-turn 14s ease-in-out infinite alternate;
+}
+
+:root[data-theme='prism'][data-fx='full'] .prism-twinkle {
+  animation: prism-twinkle calc(3s + var(--i, 0) * 0.4s) ease-in-out infinite;
+}
+
+:root[data-theme='prism'][data-fx='full'] .prism-shimmer {
+  animation: prism-shimmer 4s ease-in-out infinite alternate;
+}
+
+@keyframes prism-float {
+  from {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(5px) rotate(3deg);
+  }
+}
+
+@keyframes prism-turn {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes prism-twinkle {
+  0%,
+  70%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+  85% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes prism-shimmer {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Full effects: soft coloured bokeh drifts slowly up the window. */
+[data-drift='bokeh'] > span {
+  left: calc(mod(var(--i) * 41, 100) * 1%);
+  top: calc(mod(var(--i) * 29, 100) * 1%);
+  width: calc(14px + mod(var(--i) * 7, 22) * 1px);
+  height: calc(14px + mod(var(--i) * 7, 22) * 1px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    hsl(calc(var(--i) * 47deg) 100% 75% / 0.35),
+    hsl(calc(var(--i) * 47deg) 100% 70% / 0.12) 60%,
+    transparent 72%
+  );
+  opacity: 0;
+}
+
+[data-drift='bokeh'] > span:nth-child(n + 11) {
+  display: none;
+}
+
+:root[data-theme='prism'][data-fx='full'] [data-drift='bokeh'] > span {
+  animation: prism-bokeh calc(16s + mod(var(--i) * 3, 8) * 1s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -2.7s);
+}
+
+@keyframes prism-bokeh {
+  0%,
+  100% {
+    transform: translate3d(0, 6vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  50% {
+    transform: translate3d(2vw, -6vh, 0) scale(1.1);
+    opacity: 1;
   }
 }

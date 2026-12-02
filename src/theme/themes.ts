@@ -41,7 +41,8 @@ export type DriftEffect =
   | 'feathers'
   | 'motes'
   | 'meteors'
-  | 'glints';
+  | 'glints'
+  | 'bokeh';
 
 export interface ThemeInfo {
   id: string;
@@ -101,6 +102,7 @@ export const THEMES = [
     title: true,
     ambient: 'blobs',
     press: 'sheen',
+    drift: 'bokeh',
     synonyms: ['glass', 'liquid glass', 'frosted', 'translucent', 'shiny', 'blur'],
   },
   {
