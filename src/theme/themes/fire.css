@@ -1,15 +1,17 @@
-/* Elemental Plane of Fire: charcoal and ember orange. Danger is crimson so it differs from the
-   orange accent. */
+/* Elemental Plane of Fire: an obsidian forge. Basalt columns and lava seams, heavy carved
+   headings over a condensed forge-plate body, chipped obsidian cards lit from below by molten
+   light, and molten main actions that flare when pressed. Danger is crimson so it differs from
+   the orange accent. */
 :root[data-theme='fire'],
 [data-theme='fire'] {
   color-scheme: dark;
 
   --omni-bg: #140b08;
-  --omni-surface: #22140f;
-  --omni-surface-2: #2e1b14;
-  --omni-border: #4a2c1f;
+  --omni-surface: #1d110d;
+  --omni-surface-2: #2a1812;
+  --omni-border: #5a3322;
   --omni-text: #fbeee4;
-  --omni-text-muted: #c9a998;
+  --omni-text-muted: #cfae9c;
   --omni-accent: #ff9a3c;
   --omni-magic: #a9b6ff;
   --omni-danger: #ff5a6e;
@@ -24,13 +26,105 @@
   --omni-type-debuff: #ffd75e;
   --omni-type-utility: #cdb5a8;
 
-  --omni-bg-image:
-    radial-gradient(120% 55% at 50% 112%, rgb(255 96 24 / 0.26), transparent 70%),
-    radial-gradient(70% 40% at 15% 105%, rgb(255 40 40 / 0.14), transparent 70%);
+  --omni-font-display: 'Metamorphous', 'Cinzel Variable', Georgia, serif;
+  --omni-radius-card: 3px;
+  --omni-radius-btn: 2px;
+  --omni-shadow-pop: 0 0 0 1px #8a4a26, 0 18px 40px rgb(0 0 0 / 0.75);
+
+  --fire-ember: rgb(255 120 40 / 0.35);
+  --fire-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.04 0 0 0 0 0.02 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--fire-grain), url('../art/fire-scene.svg');
+}
+
+/* The grain repeats at its own size; the forge covers the page. */
+:root[data-theme='fire'] body {
+  background-size:
+    180px 180px,
+    cover;
+  background-position:
+    0 0,
+    center;
+  font-family: 'Barlow Semi Condensed', var(--font-sans);
+  font-size-adjust: ex-height 0.52;
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='fire'] [data-theme]:not([data-theme='fire'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+}
+
+[data-theme='fire'] .font-display {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='fire'] .font-display.text-xl {
+  color: #ffe6c8;
+  text-shadow:
+    0 0 10px rgb(255 120 40 / 0.6),
+    0 2px 0 #2a0c02;
+}
+
+/* Chipped obsidian: chamfered corners where the browser can draw them. */
+@supports (corner-shape: bevel) {
+  :root[data-theme='fire'] {
+    --omni-radius-card: 12px;
+    --omni-radius-btn: 8px;
+  }
+
+  [data-theme='fire'] :is(.rounded-card, .rounded-btn) {
+    corner-shape: bevel;
+  }
+}
+
+/* Cards: glossy black glass with molten light glowing up from the bottom edge. */
+[data-theme='fire'] .rounded-card.border {
+  box-shadow:
+    inset 0 1px 0 rgb(255 220 190 / 0.06),
+    inset 0 -14px 20px -16px rgb(255 100 30 / 0.55),
+    0 10px 26px rgb(0 0 0 / 0.6);
+}
+
+[data-theme='fire'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: #6b3a22;
+  background-image: linear-gradient(160deg, rgb(255 230 210 / 0.05) 0%, transparent 32%);
+}
+
+[data-theme='fire'] .rounded-card .rounded-card.border {
+  box-shadow: none;
+}
+
+/* Buttons: hovering stokes an ember glow; the main action is molten and flares when pressed. */
+[data-theme='fire'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #ff9a3c;
+  box-shadow: 0 0 14px var(--fire-ember);
+}
+
+[data-theme='fire'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(180deg, #ffd58a 0%, #ff9a3c 45%, #e8541c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 210 / 0.7),
+    0 0 18px rgb(255 120 40 / 0.35);
+}
+
+[data-theme='fire'] .rounded-btn.bg-accent:active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 210 / 0.7),
+    0 0 28px rgb(255 160 60 / 0.7);
+}
+
+[data-theme='fire'] :focus-visible {
+  box-shadow: 0 0 16px var(--fire-ember);
 }
 
 /* Title: letters burn from yellow at the top to deep orange at the base, with a soft glow. */
 [data-theme='fire'] .omni-title {
+  font-size: 1.15em;
+  line-height: 1.1;
+  padding: 0 0.08em 0.04em 0;
   background-image: linear-gradient(180deg, #ffe08a 0%, #ffa23f 45%, #ff5a2a 75%, #ffe08a 100%);
   background-size: 100% 200%;
   -webkit-background-clip: text;

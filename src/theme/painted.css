@@ -6,7 +6,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -16,7 +17,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -26,7 +28,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -36,7 +39,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -46,7 +50,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -56,7 +61,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
@@ -68,7 +74,8 @@
     [data-theme='bloom-night'],
     [data-theme='barovia'],
     [data-theme='feywild'],
-    [data-theme='icewind-dale']
+    [data-theme='icewind-dale'],
+    [data-theme='fire']
   )
   body {
   font-variant-numeric: lining-nums tabular-nums;

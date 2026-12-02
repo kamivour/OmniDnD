@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Elemental Plane of Fire: an obsidian forge-world. Basalt columns at the edges, a crust of
+       dark rock split by glowing lava seams, a molten glow rising from below. Own art. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c0605"/>
+      <stop offset="0.55" stop-color="#1a0b07"/>
+      <stop offset="0.85" stop-color="#3a1408"/>
+      <stop offset="1" stop-color="#5a1c06"/>
+    </linearGradient>
+    <radialGradient id="melt" cx="800" cy="1080" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7a1a" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#c2360c" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#3a1408" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#ff5a1a"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="haze" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+
+    <!-- A cluster of hexagonal basalt columns, 220 wide, standing on (0, 1000). -->
+    <g id="columns">
+      <path d="M0 1000V300L30 286L60 300V1000Z" fill="#120a09"/>
+      <path d="M60 1000V380L90 366L120 380V1000Z" fill="#170d0b"/>
+      <path d="M120 1000V250L150 236L180 250V1000Z" fill="#100807"/>
+      <path d="M180 1000V470L205 458L230 470V1000Z" fill="#160c0a"/>
+      <path d="M0 300L30 286L60 300L30 314Z M60 380L90 366L120 380L90 394Z M120 250L150 236L180 250L150 264Z M180 470L205 458L230 470L205 482Z" fill="#2a1712"/>
+      <path d="M30 314V1000M90 394V1000M150 264V1000M205 482V1000" stroke="#0a0504" stroke-width="2"/>
+      <path d="M0 560L60 556M60 640L120 646M120 520L180 516M180 700L230 704M0 820L60 826M120 800L180 806" stroke="#ff6a1a" stroke-width="2" opacity="0.5" filter="url(#glow)"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#melt)"/>
+
+  <!-- Smoke drifting high up, lit from below. -->
+  <g filter="url(#haze)" fill="#5a2210">
+    <ellipse cx="400" cy="160" rx="420" ry="50" opacity="0.35"/>
+    <ellipse cx="1200" cy="120" rx="460" ry="56" opacity="0.3"/>
+    <ellipse cx="800" cy="300" rx="380" ry="40" opacity="0.2"/>
+  </g>
+
+  <!-- The far crust: dark rock split by glowing seams. -->
+  <path d="M0 700L80 690L140 720L230 680L300 712L380 690L450 728L540 700L620 726L700 694L780 724L860 698L940 730L1020 702L1100 728L1180 690L1260 716L1340 684L1420 712L1500 690L1600 706V1000H0Z" fill="#160b08"/>
+  <g fill="none" stroke="url(#seam)" stroke-linecap="round" filter="url(#glow)">
+    <path d="M260 780L330 800L380 790L450 820L520 810" stroke-width="3" opacity="0.8"/>
+    <path d="M620 760L660 790L720 786L760 810" stroke-width="2" opacity="0.6"/>
+    <path d="M860 790L930 780L980 812L1060 800" stroke-width="2.5" opacity="0.7"/>
+    <path d="M1150 770L1210 796L1280 790L1330 816" stroke-width="3" opacity="0.8"/>
+    <path d="M380 790L400 840L440 870M980 812L990 860L1030 892M720 786L700 840" stroke-width="2" opacity="0.6"/>
+  </g>
+  <path d="M0 900C200 880 420 896 640 888S1060 872 1280 888S1520 900 1600 892V1000H0Z" fill="#0f0705"/>
+  <g fill="none" stroke="url(#seam)" stroke-linecap="round" filter="url(#glow)">
+    <path d="M120 940L220 930L300 960L420 950L520 972" stroke-width="4" opacity="0.85"/>
+    <path d="M1080 950L1180 936L1260 962L1380 948L1480 970" stroke-width="4" opacity="0.85"/>
+    <path d="M640 930L720 944L800 932L880 950" stroke-width="3" opacity="0.6"/>
+  </g>
+
+  <!-- Basalt columns at both edges. -->
+  <use xlink:href="#columns"/>
+  <use xlink:href="#columns" transform="translate(1600 0) scale(-1 1)"/>
+
+  <!-- Embers floating up. -->
+  <g fill="#ffb347" filter="url(#glow)">
+    <circle cx="320" cy="620" r="2.5" opacity="0.9"/>
+    <circle cx="360" cy="480" r="1.8" opacity="0.7"/>
+    <circle cx="300" cy="360" r="1.5" opacity="0.5"/>
+    <circle cx="1280" cy="600" r="2.5" opacity="0.9"/>
+    <circle cx="1250" cy="460" r="1.8" opacity="0.7"/>
+    <circle cx="1310" cy="330" r="1.5" opacity="0.5"/>
+    <circle cx="560" cy="700" r="1.6" opacity="0.6"/>
+    <circle cx="1040" cy="690" r="1.6" opacity="0.6"/>
+  </g>
+
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

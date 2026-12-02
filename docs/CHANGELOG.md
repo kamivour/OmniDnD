@@ -4,6 +4,11 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:09 — Fire: obsidian forge look
+
+- Elemental Plane of Fire (still hidden while reworked) now has a painted forge of basalt columns and lava seams, heavy carved headings over a condensed body font, and chipped obsidian cards lit from below; the main action flares when pressed.
+- Checks pass.
+
 ## 2026-12-03 03:05 — Icewind Dale is back
 
 - Icewind Dale is in the theme picker again (Places), fully reworked: aurora valley, uncial headings, cut-ice cards with frost, birches, icicles and a wolf.
