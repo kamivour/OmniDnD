@@ -501,7 +501,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Underdark (look, frame, gate)
 - [x] Astral Sea (look, frame, gate)
 - [x] Mechanus (look, frame, gate)
-- [ ] Mount Celestia (look, frame, gate)
+- [x] Mount Celestia (look, frame, gate)
 - [ ] Prism (look, frame, gate)
 
 ## Backlog (not scheduled)
@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Mount Celestia gate: phone and desktop checked, smooth at full, still at off; scene terraces softened; now offered in Settings.
 - 2026-12-03 — Mount Celestia frame: laurel columns, sun disc, doves, clouds, wreath, lyre, plumes, flaming urn; rising glints; rays and mist drawn over the scene.
 - 2026-12-03 — Mount Celestia look: cloud-sea mountain scene with columns, Forum headings, Lora body, marble cards with gilded edge, gold-leaf main button.
 - 2026-12-03 — Mechanus gate: phone and desktop checked, smooth at full, still at off; now offered in Settings.

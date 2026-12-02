@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:30 — Mount Celestia is back
+
+- Mount Celestia is offered in Settings again, now as a radiant mountain in the clouds with a column and laurel frame.
+- Check that text stays easy to read in bright light.
+- Next: Prism.
+- Checks pass.
+
 ## 2026-12-03 04:24 — Mount Celestia: column and laurel frame
 
 - On wide screens, Mount Celestia frames the page with marble columns wound with laurel, a sun disc, doves, clouds, a gold wreath, a lyre, plumes, and a flaming urn on marble steps.

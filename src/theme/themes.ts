@@ -214,7 +214,6 @@ export const THEMES = [
   },
   {
     id: 'mount-celestia',
-    hidden: true,
     name: 'Mount Celestia',
     hint: 'Warm white and gold; light shines across the title.',
     group: 'light',

@@ -227,6 +227,7 @@ describe('hidden themes', () => {
       'astral-sea',
       'mechanus',
       'barovia',
+      'mount-celestia',
       'bloom-day',
       'bloom-night',
     ]);
@@ -245,6 +246,7 @@ describe('hidden themes', () => {
       'astral-sea',
       'mechanus',
       'barovia',
+      'mount-celestia',
       'bloom-day',
       'bloom-night',
     ]);
