@@ -181,7 +181,6 @@ export const THEMES = [
   },
   {
     id: 'astral-sea',
-    hidden: true,
     name: 'Astral Sea',
     hint: 'The silver void: nebulae, drifting islands and starlit glass.',
     group: 'planes',

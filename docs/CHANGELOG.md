@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:58 — Astral Sea is back
+
+- Astral Sea is offered in Settings again, now as the silver void with a silver cord frame.
+- Check that the wide-set headings and light body text read well.
+- Next: Mechanus.
+- Checks pass.
+
 ## 2026-12-03 03:57 — Astral Sea: silver cord frame
 
 - On wide screens, Astral Sea frames the page with a braided silver cord, four-pointed stars, ringed planets, a crescent moonlet, a comet, drifting rocks and an astrolabe on a floating isle.

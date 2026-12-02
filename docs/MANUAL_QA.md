@@ -423,6 +423,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Nine Hells: an infernal contract, menacing not silly. Are the blackletter headings easy to read?
 - [ ] Shadowfell: bleak and quiet, not just dark. Does the grey palette still make important values stand out?
 - [ ] Underdark: deep and alien, glowing not neon. Is the rounded body font comfortable on long text?
+- [ ] Astral Sea: vast and silent, elegant not sci-fi. Do the wide-set headings and light body read well?
 
 ## Rules review — M5
 
