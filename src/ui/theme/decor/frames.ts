@@ -20,6 +20,7 @@ import {
   SteelGear,
   Valve,
 } from './mechanus';
+import { Cloud, Column, Dove, Laurel, Lyre, Plume, Steps, SunDisc, Urn } from './celestia';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -294,6 +295,34 @@ const MECHANUS: FrameArt = {
   },
 };
 
+/** Mount Celestia: a marble column wound with laurel, a sun disc, doves, clouds, a wreath, a lyre
+ * and a plume; a flaming urn and a lyre on marble steps in the clouds. */
+const MOUNT_CELESTIA: FrameArt = {
+  spines: [{ Motif: Column, width: 40, height: 150, at: 0.3 }],
+  left: [
+    { Motif: SunDisc, top: 6, dx: 30, size: 78, turn: 0 },
+    { Motif: Dove, top: 24, dx: 2, size: 66, turn: -6, ratio: 1.33 },
+    { Motif: Cloud, top: 36, dx: 36, size: 40, turn: 0, ratio: 2 },
+    { Motif: Laurel, top: 50, dx: 18, size: 70, turn: 0 },
+    { Motif: Plume, top: 66, dx: -6, size: 84, turn: 20, ratio: 0.375 },
+    { Motif: Cloud, top: 78, dx: 30, size: 34, turn: 0, ratio: 2 },
+  ],
+  right: [
+    { Motif: Cloud, top: 8, dx: 20, size: 42, turn: 0, ratio: 2 },
+    { Motif: Laurel, top: 22, dx: 26, size: 62, turn: 0 },
+    { Motif: Dove, top: 40, dx: 4, size: 60, turn: 4, ratio: 1.33 },
+    { Motif: Lyre, top: 54, dx: 30, size: 72, turn: -6, ratio: 0.75 },
+    { Motif: Plume, top: 72, dx: 2, size: 76, turn: -16, ratio: 0.375 },
+  ],
+  ground: {
+    tile: { Motif: Steps, width: 120, height: 32 },
+    bits: [
+      { Motif: Urn, top: 0, dx: 6, size: 72, turn: 0, ratio: 0.75 },
+      { Motif: Lyre, top: 0, dx: 12, size: 46, turn: 0, ratio: 0.75 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -307,4 +336,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   underdark: UNDERDARK,
   'astral-sea': ASTRAL_SEA,
   mechanus: MECHANUS,
+  'mount-celestia': MOUNT_CELESTIA,
 };

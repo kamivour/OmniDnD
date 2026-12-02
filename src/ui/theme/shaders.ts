@@ -990,8 +990,15 @@ void main() {
 }
 `;
 
-/* Mount Celestia: warm light pouring down through soft clouds, gold motes rising. Light theme. */
+/* Mount Celestia: drawn over the painted mountain. Rays turn and breathe, mist drifts along the
+   bottom with gold edges, clicks ring a golden halo. Light theme. */
 const MOUNT_CELESTIA = /* glsl */ `
+// Over a layer: paint colour c with coverage k, premultiplied.
+void paint(inout vec4 acc, vec3 c, float k) {
+  acc.rgb = c * k + acc.rgb * (1.0 - k);
+  acc.a = k + acc.a * (1.0 - k);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   vec2 p = gl_FragCoord.xy / u_res.y;
@@ -1002,48 +1009,31 @@ void main() {
   vec2 q = p;
   q.y -= u_scroll / u_res.y * 0.05;
 
-  vec3 col = mix(vec3(0.93, 0.89, 0.8), vec3(0.97, 0.95, 0.9), uv.y);
+  // Drawn over the painted mountain: light and cloud only, premultiplied.
+  vec4 acc = vec4(0.0);
 
-  // Rays fanning down from a bright point above the window, slowly turning.
-  vec2 src = vec2(aspect * 0.5, 1.35);
+  // Rays fanning down from the summit, slowly turning and breathing.
+  vec2 src = vec2(aspect * 0.5, 1.3);
   vec2 rd = p - src;
   float ang = atan(rd.x, -rd.y);
   float rays = noise(vec2(ang * 9.0 + t * 0.05, t * 0.1)) * noise(vec2(ang * 23.0 - t * 0.08, 3.0));
-  float fall = exp(-length(rd) * 0.9);
-  col += vec3(1.0, 0.93, 0.7) * rays * fall * 0.22;
-  col += vec3(1.0, 0.96, 0.85) * exp(-length(rd) * 1.6) * 0.18;
+  float fall = exp(-length(rd) * 0.8);
+  paint(acc, vec3(1.0, 0.86, 0.5), clamp(rays * fall * 0.45, 0.0, 0.3));
+  acc.rgb += vec3(1.0, 0.95, 0.8) * exp(-length(rd) * 1.6) * 0.12;
 
-  // A distant peak in blue haze, with terraces catching the light.
-  float peak = 0.52 - abs(q.x - aspect * 0.5) * 0.55 + 0.03 * fbm(vec2(q.x * 3.0, 1.0));
-  float onPeak = smoothstep(peak + 0.003, peak - 0.003, q.y);
-  float terrace = smoothstep(0.85, 1.0, sin(q.y * 70.0)) * onPeak;
-  col = mix(col, vec3(0.86, 0.86, 0.88), onPeak * 0.45);
-  col += vec3(1.0, 0.88, 0.55) * terrace * 0.12 * (0.7 + 0.3 * sin(t * 0.6 + q.x * 4.0));
-
-  // Clouds drifting along the bottom, shaded gold underneath.
-  float cl = 0.0;
+  // Mist drifting along the bottom, catching gold at its edges.
   for (int i = 0; i < 2; i++) {
     float fi = float(i);
     vec2 cp = vec2(q.x * (1.4 + fi * 0.8) + t * (0.02 + fi * 0.015), q.y * (3.0 + fi));
     float c = fbm(cp + fbm(cp * 1.5) * 0.6);
-    float c2 = fbm(cp + vec2(0.0, -0.08) + fbm(cp * 1.5) * 0.6);
-    float body = smoothstep(0.45, 0.7, c) * exp(-q.y * (3.0 - fi));
-    col = mix(col, vec3(1.0, 0.99, 0.96), body * 0.8);
-    col -= vec3(0.05, 0.06, 0.1) * clamp(c - c2, 0.0, 0.3) * body * 2.0;
-    cl += body;
+    float body = smoothstep(0.48, 0.72, c) * exp(-q.y * (3.2 - fi));
+    float rim = smoothstep(0.42, 0.5, c) - smoothstep(0.5, 0.58, c);
+    paint(acc, vec3(1.0, 0.85, 0.5), rim * exp(-q.y * 3.0) * 0.25);
+    paint(acc, vec3(1.0, 0.995, 0.97), body * 0.75);
   }
 
-  // Gold motes rising.
-  vec2 g = vec2(p.x * 9.0, p.y * 9.0 - t * 0.3);
-  vec2 id = floor(g);
-  vec2 h = hash2(id + 2.0);
-  vec2 c = fract(g) - 0.5 - (h - 0.5) * 0.6;
-  c.x += sin(t * 0.8 + h.y * 6.2831) * 0.12;
-  float mote = smoothstep(0.08, 0.0, length(c)) * step(0.7, hash(id + 6.0)) * (0.5 + 0.5 * sin(t * 2.0 + h.x * 30.0));
-  col = mix(col, vec3(0.85, 0.62, 0.2), mote * 0.45);
-
   // A warm halo follows the pointer.
-  col += vec3(0.1, 0.07, 0.0) * exp(-md * md * 10.0) * 0.5;
+  acc.rgb += vec3(0.12, 0.09, 0.02) * exp(-md * md * 10.0);
 
   // Clicks ring a golden halo with a few glints.
   for (int i = 0; i < 6; i++) {
@@ -1056,12 +1046,12 @@ void main() {
     float fade = exp(-age * 1.8);
     float ring = exp(-pow((dist - radius) * 110.0, 2.0));
     float glints = pow(0.5 + 0.5 * sin(atan(d.y, d.x) * 8.0 + age * 3.0), 8.0);
-    col = mix(col, vec3(0.8, 0.58, 0.15), ring * (0.35 + 0.4 * glints) * fade);
+    paint(acc, vec3(0.8, 0.58, 0.15), ring * (0.35 + 0.4 * glints) * fade);
   }
 
-  col *= 1.0 - 0.12 * pow(length(uv - 0.5) * 1.2, 2.0);
-  col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0 * 2.0;
-  gl_FragColor = vec4(col, 1.0);
+  // A faint warm vignette.
+  paint(acc, vec3(0.45, 0.33, 0.12), 0.12 * pow(length(uv - 0.5) * 1.2, 2.0));
+  gl_FragColor = vec4(min(acc.rgb, vec3(1.0)), acc.a);
 }
 `;
 
@@ -1146,7 +1136,7 @@ export const SHADERS: Partial<Record<ThemeId, ShaderSpec>> = {
   'astral-sea': { fragment: ASTRAL_SEA, ripples: true, overlay: true },
   mechanus: { fragment: MECHANUS, ripples: true },
   barovia: { fragment: BAROVIA, ripples: true },
-  'mount-celestia': { fragment: MOUNT_CELESTIA, ripples: true },
+  'mount-celestia': { fragment: MOUNT_CELESTIA, ripples: true, overlay: true },
   tidewater: { fragment: TIDEWATER, ripples: true },
   prism: { fragment: PRISM },
 };

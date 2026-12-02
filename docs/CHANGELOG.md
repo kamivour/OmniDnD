@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:24 — Mount Celestia: column and laurel frame
+
+- On wide screens, Mount Celestia frames the page with marble columns wound with laurel, a sun disc, doves, clouds, a gold wreath, a lyre, plumes, and a flaming urn on marble steps.
+- At full effects the sun turns slowly, doves and clouds bob, the urn's fire flickers, gold glints rise, and rays and mist move over the mountain without hiding it.
+- Checks pass.
+
 ## 2026-12-03 04:11 — Mount Celestia: radiant look
 
 - Mount Celestia (still hidden) now shows a terraced mountain in light above a sea of clouds, with marble columns at the edges.

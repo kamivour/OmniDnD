@@ -40,7 +40,8 @@ export type DriftEffect =
   | 'cinders'
   | 'feathers'
   | 'motes'
-  | 'meteors';
+  | 'meteors'
+  | 'glints';
 
 export interface ThemeInfo {
   id: string;
@@ -220,6 +221,7 @@ export const THEMES = [
     scheme: 'light',
     title: true,
     ambient: 'rays',
+    drift: 'glints',
     synonyms: ['celestia', 'heaven', 'holy', 'radiant', 'gold', 'angel', 'light', 'bright'],
   },
   {

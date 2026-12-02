@@ -1,5 +1,5 @@
-/* Mount Celestia: a light theme. A radiant terraced mountain above a sea of clouds with marble
-   columns at the edges, carved classical letters over a calm book serif, marble cards with a
+/* Mount Celestia: a light theme. A radiant terraced mountain above a sea of clouds, framed by
+   laurel-wound columns, carved classical letters over a calm book serif, marble cards with a
    gilded edge, and a gold-leaf main action. */
 :root[data-theme='mount-celestia'],
 [data-theme='mount-celestia'] {
@@ -33,6 +33,17 @@
   --celestia-gold: #c9a24a;
   --celestia-halo: rgb(255 214 120 / 0.55);
   --celestia-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 -9 4.6'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23m)' opacity='.07'/%3E%3C/svg%3E");
+  --celestia-art-marble: #fbf7ee;
+  --celestia-art-vein: #d9cdb2;
+  --celestia-art-shade: #cdbf9f;
+  --celestia-art-gold: #c29a3e;
+  --celestia-art-gold-lit: #f4d98a;
+  --celestia-art-leaf: #7f9150;
+  --celestia-art-leaf-lit: #aebd7c;
+  --celestia-art-cloud: #ffffff;
+  --celestia-art-cloud-shade: #e3d8c2;
+  --celestia-art-flame: #ffb640;
+  --celestia-art-ink: #3a2c10;
   --omni-bg-image: url('../art/mount-celestia-scene.svg');
 }
 
@@ -166,5 +177,88 @@
   }
   50% {
     opacity: 0.85;
+  }
+}
+
+/* Frame art: a soft warm shadow lifts the white marble and cloud off the pale sky. */
+[data-theme='mount-celestia'] .celestia-motif {
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(140 105 40 / 0.28)) drop-shadow(0 0 6px rgb(255 214 120 / 0.35));
+}
+
+/* Full effects: the sun turns slowly, doves and clouds bob, the urn's fire flickers. */
+:root[data-theme='mount-celestia'][data-fx='full'] .celestia-turn {
+  animation: celestia-turn 60s linear infinite;
+}
+
+:root[data-theme='mount-celestia'][data-fx='full'] .celestia-float {
+  animation: celestia-float calc(5s + var(--i, 0) * 0.7s) ease-in-out infinite alternate;
+}
+
+:root[data-theme='mount-celestia'][data-fx='full'] .celestia-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: celestia-flicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes celestia-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes celestia-float {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes celestia-flicker {
+  from {
+    transform: scale(0.94, 1.04);
+  }
+  to {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+/* Full effects: gold glints rise slowly through the light and fade. */
+[data-drift='glints'] > span {
+  left: calc(mod(var(--i) * 37, 100) * 1%);
+  bottom: -10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d0 0 30%, rgb(230 180 70 / 0.8) 45%, transparent 70%);
+  box-shadow: 0 0 8px rgb(240 190 80 / 0.7);
+  opacity: 0;
+}
+
+[data-drift='glints'] > span:nth-child(n + 13) {
+  display: none;
+}
+
+:root[data-theme='mount-celestia'][data-fx='full'] [data-drift='glints'] > span {
+  animation: celestia-rise calc(14s + mod(var(--i) * 5, 9) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -2.3s);
+}
+
+@keyframes celestia-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(3vw, -95vh, 0) scale(1.1);
+    opacity: 0;
   }
 }
