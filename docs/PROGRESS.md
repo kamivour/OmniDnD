@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Astral Sea look: nebula and island scene, Marcellus headings, Jost body, silver-edged glass cards with corner stars, silver button.
 - 2026-12-03 — Underdark gate: phone and desktop checked, smooth at full, still at off; now offered in Settings.
 - 2026-12-03 — Underdark frame: dripstone, stalactites, spider, web, amethyst, glowcaps; full effects glow is see-through over the painted cavern.
 - 2026-12-03 — Underdark look: faerzress cavern scene, Almendra headings, Overlock body, uneven chipped stone cards with fungus glow, crystal button.

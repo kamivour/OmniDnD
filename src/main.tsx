@@ -26,6 +26,8 @@ import '@fontsource-variable/eb-garamond/wght.css';
 import '@fontsource/almendra/latin-700.css';
 import '@fontsource/overlock/latin-400.css';
 import '@fontsource/overlock/latin-700.css';
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource-variable/jost/wght.css';
 import './index.css';
 
 import { StrictMode } from 'react';

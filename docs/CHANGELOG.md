@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:53 — Astral Sea: silver void look
+
+- Astral Sea (still hidden) now shows a violet and indigo nebula with silver currents, drifting islands, a dead god's stone hand and constellations.
+- Headings are wide classical capitals over an airy geometric body. Cards are dark glass edged in silver with a star at each corner, and the main button is polished silver.
+- Checks pass.
+
 ## 2026-12-03 03:49 — Underdark is back
 
 - Underdark is offered in Settings again, now as faerzress caverns with a dripstone and fungus frame.

@@ -1,14 +1,16 @@
-/* Astral Sea: silver light on deep indigo, the silent void between the planes. */
+/* Astral Sea: the silver void. A nebula with drifting islands and silver currents, wide-set
+   classical capitals for headings over an airy geometric body, glassy cards edged in silver with
+   a star at each corner, and a polished silver main action. */
 :root[data-theme='astral-sea'],
 [data-theme='astral-sea'] {
   color-scheme: dark;
 
   --omni-bg: #0b0d24;
-  --omni-surface: #141737;
-  --omni-surface-2: #1b1f45;
-  --omni-border: #2f3566;
+  --omni-surface: #13163a;
+  --omni-surface-2: #1b1f48;
+  --omni-border: #343b70;
   --omni-text: #eef0ff;
-  --omni-text-muted: #aab0d6;
+  --omni-text-muted: #adb3d9;
   --omni-accent: #c3cdff;
   --omni-magic: #d0a8ff;
   --omni-danger: #ff7a8a;
@@ -23,27 +25,98 @@
   --omni-type-debuff: #ffd77a;
   --omni-type-utility: #b3b8d8;
 
-  /* A small tile of faint stars. */
-  --astral-stars:
-    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.5) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 67% 9%, rgb(255 255 255 / 0.35) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 41% 57%, rgb(220 225 255 / 0.4) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 71%, rgb(255 255 255 / 0.3) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 23% 86%, rgb(220 225 255 / 0.35) 0 1px, transparent 1.5px);
-  --omni-bg-image:
-    radial-gradient(80% 50% at 50% 0%, rgb(120 130 255 / 0.14), transparent 70%),
-    var(--astral-stars);
+  --omni-font-display: 'Marcellus', 'Cinzel Variable', Georgia, serif;
+  --omni-radius-card: 14px;
+  --omni-radius-btn: 12px;
+  --omni-shadow-pop: 0 0 0 1px #6a74c0, 0 18px 44px rgb(0 0 20 / 0.8);
+
+  --astral-silver: rgb(200 210 255 / 0.4);
+  --astral-star: radial-gradient(
+    circle,
+    #ffffff 0 1px,
+    rgb(220 228 255 / 0.8) 1.6px,
+    rgb(195 205 255 / 0.25) 3px,
+    transparent 5px
+  );
+  --omni-bg-image: url('../art/astral-sea-scene.svg');
 }
 
+/* The void covers the page. */
 :root[data-theme='astral-sea'] body {
-  /* One size for the glow, then one per star layer. */
+  background-size: cover;
+  background-position: center;
+  font-family: 'Jost Variable', var(--font-sans);
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='astral-sea'] [data-theme]:not([data-theme='astral-sea'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+}
+
+[data-theme='astral-sea'] .font-display {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+[data-theme='astral-sea'] .font-display.text-xl {
+  color: #f4f6ff;
+  text-shadow:
+    0 0 14px rgb(170 185 255 / 0.55),
+    0 0 2px rgb(255 255 255 / 0.4);
+}
+
+/* Cards: dark glass edged in silver, a star at each corner, starlight along the top edge. Cards
+   inside cards and spell rows stay plain, so dense lists stay calm. */
+[data-theme='astral-sea'] .rounded-card.border {
+  box-shadow: 0 12px 32px rgb(0 0 20 / 0.6);
+}
+
+[data-theme='astral-sea'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: rgb(195 205 255 / 0.32);
+  background-image:
+    var(--astral-star), var(--astral-star), var(--astral-star), var(--astral-star),
+    linear-gradient(160deg, rgb(200 210 255 / 0.07) 0%, transparent 35%);
   background-size:
-    100% 100%,
-    170px 170px,
-    170px 170px,
-    170px 170px,
-    170px 170px,
-    170px 170px;
+    10px 10px,
+    10px 10px,
+    10px 10px,
+    10px 10px,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-position:
+    top 3px left 3px,
+    top 3px right 3px,
+    bottom 3px left 3px,
+    bottom 3px right 3px,
+    0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(230 236 255 / 0.18),
+    0 0 18px rgb(150 165 255 / 0.08),
+    0 14px 34px rgb(0 0 20 / 0.65);
+}
+
+[data-theme='astral-sea'] .rounded-card .rounded-card.border {
+  box-shadow: none;
+}
+
+/* Buttons: hovering lights a silver halo; the main action is polished silver. */
+[data-theme='astral-sea'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #dfe5ff;
+  box-shadow: 0 0 16px var(--astral-silver);
+}
+
+[data-theme='astral-sea'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(180deg, #ffffff 0%, #c3cdff 50%, #8f9be6 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 18px rgb(170 185 255 / 0.35);
+}
+
+[data-theme='astral-sea'] :focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 18px var(--astral-silver);
 }
 
 /* Title: silver-blue letters with tiny stars inside them. */
