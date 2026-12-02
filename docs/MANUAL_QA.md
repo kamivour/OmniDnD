@@ -420,6 +420,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Feywild: dreamy and magical, not childish. Do the italic headings and soft body font read well?
 - [ ] Icewind Dale: cold and vast, aurora-lit. Do the uncial headings read easily?
 - [ ] Fire: hot and forged, not garish. Is the condensed body font easy to read on long spell text?
+- [ ] Nine Hells: an infernal contract, menacing not silly. Are the blackletter headings easy to read?
 
 ## Rules review — M5
 

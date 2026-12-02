@@ -496,7 +496,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Feywild (look, frame, gate)
 - [x] Icewind Dale (look, frame, gate)
 - [x] Elemental Plane of Fire (look, frame, gate)
-- [ ] Nine Hells (look, frame, gate)
+- [x] Nine Hells (look, frame, gate)
 - [ ] Shadowfell (look, frame, gate)
 - [ ] Underdark (look, frame, gate)
 - [ ] Astral Sea (look, frame, gate)
@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Nine Hells gate: phone and desktop checked, river dimmed behind text, smooth at full, still at off; now offered in Settings.
 - 2026-12-03 — Nine Hells frame: chain, contracts, seals, sigils, imps, spikes and grate; full effects add turning sigils, cinders, summoning circle and citadels.
 - 2026-12-03 — Nine Hells look: Avernus scene with summoning circle, Grenze Gotisch headings with red ink, Spectral body, riveted notched cards, stamp button.
 - 2026-12-03 — Fire gate: phone and desktop checked, smooth at full, still at off; Fire is now offered in Settings.

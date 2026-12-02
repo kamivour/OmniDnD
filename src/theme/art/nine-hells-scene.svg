@@ -66,8 +66,8 @@
 
   <!-- Near ground, split by a river of fire. -->
   <path d="M0 760C220 740 460 768 700 752S1180 736 1400 756S1560 770 1600 762V1000H0Z" fill="#150506"/>
-  <path d="M820 752C780 790 700 812 640 850S520 930 430 1000H560C620 940 700 880 760 846S860 790 880 752Z" fill="url(#river)" opacity="0.85" filter="url(#glow)"/>
-  <path d="M836 760C800 800 730 830 676 868S580 940 520 1000" fill="none" stroke="#ffe0a0" stroke-width="2" opacity="0.6"/>
+  <path d="M820 752C780 790 700 812 640 850S520 930 430 1000H560C620 940 700 880 760 846S860 790 880 752Z" fill="url(#river)" opacity="0.5" filter="url(#glow)"/>
+  <path d="M836 760C800 800 730 830 676 868S580 940 520 1000" fill="none" stroke="#ffe0a0" stroke-width="2" opacity="0.3"/>
   <g fill="none" stroke="#ff6a2a" stroke-linecap="round" opacity="0.55" filter="url(#glow)">
     <path d="M140 860L220 850L280 874L360 866" stroke-width="2"/>
     <path d="M1080 850L1170 840L1240 864L1330 856L1420 880" stroke-width="2.4"/>

@@ -117,7 +117,6 @@ export const THEMES = [
   },
   {
     id: 'nine-hells',
-    hidden: true,
     name: 'Nine Hells',
     hint: 'An infernal contract: Avernus, red ink, brass rivets and chains.',
     group: 'planes',
