@@ -487,7 +487,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Swirl shader at full effects
 - [x] Flower art set (user approves)
 - [x] Desktop garden frame, petals and sparkles
-- [ ] Gate: screenshots, checks, docs
+- [x] Gate: screenshots, checks, docs
 
 ## Backlog (not scheduled)
 
@@ -503,6 +503,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-02 — Bloom gate: both themes checked at phone and desktop width, smooth at full effects, still when off; design, decision and manual QA docs updated.
 - 2026-12-02 — Bloom garden frame: vines, flowers and grass fill free side margins on wide hub screens; petals (Day) or sparkles (Night) drift at full effects.
 - 2026-12-02 — Bloom flower art: six sticker motifs (daisy, puff, star flower, eight-petal, leaf, tiling vine) themed by CSS variables; user approved.
 - 2026-12-02 — Bloom swirl shader: pastel ribbons curl slowly around two drifting eddies at full effects, with still grain, pointer glow and tap rings; colours match the still image.

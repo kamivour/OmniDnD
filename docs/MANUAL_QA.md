@@ -399,6 +399,19 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 - [ ] Open a monster stat block. Judge whether the underlined effects feel right and not too many.
 - [ ] Inside a campaign with books filtered, check effects still show and link.
 
+## Side — Bloom Day and Bloom Night themes
+
+- [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.
+- [ ] Switch to Bloom Night. Judge whether it feels gloomy but still pretty.
+- [ ] Read a long spell card in both themes. Check the swirl background never makes text hard to read.
+- [ ] Look at the outlined title and headings. Judge whether they look hand-drawn and stay readable.
+- [ ] Press a few sticker buttons. Judge whether the press feels nice.
+- [ ] On a computer, open the Compendium. Judge the flower frame: pretty, and never covering content.
+- [ ] Resize the window narrower. Check the flowers shrink and then vanish before they touch content.
+- [ ] Watch the petals (day) and sparkles (night) for a minute. Judge whether they are calm, not distracting.
+- [ ] Turn Theme effects Off. Check nothing moves and the theme still looks good.
+- [ ] Use both themes on a phone. Check nothing feels crowded.
+
 ## Rules review — M5
 
 Settled in M16: damage at zero HP counts as a hit even when temporary HP absorb it (D152), and instant death uses the damage left after temporary HP (D151).

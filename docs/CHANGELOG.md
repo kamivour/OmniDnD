@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 14:34 — Bloom themes finished
+
+- Bloom Day and Bloom Night are done: both checked on phone and desktop on the sheet, spells, combat and Compendium screens.
+- Animations stay smooth on a computer, and nothing moves when Theme effects is Off.
+- Please try the new look-and-feel checklist in Manual QA and say what you would change.
+- Checks pass.
+
 ## 2026-12-02 14:22 — Bloom themes: garden frame
 
 - On wide screens, Bloom now grows vines, flowers and grass down both side margins of Campaigns, Compendium, Reference and Settings.

@@ -18,6 +18,8 @@
 
 Effects are CSS only and animate only `transform` and `opacity`, except the title, which may animate a background position.
 
+**Side decoration (Bloom, D282).** A theme that declares `garden` may draw flowers in free desktop margins beside hub content. The flowers never overlap content and never take a click, and they are hidden from screen readers. They sway at `full` only. Drifting petals or sparkles are its background layer.
+
 ## 2. Tokens
 
 Defined as CSS variables on `:root`; Tailwind reads them (`bg-surface`, `text-accent`, ...). Components never use raw hex.

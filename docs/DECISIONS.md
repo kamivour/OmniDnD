@@ -6,6 +6,7 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D282 | 2026-12-02 | The Bloom flower frame shows only in the free side margins of hub screens (Campaigns, Compendium, Reference, Settings) at desktop width. Character screens and phones get no frame | Character screens use the full width, so flowers there would cover data |
 | D281 | 2026-11-30 | The Compendium Infusions tab lists standard infusions and Tasha's named Replicate recipes; per-item common recipes fold into one "Replicate Magic Item: Common item" page, which common items link back to | Dozens of near-identical common pages would bury the useful ones |
 | D280 | 2026-11-29 | Effect pages ignore the campaign book filter: every condition and effect is always listed and linkable | They are rules lookups, not book content
 | D279 | 2026-11-29 | In rules text, only the first mention of each condition or effect in a card or page is underlined and opens its page | Keeps text readable instead of a wall of links |
