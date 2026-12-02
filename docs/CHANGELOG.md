@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:57 — Feywild is back
+
+- Feywild is in the theme picker again (Planes of existence), fully reworked: twilight glade, italic headings, leaf-shaped shimmering cards, wisteria, butterflies and fireflies.
+- Nothing moves when Theme effects is Off. Next: Icewind Dale.
+- Checks pass.
+
 ## 2026-12-03 02:55 — Feywild: wisteria and butterfly frame
 
 - On wide screens, Feywild grows a twisting vine hung with wisteria, with butterflies, bluebells and glowing mushrooms in the ferns.

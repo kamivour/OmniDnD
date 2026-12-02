@@ -138,7 +138,6 @@ export const THEMES = [
   },
   {
     id: 'feywild',
-    hidden: true,
     name: 'Feywild',
     hint: 'A twilight glade: wisteria, butterflies and glowing mushrooms.',
     group: 'planes',

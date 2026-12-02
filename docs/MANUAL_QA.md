@@ -417,6 +417,7 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 One check per theme: open the Compendium on a computer and the spell list on a phone. Judge whether the theme feels like its place, and whether every text stays easy to read.
 
 - [ ] Barovia: gothic and eerie, candlelit, not cheesy. Is the book font comfortable on spell lists?
+- [ ] Feywild: dreamy and magical, not childish. Do the italic headings and soft body font read well?
 
 ## Rules review — M5
 

@@ -212,12 +212,13 @@ describe.each(THEMES.map((t) => t.id))('%s theme colours', (id) => {
 });
 
 describe('hidden themes', () => {
-  it('offers only the basic, Tidewater, Barovia and Bloom themes while the rest are reworked', () => {
+  it('offers the basic themes and every reworked theme, hiding the rest', () => {
     expect(VISIBLE_THEMES.map((theme) => theme.id)).toEqual([
       'dark',
       'parchment',
       'midnight',
       'tidewater',
+      'feywild',
       'barovia',
       'bloom-day',
       'bloom-night',
@@ -228,6 +229,7 @@ describe('hidden themes', () => {
       'parchment',
       'midnight',
       'tidewater',
+      'feywild',
       'barovia',
       'bloom-day',
       'bloom-night',
