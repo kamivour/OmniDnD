@@ -18,7 +18,9 @@
 
 Effects are CSS only and animate only `transform` and `opacity`, except the title, which may animate a background position.
 
-**Side decoration (Bloom, D282).** A theme that declares `garden` may draw flowers in free desktop margins beside hub content. The flowers never overlap content and never take a click, and they are hidden from screen readers. They sway at `full` only. Drifting petals or sparkles are its background layer.
+**Side decoration (D282).** A theme with frame art (`src/ui/theme/decor/frames.ts`) may draw it in free desktop margins beside hub content. The art never overlaps content, never takes a click and is hidden from screen readers. It moves at `full` only, as do the theme's drifting pieces (petals, bats, ...).
+
+**Reworked themes (D283).** Bloom and each reworked theme carry a full identity: painted background, own control shapes, own fonts, frame art and one signature motion ([THEME_REWORK_PLAN.md](THEME_REWORK_PLAN.md)). Cards stay solid over the scenery.
 
 ## 2. Tokens
 

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:47 — Barovia is back
+
+- Barovia is in the theme picker again (Places), fully reworked: castle and blood moon, gothic fonts, iron-framed cards, candles and bats.
+- The moon sits high so it never shines behind text. Nothing moves when Theme effects is Off.
+- Please try it on the spell list and say whether the book font reads well. Next: Feywild.
+- Checks pass.
+
 ## 2026-12-03 02:45 — Barovia: iron and candle frame
 
 - On wide screens, Barovia frames the page with wrought-iron bars, hanging lanterns, bare branches, crows, roses, gravestones and candles.

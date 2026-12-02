@@ -412,6 +412,12 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 - [ ] Turn Theme effects Off. Check nothing moves and the theme still looks good.
 - [ ] Use both themes on a phone. Check nothing feels crowded.
 
+## Side — Hidden theme rework
+
+One check per theme: open the Compendium on a computer and the spell list on a phone. Judge whether the theme feels like its place, and whether every text stays easy to read.
+
+- [ ] Barovia: gothic and eerie, candlelit, not cheesy. Is the book font comfortable on spell lists?
+
 ## Rules review — M5
 
 Settled in M16: damage at zero HP counts as a hit even when temporary HP absorb it (D152), and instant death uses the damage left after temporary HP (D151).

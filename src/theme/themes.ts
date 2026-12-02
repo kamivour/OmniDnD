@@ -193,7 +193,6 @@ export const THEMES = [
   },
   {
     id: 'barovia',
-    hidden: true,
     name: 'Barovia',
     hint: 'A castle under a blood moon; blackletter, iron and candlelight.',
     group: 'places',

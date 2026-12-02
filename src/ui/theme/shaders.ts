@@ -875,11 +875,11 @@ void main() {
   col += vec3(0.35, 0.33, 0.4) * flash * 0.25 * uv.y;
 
   // The blood moon, partly hidden by passing cloud.
-  vec2 mc = vec2(aspect * 0.91, 0.79);
+  vec2 mc = vec2(aspect * 0.91, 0.86);
   float mdist = length(q - mc);
   float face = smoothstep(0.085, 0.082, mdist);
   float marks = fbm(q * 18.0) * 0.4 + 0.6;
-  vec3 moon = vec3(0.75, 0.2, 0.12) * marks * face + vec3(0.5, 0.1, 0.06) * exp(-mdist * 9.0) * 0.6;
+  vec3 moon = vec3(0.55, 0.15, 0.1) * marks * face + vec3(0.4, 0.08, 0.05) * exp(-mdist * 9.0) * 0.45;
   float cloud = smoothstep(0.45, 0.75, fbm(vec2(q.x * 2.0 - t * 0.03, q.y * 5.0)));
   float sky = smoothstep(0.4, 0.8, fbm(vec2(q.x * 1.5 - t * 0.02, q.y * 3.5 + 2.0)));
   col += vec3(0.16, 0.08, 0.09) * sky * smoothstep(0.3, 0.8, uv.y);
