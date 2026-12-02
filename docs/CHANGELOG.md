@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:25 — Nine Hells: chain and contract frame
+
+- On wide screens, Nine Hells frames the page with hanging chains, signed contracts sealed in wax, glowing sigils, imps, and brass spikes on a fire grate.
+- At full effects sigils turn and pulse, imps bob, cinders rise, and a huge summoning circle turns over spired citadels in the background.
+- Checks pass.
+
 ## 2026-12-03 03:21 — Nine Hells: infernal contract look
 
 - Nine Hells (still hidden) now shows the red wastes of Avernus under a faint summoning circle, with iron spires and hanging chains.

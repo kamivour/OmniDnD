@@ -30,7 +30,8 @@ export type AmbientEffect =
   | 'rays';
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
-export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks';
+export type DriftEffect =
+  'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks' | 'cinders';
 
 export interface ThemeInfo {
   id: string;
@@ -118,11 +119,12 @@ export const THEMES = [
     id: 'nine-hells',
     hidden: true,
     name: 'Nine Hells',
-    hint: 'Blood red and brass under falling ash.',
+    hint: 'An infernal contract: Avernus, red ink, brass rivets and chains.',
     group: 'planes',
     scheme: 'dark',
     title: true,
     ambient: 'ash',
+    drift: 'cinders',
     synonyms: ['hell', 'hells', 'avernus', 'baator', 'devil', 'infernal', 'ash', 'brass'],
   },
   {

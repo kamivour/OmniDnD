@@ -5,6 +5,7 @@ import { Bat, Branch, Candles, Crow, Earth, Gravestone, IronBar, Lantern, Rose }
 import { Bluebells, Butterfly, Ferns, FeyVine, Mushrooms, Wisteria } from './feywild';
 import { Birch, Bough, Crystal, Drift, Icicles, Owl, RuneStone, Wolf } from './icewind';
 import { Basalt, Brazier, Crust, Flames, LavaDrip, Salamander, Shards } from './fire';
+import { Chain, Contract, Grate, Imp, Seal, Sigil, Spikes } from './hells';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -146,6 +147,33 @@ const FIRE: FrameArt = {
   },
 };
 
+/** Nine Hells: a hanging chain with signed contracts, wax seals, sigils and an imp; brass spikes
+ * on an iron grate over the fires. */
+const NINE_HELLS: FrameArt = {
+  spines: [{ Motif: Chain, width: 24, height: 120, at: 0.34 }],
+  left: [
+    { Motif: Contract, top: 4, dx: 30, size: 150, turn: 0, ratio: 0.55, hang: true },
+    { Motif: Sigil, top: 30, dx: -8, size: 60, turn: 0 },
+    { Motif: Seal, top: 44, dx: 34, size: 38, turn: -12 },
+    { Motif: Imp, top: 58, dx: 10, size: 50, turn: -6, ratio: 1.4 },
+    { Motif: Sigil, top: 74, dx: 30, size: 40, turn: 0 },
+  ],
+  right: [
+    { Motif: Sigil, top: 10, dx: 30, size: 52, turn: 0 },
+    { Motif: Contract, top: 22, dx: -18, size: 130, turn: 0, ratio: 0.55, hang: true },
+    { Motif: Imp, top: 40, dx: 26, size: 46, turn: 8, ratio: 1.4 },
+    { Motif: Seal, top: 60, dx: -4, size: 42, turn: 10 },
+    { Motif: Sigil, top: 70, dx: 28, size: 36, turn: 0 },
+  ],
+  ground: {
+    tile: { Motif: Grate, width: 120, height: 32 },
+    bits: [
+      { Motif: Spikes, top: 0, dx: 0, size: 56, turn: 0 },
+      { Motif: Seal, top: 0, dx: 12, size: 30, turn: 14 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -154,4 +182,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   feywild: FEYWILD,
   'icewind-dale': ICEWIND_DALE,
   fire: FIRE,
+  'nine-hells': NINE_HELLS,
 };

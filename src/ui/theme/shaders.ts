@@ -281,6 +281,36 @@ float ash(vec2 p, float t, float scale, float speed, float seed, out float burni
   return smoothstep(0.09, 0.03, length(c)) * on;
 }
 
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+
+/* Distance to a summoning circle: two rings, a nine-pointed star and a small inner ring. */
+float sigil(vec2 q, float r, float rot) {
+  float len = length(q);
+  float d = min(abs(len - r), abs(len - r * 0.93));
+  d = min(d, abs(len - r * 0.2));
+  for (int k = 0; k < 9; k++) {
+    float a0 = rot + float(k) * 0.6981317;
+    float a1 = a0 + 2.7925268;
+    d = min(d, seg(q, r * 0.86 * vec2(cos(a0), sin(a0)), r * 0.86 * vec2(cos(a1), sin(a1))));
+  }
+  return d;
+}
+
+/* Height of the iron citadels on the horizon at x; they crowd the edges of the screen. */
+float skyline(float x, float aspect, float horizon) {
+  float s = x / aspect;
+  float edge = max(smoothstep(0.36, 0.06, s), smoothstep(0.64, 0.94, s));
+  float f = fract(x * 16.0) - 0.5;
+  float h = hash(vec2(floor(x * 16.0), 3.7));
+  float body = step(abs(f), 0.2) * (0.02 + h * 0.06);
+  float spire = max(0.0, 1.0 - abs(f) / 0.2) * step(0.35, h) * (0.06 + h * 0.16);
+  return horizon + edge * (body + spire);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   vec2 p = gl_FragCoord.xy / u_res.y;
@@ -296,10 +326,24 @@ void main() {
   vec3 col = vec3(0.065, 0.022, 0.025);
   col += vec3(0.42, 0.07, 0.05) * smoke * smoke * (0.2 + pow(1.0 - uv.y, 2.0) * 0.9);
 
+  // A vast summoning circle turns slowly overhead, its lines pulsing like a heartbeat.
+  float ring = sigil(p - vec2(aspect * 0.5, 0.68), 0.3, t * 0.02);
+  float beat = 0.7 + 0.3 * sin(t * 1.1);
+  col += vec3(1.0, 0.28, 0.12) * (exp(-ring * 420.0) * 0.22 + exp(-ring * 60.0) * 0.05) * beat;
+
   // The ground: a plain of cooling rock whose cracks glow, rolling slowly toward the viewer.
   float horizon = 0.36;
   float glow = exp(-abs(uv.y - horizon) * 14.0);
   col += vec3(0.55, 0.12, 0.04) * glow * 0.35;
+
+  // Iron citadels black against the glow, a few windows burning.
+  float top = skyline(p.x, aspect, horizon);
+  if (uv.y > horizon && uv.y < top) {
+    col = mix(col, vec3(0.035, 0.012, 0.014), 0.92);
+    vec2 w = vec2(fract(p.x * 64.0), fract(uv.y * 40.0));
+    float lit = step(0.82, hash(floor(vec2(p.x * 64.0, uv.y * 40.0))));
+    col += vec3(1.0, 0.4, 0.1) * lit * step(abs(w.x - 0.5), 0.18) * step(abs(w.y - 0.5), 0.2) * 0.5;
+  }
   if (uv.y < horizon) {
     float z = 0.22 / (horizon - uv.y + 0.02);
     vec2 gp = vec2((p.x - aspect * 0.5) * z * 1.6, z * 2.2 + t * 0.12);

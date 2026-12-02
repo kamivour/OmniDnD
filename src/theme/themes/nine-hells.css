@@ -34,6 +34,17 @@
   --hells-brass: #c99a52;
   --hells-ink: rgb(214 40 34 / 0.75);
   --hells-heat: rgb(255 70 40 / 0.3);
+  --hells-iron: #3e2622;
+  --hells-iron-lit: #c08a52;
+  --hells-brass-dark: #7a5428;
+  --hells-vellum: #d8b48a;
+  --hells-vellum-edge: #9a6a3e;
+  --hells-writ: #6a1a14;
+  --hells-wax: #a3141c;
+  --hells-wax-lit: #e2484a;
+  --hells-fire: #ff5a2a;
+  --hells-skin: #8a1e1a;
+  --hells-eye: #ffd060;
   --hells-rivet: radial-gradient(
     circle,
     #f3d08a 0 1.2px,
@@ -227,6 +238,90 @@
   }
   100% {
     transform: translate3d(4vw, 106vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* Frame art: heat from below picks out the edges. */
+[data-theme='nine-hells'] .hells-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgb(255 70 40 / 0.35));
+}
+
+[data-theme='nine-hells'] .hells-sigil {
+  filter: drop-shadow(0 0 4px rgb(255 80 40 / 0.85));
+}
+
+/* Full effects: sigils turn and pulse; imps bob on their wings. */
+:root[data-theme='nine-hells'][data-fx='full'] .hells-sigil {
+  animation:
+    hells-turn calc(40s + mod(var(--i, 0) * 7, 20) * 1s) linear infinite,
+    hells-pulse 3.5s ease-in-out infinite alternate;
+}
+
+:root[data-theme='nine-hells'][data-fx='full'] .hells-imp {
+  animation: hells-bob 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes hells-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hells-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hells-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+
+/* Full effects: cinders from the burning contracts drift up and wink out. */
+[data-drift='cinders'] > span {
+  bottom: -16px;
+  left: calc(mod(var(--i) * 43, 97) * 1%);
+  width: calc(5px + mod(var(--i), 3) * 2px);
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: #ff7a3a;
+  box-shadow: 0 0 8px 2px rgb(255 60 30 / 0.6);
+  opacity: 0;
+}
+
+[data-drift='cinders'] > span:nth-child(n + 9) {
+  display: none;
+}
+
+:root[data-theme='nine-hells'][data-fx='full'] [data-drift='cinders'] > span {
+  animation: hells-cinder calc(12s + mod(var(--i) * 3, 7) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -2.3s);
+}
+
+@keyframes hells-cinder {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(-3vw, -50vh, 0) rotate(200deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(3vw, -100vh, 0) rotate(420deg);
     opacity: 0;
   }
 }
