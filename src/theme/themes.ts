@@ -30,7 +30,7 @@ export type AmbientEffect =
   | 'rays';
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
-export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies';
+export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes';
 
 export interface ThemeInfo {
   id: string;
@@ -129,11 +129,12 @@ export const THEMES = [
     id: 'icewind-dale',
     hidden: true,
     name: 'Icewind Dale',
-    hint: 'Pale ice on dark slate; frost on the title.',
+    hint: 'Aurora over a frozen valley; carved runes and cut ice.',
     group: 'places',
     scheme: 'dark',
     title: true,
     ambient: 'snow',
+    drift: 'flakes',
     synonyms: ['ice', 'snow', 'frost', 'winter', 'cold', 'rime', 'ten towns', 'frozen'],
   },
   {

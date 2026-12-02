@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BAROVIA_MOTIFS } from './barovia';
 import { FEYWILD_MOTIFS } from './feywild';
+import { ICEWIND_MOTIFS } from './icewind';
 import { MOTIFS } from './motifs';
 
 /** Each theme's frame art, with the prefix its colour variables must use. */
@@ -10,6 +11,7 @@ const SETS: [string, string, Record<string, ComponentType>][] = [
   ['Bloom', 'bloom', MOTIFS],
   ['Barovia', 'barovia', BAROVIA_MOTIFS],
   ['Feywild', 'fey', FEYWILD_MOTIFS],
+  ['Icewind Dale', 'ice', ICEWIND_MOTIFS],
 ];
 
 describe.each(SETS)('%s frame art', (_, prefix, motifs) => {

@@ -32,6 +32,18 @@
 
   --ice-edge: #8fb4cc;
   --ice-glow: rgb(160 220 255 / 0.25);
+  /* Frame art (src/ui/theme/decor/icewind.tsx). */
+  --ice-bark: #d9e4ea;
+  --ice-bark-mark: #26323b;
+  --ice-snow: #eef7fc;
+  --ice-icicle: #a9d8f2;
+  --ice-shine: #ffffff;
+  --ice-pine: #2f5d78;
+  --ice-wolf: #9fb4c3;
+  --ice-shadow: #08131c;
+  --ice-stone: #4b5a66;
+  --ice-rune: #8ff0ff;
+  --ice-eye: #ffd27a;
   --ice-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23d8f0ff' stroke-linecap='round'%3E%3Cpath d='M1 1L15 15M1 1L22 4M1 1L4 22' stroke-width='1.1' opacity='.75'/%3E%3Cpath d='M6 6L10 3M6 6L3 10M11 11L16 9M11 11L9 16M8 3L13 2M3 8L2 13' stroke-width='.8' opacity='.6'/%3E%3Ccircle cx='15' cy='15' r='1' fill='%23ffffff' stroke='none'/%3E%3C/svg%3E");
   --ice-frost-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23d8f0ff' stroke-linecap='round'%3E%3Cg transform='translate(32 32) scale(-1 -1)'%3E%3Cpath d='M1 1L15 15M1 1L22 4M1 1L4 22' stroke-width='1.1' opacity='.75'/%3E%3Cpath d='M6 6L10 3M6 6L3 10M11 11L16 9M11 11L9 16M8 3L13 2M3 8L2 13' stroke-width='.8' opacity='.6'/%3E%3Ccircle cx='15' cy='15' r='1' fill='%23ffffff' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
   --ice-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.75 0 0 0 0 0.85 0.25 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -219,6 +231,78 @@
   }
   100% {
     transform: translate3d(0, 106vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Frame art: a cold glow picks the shapes out of the night. */
+[data-theme='icewind-dale'] .ice-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgb(170 220 255 / 0.35));
+}
+
+[data-theme='icewind-dale'] .ice-rune {
+  filter: drop-shadow(0 0 3px rgb(140 240 255 / 0.8));
+}
+
+/* Full effects: crystals turn slowly, runes pulse, icicles tremble. */
+:root[data-theme='icewind-dale'][data-fx='full'] .ice-crystal {
+  animation: ice-turn calc(30s + mod(var(--i, 0) * 7, 20) * 1s) linear infinite;
+}
+
+:root[data-theme='icewind-dale'][data-fx='full'] .ice-rune {
+  animation: ice-pulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes ice-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ice-pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Full effects: a few big crystals drift down past the window. */
+[data-drift='flakes'] > span {
+  top: -40px;
+  left: calc(mod(var(--i) * 53, 97) * 1%);
+  width: calc(14px + mod(var(--i), 3) * 6px);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23eef7fc' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 4V60M8 18L56 46M8 46L56 18M32 12L26 7M32 12L38 7M32 52L26 57M32 52L38 57'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+}
+
+[data-drift='flakes'] > span:nth-child(n + 8) {
+  display: none;
+}
+
+:root[data-theme='icewind-dale'][data-fx='full'] [data-drift='flakes'] > span {
+  animation: ice-fall calc(18s + mod(var(--i) * 5, 9) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -3.1s);
+}
+
+@keyframes ice-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-4vw, 55vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(2vw, 112vh, 0) rotate(360deg);
     opacity: 0;
   }
 }

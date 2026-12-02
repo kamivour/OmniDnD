@@ -3,6 +3,7 @@ import type { FrameArt } from './frame';
 import { Daisy, Grass, Leaf, Octa, Puff, StarFlower, Vine } from './motifs';
 import { Bat, Branch, Candles, Crow, Earth, Gravestone, IronBar, Lantern, Rose } from './barovia';
 import { Bluebells, Butterfly, Ferns, FeyVine, Mushrooms, Wisteria } from './feywild';
+import { Birch, Bough, Crystal, Drift, Icicles, Owl, RuneStone, Wolf } from './icewind';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -90,10 +91,39 @@ const FEYWILD: FrameArt = {
   },
 };
 
+/** Icewind Dale: a birch hung with icicles, snowy boughs, an owl and crystals; a wolf and a rune
+ * stone in the drifts. */
+const ICEWIND_DALE: FrameArt = {
+  spines: [{ Motif: Birch, width: 30, height: 120, at: 0.3 }],
+  left: [
+    { Motif: Icicles, top: 6, dx: 30, size: 60, turn: 0, ratio: 1.4, hang: true },
+    { Motif: Bough, top: 16, dx: 18, size: 64, turn: -4, ratio: 1.5 },
+    { Motif: Owl, top: 10, dx: 30, size: 52, turn: 0 },
+    { Motif: Crystal, top: 34, dx: 46, size: 34, turn: 0 },
+    { Motif: Bough, top: 50, dx: 20, size: 58, turn: 6, ratio: 1.5 },
+    { Motif: Crystal, top: 64, dx: -6, size: 24, turn: 20 },
+  ],
+  right: [
+    { Motif: Icicles, top: 6, dx: 20, size: 54, turn: 0, ratio: 1.4, hang: true },
+    { Motif: Crystal, top: 20, dx: 40, size: 28, turn: 10 },
+    { Motif: Bough, top: 30, dx: 22, size: 62, turn: 2, ratio: 1.5 },
+    { Motif: Crystal, top: 48, dx: 0, size: 38, turn: 0 },
+    { Motif: Bough, top: 62, dx: 18, size: 56, turn: -6, ratio: 1.5 },
+  ],
+  ground: {
+    tile: { Motif: Drift, width: 120, height: 32 },
+    bits: [
+      { Motif: Wolf, top: 0, dx: 4, size: 56, turn: 0, ratio: 1.1 },
+      { Motif: RuneStone, top: 0, dx: 10, size: 48, turn: 3, ratio: 0.7 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
   'bloom-night': BLOOM,
   barovia: BAROVIA,
   feywild: FEYWILD,
+  'icewind-dale': ICEWIND_DALE,
 };

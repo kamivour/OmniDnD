@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Icewind Dale frame: birch, icicles, boughs, owl, crystals, wolf and rune stone; turning crystals, pulsing runes and flakes at full.
 - 2026-12-03 — Icewind Dale look: painted aurora valley, Uncial Antiqua headings, Alegreya Sans body, bevelled ice cards with frost corners.
 - 2026-12-03 — Feywild gate: phone and desktop checked, 60 fps at full, still when off; theme unhidden.
 - 2026-12-03 — Feywild frame: vine, wisteria, butterflies, bluebells, mushrooms and ferns; sway, wingbeat, glow and fireflies at full.

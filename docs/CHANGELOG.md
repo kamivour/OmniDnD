@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:04 — Icewind Dale: birch and icicle frame
+
+- On wide screens, Icewind Dale frames the page with birch trunks hung with icicles, snowy pine boughs, a snowy owl, snow crystals, a wolf and a glowing rune stone.
+- At full effects crystals turn, runes pulse and big flakes drift down.
+- Checks pass.
+
 ## 2026-12-03 03:01 — Icewind Dale: aurora and ice look
 
 - Icewind Dale (still hidden while reworked) now has a painted aurora over snowy peaks and pines, carved uncial headings, and cut-ice cards with frost in their corners.
