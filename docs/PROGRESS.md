@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Nine Hells look: Avernus scene with summoning circle, Grenze Gotisch headings with red ink, Spectral body, riveted notched cards, stamp button.
 - 2026-12-03 — Fire gate: phone and desktop checked, smooth at full, still at off; Fire is now offered in Settings.
 - 2026-12-03 — Fire frame: basalt column, lava drips, flames, salamanders, obsidian and braziers; dancing flames, pulsing lava and sparks at full.
 - 2026-12-03 — Fire look: painted basalt forge, Metamorphous headings, Barlow Semi Condensed body, bevelled obsidian cards with molten underglow.

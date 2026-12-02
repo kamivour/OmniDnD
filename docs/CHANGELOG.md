@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:21 — Nine Hells: infernal contract look
+
+- Nine Hells (still hidden) now shows the red wastes of Avernus under a faint summoning circle, with iron spires and hanging chains.
+- Headings are Gothic blackletter signed in red ink; body text is a clerk's serif. Cards are brass-riveted plates with notched corners, and the main button presses down like a stamp.
+- Checks pass.
+
 ## 2026-12-03 03:15 — Fire is back
 
 - Elemental Plane of Fire is offered in Settings again, now as an obsidian forge with a basalt and lava frame.
