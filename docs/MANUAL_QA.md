@@ -422,6 +422,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Fire: hot and forged, not garish. Is the condensed body font easy to read on long spell text?
 - [ ] Nine Hells: an infernal contract, menacing not silly. Are the blackletter headings easy to read?
 - [ ] Shadowfell: bleak and quiet, not just dark. Does the grey palette still make important values stand out?
+- [ ] Underdark: deep and alien, glowing not neon. Is the rounded body font comfortable on long text?
 
 ## Rules review — M5
 

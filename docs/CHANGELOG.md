@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:49 — Underdark is back
+
+- Underdark is offered in Settings again, now as faerzress caverns with a dripstone and fungus frame.
+- Check that the rounded body font stays comfortable on long spell text.
+- Next: Astral Sea.
+- Checks pass.
+
 ## 2026-12-03 03:49 — Underdark: dripstone and fungus frame
 
 - On wide screens, Underdark frames the page with a dripstone column veined with faerzress, stalactites, a spider on its thread, a web, amethyst and glowing mushrooms.

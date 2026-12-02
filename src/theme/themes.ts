@@ -169,7 +169,6 @@ export const THEMES = [
   },
   {
     id: 'underdark',
-    hidden: true,
     name: 'Underdark',
     hint: 'Faerzress caverns: violet veins, chipped stone and glowing fungus.',
     group: 'places',
