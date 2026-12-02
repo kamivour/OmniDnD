@@ -2,6 +2,7 @@ import type { ThemeId } from '../../../theme/themes';
 import type { FrameArt } from './frame';
 import { Daisy, Grass, Leaf, Octa, Puff, StarFlower, Vine } from './motifs';
 import { Bat, Branch, Candles, Crow, Earth, Gravestone, IronBar, Lantern, Rose } from './barovia';
+import { Bluebells, Butterfly, Ferns, FeyVine, Mushrooms, Wisteria } from './feywild';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -61,9 +62,38 @@ const BAROVIA: FrameArt = {
   },
 };
 
+/** Feywild: a twisting vine hung with wisteria, butterflies and bluebells, mushrooms in ferns. */
+const FEYWILD: FrameArt = {
+  spines: [{ Motif: FeyVine, width: 40, height: 120, at: 0.36 }],
+  left: [
+    { Motif: Wisteria, tone: 1, top: 0, dx: 26, size: 120, turn: 0, ratio: 0.4, hang: true },
+    { Motif: Wisteria, tone: 2, top: 0, dx: -18, size: 86, turn: 0, ratio: 0.4, hang: true },
+    { Motif: Butterfly, tone: 1, top: 24, dx: 30, size: 40, turn: -14, ratio: 1.2 },
+    { Motif: Bluebells, top: 38, dx: -14, size: 102, turn: -6 },
+    { Motif: Butterfly, tone: 2, top: 55, dx: -20, size: 30, turn: 18, ratio: 1.2 },
+    { Motif: Bluebells, top: 66, dx: 18, size: 90, turn: 10 },
+  ],
+  right: [
+    { Motif: Wisteria, tone: 3, top: 0, dx: 14, size: 110, turn: 0, ratio: 0.4, hang: true },
+    { Motif: Butterfly, tone: 2, top: 18, dx: -22, size: 36, turn: 12, ratio: 1.2 },
+    { Motif: Wisteria, tone: 1, top: 22, dx: 30, size: 76, turn: 0, ratio: 0.4, hang: true },
+    { Motif: Bluebells, top: 48, dx: -10, size: 96, turn: 8 },
+    { Motif: Butterfly, tone: 1, top: 62, dx: 24, size: 32, turn: -10, ratio: 1.2 },
+    { Motif: Bluebells, top: 72, dx: 0, size: 84, turn: -12 },
+  ],
+  ground: {
+    tile: { Motif: Ferns, width: 120, height: 32 },
+    bits: [
+      { Motif: Mushrooms, top: 0, dx: 0, size: 44, turn: 0, ratio: 1.25 },
+      { Motif: Mushrooms, top: 0, dx: 12, size: 32, turn: 0, ratio: 1.25 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
   'bloom-night': BLOOM,
   barovia: BAROVIA,
+  feywild: FEYWILD,
 };

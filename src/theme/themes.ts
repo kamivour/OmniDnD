@@ -30,7 +30,7 @@ export type AmbientEffect =
   | 'rays';
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
-export type DriftEffect = 'petals' | 'sparkles' | 'bats';
+export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies';
 
 export interface ThemeInfo {
   id: string;
@@ -140,11 +140,12 @@ export const THEMES = [
     id: 'feywild',
     hidden: true,
     name: 'Feywild',
-    hint: 'Twilight violet with blossom pink; the title shimmers.',
+    hint: 'A twilight glade: wisteria, butterflies and glowing mushrooms.',
     group: 'planes',
     scheme: 'dark',
     title: true,
     ambient: 'motes',
+    drift: 'fireflies',
     synonyms: ['fey', 'fairy', 'faerie', 'twilight', 'pink', 'whimsy', 'enchanted', 'forest'],
   },
   {

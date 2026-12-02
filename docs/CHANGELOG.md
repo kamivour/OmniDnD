@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:55 — Feywild: wisteria and butterfly frame
+
+- On wide screens, Feywild grows a twisting vine hung with wisteria, with butterflies, bluebells and glowing mushrooms in the ferns.
+- At full effects the wisteria sways, wings beat, mushrooms breathe light and fireflies wander.
+- Checks pass.
+
 ## 2026-12-03 02:53 — Feywild: twilight glade look
 
 - Feywild (still hidden while reworked) now has a painted twilight glade with wisteria trees and glowing mushrooms, elegant italic headings over a soft rounded body font, and leaf-shaped cards with a shimmering edge.
