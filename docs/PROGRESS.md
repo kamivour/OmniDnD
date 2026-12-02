@@ -489,6 +489,11 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Desktop garden frame, petals and sparkles
 - [x] Gate: screenshots, checks, docs
 
+### Side — Hidden theme rework ([THEME_REWORK_PLAN.md](THEME_REWORK_PLAN.md))
+
+- [ ] Shared groundwork: per-theme decor, card shapes, lazy fonts
+- [ ] Then six tasks per theme (palette, type, shader, art, frame, gate) in the agreed order
+
 ## Backlog (not scheduled)
 
 - Live site: Cloudflare Workers at https://omnidnd.kamivour.workers.dev, with existing Supabase accounts; Netlify retired ([HOSTING.md](HOSTING.md)).
