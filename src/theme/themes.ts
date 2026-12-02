@@ -3,7 +3,7 @@
  * other theme in ./themes/. This list holds what the picker, Find and the tests need.
  */
 
-export type ThemeGroup = 'basic' | 'glass' | 'planes' | 'places' | 'light';
+export type ThemeGroup = 'basic' | 'glass' | 'planes' | 'places' | 'light' | 'garden';
 
 export const THEME_GROUPS: readonly { id: ThemeGroup; label: string }[] = [
   { id: 'basic', label: 'Basic' },
@@ -11,6 +11,7 @@ export const THEME_GROUPS: readonly { id: ThemeGroup; label: string }[] = [
   { id: 'planes', label: 'Planes of existence' },
   { id: 'places', label: 'Places' },
   { id: 'light', label: 'Light' },
+  { id: 'garden', label: 'Garden' },
 ];
 
 /** Moving background behind the app, only at the full effect level. */
@@ -203,6 +204,22 @@ export const THEMES = [
     title: true,
     ambient: 'rays',
     synonyms: ['celestia', 'heaven', 'holy', 'radiant', 'gold', 'angel', 'light', 'bright'],
+  },
+  {
+    id: 'bloom-day',
+    name: 'Bloom Day',
+    hint: 'A sunny pastel garden with hand-drawn headings.',
+    group: 'garden',
+    scheme: 'light',
+    synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cute', 'cozy', 'spring', 'sunny', 'lilac'],
+  },
+  {
+    id: 'bloom-night',
+    name: 'Bloom Night',
+    hint: 'The same garden after dark, in plum and rose.',
+    group: 'garden',
+    scheme: 'dark',
+    synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cozy', 'purple', 'plum', 'gloomy'],
   },
 ] as const satisfies readonly ThemeInfo[];
 

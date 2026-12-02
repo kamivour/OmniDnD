@@ -1,5 +1,7 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/cinzel';
+// Bloom themes' headings. Browsers fetch the font file only when a Bloom theme uses it.
+import '@fontsource/gaegu/latin-700.css';
 import './index.css';
 
 import { StrictMode } from 'react';

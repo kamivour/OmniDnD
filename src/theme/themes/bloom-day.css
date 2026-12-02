@@ -1,0 +1,43 @@
+/* Bloom Day: a sunny pastel garden. Cream paper, soft swirls of butter, mint and lilac,
+   chunky handwritten headings and dark "ink" outlines that make controls look like stickers. */
+:root[data-theme='bloom-day'],
+[data-theme='bloom-day'] {
+  color-scheme: light;
+
+  --omni-bg: #fbf3e6;
+  --omni-surface: #fffaf2;
+  --omni-surface-2: #f4e9d8;
+  --omni-border: #3a2a4a;
+  --omni-text: #2a1d3a;
+  --omni-text-muted: #5c4a6c;
+  --omni-accent: #6440b0;
+  --omni-magic: #1f7466;
+  --omni-danger: #b3323f;
+  --omni-heal: #2f6e3c;
+  --omni-temp: #3a5aa8;
+  --omni-warn: #94500f;
+
+  --omni-type-damage: #b3323f;
+  --omni-type-control: #6a3fb0;
+  --omni-type-healing: #2f6e3c;
+  --omni-type-buff: #2f5fa0;
+  --omni-type-debuff: #94500f;
+  --omni-type-utility: #55506a;
+
+  --omni-font-display: 'Gaegu', 'Comic Sans MS', 'Segoe Print', cursive;
+  --omni-radius-card: 22px;
+  --omni-radius-btn: 999px;
+  --omni-shadow-pop: 0 3px 0 #3a2a4a, 0 12px 28px rgb(58 42 74 / 0.22);
+
+  /* Still swirls under a fine grain (the grain tile repeats; the swirls cover the page). */
+  --bloom-swirl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='f' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Crect width='1600' height='1000' fill='%23fbf3e6'/%3E%3Cg filter='url(%23f)' fill='none' stroke-linecap='round'%3E%3Cpath d='M-120 330C180 120 420 470 700 300S1080-30 1380 150S1660 400 1740 260' stroke='%23ddd0f3' stroke-width='170'/%3E%3Cpath d='M-120 840C190 560 400 990 660 700S980 270 1260 430S1600 720 1740 580' stroke='%23cdebdc' stroke-width='190'/%3E%3Ccircle cx='1150' cy='560' r='330' stroke='%23f9e3a0' stroke-width='95' stroke-dasharray='1250 820'/%3E%3Ccircle cx='1150' cy='560' r='190' stroke='%23f8d3b8' stroke-width='85' stroke-dasharray='820 380'/%3E%3Cpath d='M290 1120C380 830 690 870 810 630S760 270 1000 110' stroke='%23f9e3a0' stroke-width='120'/%3E%3Cpath d='M1080 1120C1140 880 1440 910 1500 650' stroke='%23f5cadb' stroke-width='140'/%3E%3Cpath d='M-60 40C150 170 300 40 430-70' stroke='%23f5cadb' stroke-width='140'/%3E%3Cpath d='M420 520C520 430 640 470 600 560S430 640 420 520' stroke='%23f8d3b8' stroke-width='70'/%3E%3C/g%3E%3C/svg%3E");
+  --bloom-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.16 0 0 0 0 0.29 0.3 0 0 0 -0.105'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--bloom-grain), var(--bloom-swirl);
+}
+
+/* The grain tile repeats at its own size; the swirls cover the page. */
+:root[data-theme='bloom-day'] body {
+  background-size:
+    180px 180px,
+    cover;
+}

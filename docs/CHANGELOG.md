@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 10:50 — Bloom Day and Bloom Night themes (first look)
+
+- Two new themes in Settings → Theme, under Garden: Bloom Day (sunny cream with pastel swirls) and Bloom Night (deep plum with dusky swirls).
+- Headings use a hand-drawn font. The outlined title, sticker-style buttons and the flower frame come next.
+- Check the swirls behind the cards look soft, not busy, on your phone.
+- Checks pass.
+
 ## 2026-11-30 15:48 — Infusions in the Compendium
 
 - New Infusions tab in the Compendium, grouped by Artificer level. Each page shows the minimum level, what item it goes on, and whether it needs attunement.
