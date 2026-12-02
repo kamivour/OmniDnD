@@ -1,0 +1,85 @@
+/* Shared look for Bloom Day and Bloom Night (docs/BLOOM_THEMES_PLAN.md): "sticker" controls with a
+   2 px ink outline and a small raised shadow. --omni-border is the ink colour in both themes.
+   Rows and buttons nested inside a card stay thin, so dense screens do not get heavy. */
+
+/* Outlined buttons and the filled main action. Coloured outlines (danger, heal) keep their colour. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night'])
+  :is(.rounded-btn.border, .rounded-btn.bg-accent):not(.border-transparent) {
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 0 2px 0 var(--omni-border);
+}
+
+/* The filled main action has no border class, so give it the ink outline. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .rounded-btn.bg-accent:not(.border) {
+  border-color: var(--omni-border);
+}
+
+/* Press: the sticker sinks onto the page. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night'])
+  :is(button, a, [role='button']):is(.rounded-btn.border, .rounded-btn.bg-accent):not(
+    :disabled
+  ):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .rounded-btn:disabled {
+  box-shadow: none;
+}
+
+/* Cards: a thick ink outline with a soft drop. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .rounded-card.border {
+  border-width: 2px;
+  box-shadow: 0 3px 0 var(--omni-border);
+}
+
+/* Spell rows keep their wide type-coloured edge. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .rounded-card.border.border-l-4 {
+  border-left-width: 5px;
+}
+
+/* Inside a card: thin outlines, no drop, so lists and chips stay calm. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night'])
+  .rounded-card
+  :is(.rounded-card.border, .rounded-btn.border) {
+  border-width: 1.5px;
+  box-shadow: none;
+}
+
+/* Text fields: outlined like buttons, but a long text box keeps soft corners instead of a pill. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) :is(input, select, textarea).border {
+  border-width: 2px;
+  box-shadow: none;
+  transform: none;
+}
+
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) textarea.rounded-btn {
+  border-radius: 18px;
+}
+
+/* A wider focus ring, so it stands clear of the ink outline. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+/* Spell rows: the type tint sits on solid paper, not over the swirls. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-damage\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
+}
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-control\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
+}
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-healing\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
+}
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-buff\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
+}
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-debuff\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
+}
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-utility\/8 {
+  background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
+}

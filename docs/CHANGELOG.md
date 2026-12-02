@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 11:00 — Bloom themes: sticker buttons and cards
+
+- In Bloom Day and Bloom Night, buttons and cards now have a thick outline and a small raised shadow, like stickers. Buttons sink a little when you press them.
+- Buttons and rows inside a card stay thin, so busy screens stay calm. Spell rows sit on solid paper instead of over the swirls.
+- Check that Combat and Spells still feel easy to scan on your phone.
+- Checks pass.
+
 ## 2026-12-02 10:50 — Bloom Day and Bloom Night themes (first look)
 
 - Two new themes in Settings → Theme, under Garden: Bloom Day (sunny cream with pastel swirls) and Bloom Night (deep plum with dusky swirls).

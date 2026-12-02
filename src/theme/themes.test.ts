@@ -9,6 +9,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const indexCss = read('../index.css');
 const tokensCss = read('./tokens.css');
 const effectsCss = read('./effects.css');
+const bloomCss = read('./bloom.css');
 const themeFiles: Record<string, string> = Object.fromEntries(
   readdirSync(new URL('./themes/', import.meta.url))
     .filter((name) => name.endsWith('.css'))
@@ -160,7 +161,7 @@ function rules(css: string): { selector: string; body: string }[] {
 }
 
 describe('theme effects', () => {
-  const allCss = [effectsCss, ...Object.values(themeFiles)].join('\n');
+  const allCss = [effectsCss, bloomCss, ...Object.values(themeFiles)].join('\n');
 
   it('animates only at the full effect level (tap feedback excepted)', () => {
     for (const { selector, body } of rules(allCss))

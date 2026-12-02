@@ -482,7 +482,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 ### Side — Bloom Day and Bloom Night themes ([BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md))
 
 - [x] Foundation: both themes, Garden group, Gaegu font, still swirl and grain background
-- [ ] Sticker controls: outlined buttons, cards and inputs; solid spell rows
+- [x] Sticker controls: outlined buttons, cards and inputs; solid spell rows
 - [ ] Title and headings: outlined hand-drawn title and headings
 - [ ] Swirl shader at full effects
 - [ ] Flower art set (user approves)
@@ -503,6 +503,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-02 — Bloom sticker controls: ink-outlined pill buttons and cards with a raised drop and press sink, thinner inside cards, solid spell rows, wider focus ring.
 - 2026-12-02 — Bloom themes foundation: Bloom Day and Bloom Night in a Garden group, hand-drawn heading font, still pastel swirls with grain. Next: sticker controls.
 - 2026-11-30 — Compendium Infusions tab: level, item and attunement per infusion; Replicate recipes and items link both ways; Find entry added.
 - 2026-11-30 — Review fix: Verify findings now name the problem and the exact fix; Expertise on a feature-granted skill can be unticked again.
