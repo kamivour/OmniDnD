@@ -150,7 +150,6 @@ export const THEMES = [
   },
   {
     id: 'shadowfell',
-    hidden: true,
     name: 'Shadowfell',
     hint: 'Ink and gloom: fog, ravens and dead trees; colour only where it matters.',
     group: 'planes',

@@ -497,7 +497,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Icewind Dale (look, frame, gate)
 - [x] Elemental Plane of Fire (look, frame, gate)
 - [x] Nine Hells (look, frame, gate)
-- [ ] Shadowfell (look, frame, gate)
+- [x] Shadowfell (look, frame, gate)
 - [ ] Underdark (look, frame, gate)
 - [ ] Astral Sea (look, frame, gate)
 - [ ] Mechanus (look, frame, gate)
@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Shadowfell gate: phone and desktop checked, smooth at full, still at off; now offered in Settings.
 - 2026-12-03 — Shadowfell frame: ink trunk, ravens, wraiths, mirrors, feathers, hourglass, lilies; full effects fog is see-through over the scene.
 - 2026-12-03 — Shadowfell look: fog and ink-tree scene, IM Fell English headings, EB Garamond body, gloomy inset cards, ash-paper main button.
 - 2026-12-03 — Nine Hells gate: phone and desktop checked, river dimmed behind text, smooth at full, still at off; now offered in Settings.

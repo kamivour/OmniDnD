@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:40 — Shadowfell is back
+
+- Shadowfell is offered in Settings again, now in ink and gloom with a raven and wraith frame.
+- Check that HP, danger and spell types still stand out against the greys.
+- Next: Underdark.
+- Checks pass.
+
 ## 2026-12-03 03:40 — Shadowfell: raven and wraith frame
 
 - On wide screens, Shadowfell frames the page with an ink-brushed dead trunk, ravens, hooded wraiths, cracked mirrors, grey feathers, an hourglass and withered lilies in the mist.

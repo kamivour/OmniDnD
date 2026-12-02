@@ -421,6 +421,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Icewind Dale: cold and vast, aurora-lit. Do the uncial headings read easily?
 - [ ] Fire: hot and forged, not garish. Is the condensed body font easy to read on long spell text?
 - [ ] Nine Hells: an infernal contract, menacing not silly. Are the blackletter headings easy to read?
+- [ ] Shadowfell: bleak and quiet, not just dark. Does the grey palette still make important values stand out?
 
 ## Rules review — M5
 
