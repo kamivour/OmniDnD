@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:48 — Prism: holographic look
+
+- Prism (still hidden) now shows iridescent ribbons of light and faceted glass shards in deep indigo.
+- Headings use a geometric sans over a clean rounded body font. Cards are frosted glass with a rainbow edge and a foil shine under the pointer, and the main button is iridescent.
+- Checks pass.
+
 ## 2026-12-03 04:30 — Mount Celestia is back
 
 - Mount Celestia is offered in Settings again, now as a radiant mountain in the clouds with a column and laurel frame.

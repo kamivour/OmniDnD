@@ -36,7 +36,7 @@ Fonts are free OFL candidates from `@fontsource`; the preview step picks the fin
 
 **Mount Celestia — radiant heaven (light).** Background: sea of clouds with slow god rays. Controls: marble-textured cards with a gilded edge and a soft halo on hover. Type: classical capitals (Forum) over a book serif (Lora). Frame: white columns with laurel vines. Motion: light rays turn, motes rise, a gold glint sweeps the title.
 
-**Prism — holographic glass.** Background: liquid colour gradient shader. Controls: frosted glass with a rainbow refraction edge and a holographic foil sheen that follows the pointer. Type: clean geometric sans (Sora or Outfit). Frame: floating glass prisms that split light. Motion: sheen and slow colour flow.
+**Prism — holographic glass.** Background: iridescent ribbons and faceted shards; ribbed-glass shader at full. Controls: frosted glass with a rainbow refraction edge and a holographic foil sheen that follows the pointer. Type: geometric headings (Sora) over a rounded body font (Outfit). Frame: floating glass prisms that split light. Motion: sheen and slow colour flow.
 
 ## Shared groundwork (task 0, once)
 

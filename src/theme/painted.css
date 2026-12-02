@@ -13,7 +13,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -30,7 +31,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -47,7 +49,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -64,7 +67,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -81,7 +85,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -98,7 +103,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
@@ -117,7 +123,8 @@
     [data-theme='underdark'],
     [data-theme='astral-sea'],
     [data-theme='mechanus'],
-    [data-theme='mount-celestia']
+    [data-theme='mount-celestia'],
+    [data-theme='prism']
   )
   body {
   font-variant-numeric: lining-nums tabular-nums;
