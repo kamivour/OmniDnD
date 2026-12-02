@@ -212,11 +212,12 @@ describe.each(THEMES.map((t) => t.id))('%s theme colours', (id) => {
 });
 
 describe('hidden themes', () => {
-  it('offers the basic themes and every reworked theme, hiding the rest', () => {
+  it('offers every reworked theme; none are hidden now', () => {
     expect(VISIBLE_THEMES.map((theme) => theme.id)).toEqual([
       'dark',
       'parchment',
       'midnight',
+      'prism',
       'tidewater',
       'fire',
       'nine-hells',
@@ -236,6 +237,7 @@ describe('hidden themes', () => {
       'dark',
       'parchment',
       'midnight',
+      'prism',
       'tidewater',
       'fire',
       'nine-hells',

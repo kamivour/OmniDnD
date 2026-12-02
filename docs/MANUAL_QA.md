@@ -426,6 +426,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Astral Sea: vast and silent, elegant not sci-fi. Do the wide-set headings and light body read well?
 - [ ] Mechanus: precise and orderly, brass not steampunk kitsch. Is the deco heading font easy to read?
 - [ ] Mount Celestia: radiant and serene, not kitsch. Is pale text on the light marble cards easy to read?
+- [ ] Prism: holographic and sleek, not garish. Do the rainbow card edges stay calm next to text?
 
 ## Rules review — M5
 

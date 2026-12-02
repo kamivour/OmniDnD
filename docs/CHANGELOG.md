@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 05:02 — Prism is back; every theme is reworked
+
+- Prism is offered in Settings again, now as holographic glass with a rainbow-edged card style and a crystal frame.
+- No themes are hidden now: all eleven reworked themes can be picked.
+- Check the rainbow card edges feel calm, not loud.
+- Checks pass.
+
 ## 2026-12-03 04:58 — Prism: glass frame
 
 - On wide screens, Prism frames the page with a beaded glass rod, prisms that spill small rainbows, crystal points, glass orbs, cubes, a diamond and glints, with crystal clusters on a glass ledge.

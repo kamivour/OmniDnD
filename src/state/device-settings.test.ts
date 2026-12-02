@@ -29,10 +29,10 @@ describe('device settings', () => {
     expect((await load(JSON.parse(store.get(KEY)!))).deviceStore.getState().gameClock).toBe(true);
   });
 
-  it('starts on the Dark theme, keeps System when chosen, and drops hidden themes', async () => {
+  it('starts on the Dark theme, keeps System when chosen, and drops unknown or hidden themes', async () => {
     expect((await load()).deviceStore.getState().theme).toBe('dark');
     expect((await load({ theme: 'system' })).deviceStore.getState().theme).toBe('system');
-    expect((await load({ theme: 'prism' })).deviceStore.getState().theme).toBe('dark');
+    expect((await load({ theme: 'retired-theme' })).deviceStore.getState().theme).toBe('dark');
   });
 
   it('remembers the creation mode and hints choice', async () => {

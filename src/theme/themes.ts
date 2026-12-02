@@ -94,7 +94,6 @@ export const THEMES = [
   },
   {
     id: 'prism',
-    hidden: true,
     name: 'Prism',
     hint: 'Frosted glass over soft colour light.',
     group: 'glass',
