@@ -36,7 +36,7 @@ export function ShaderLayer({ spec, onFail }: { spec: ShaderSpec; onFail: () => 
   useEffect(() => {
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl', {
-      alpha: false,
+      alpha: spec.overlay === true,
       antialias: false,
       depth: false,
       powerPreference: 'low-power',

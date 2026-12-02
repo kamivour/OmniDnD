@@ -6,6 +6,7 @@ import { Bluebells, Butterfly, Ferns, FeyVine, Mushrooms, Wisteria } from './fey
 import { Birch, Bough, Crystal, Drift, Icicles, Owl, RuneStone, Wolf } from './icewind';
 import { Basalt, Brazier, Crust, Flames, LavaDrip, Salamander, Shards } from './fire';
 import { Chain, Contract, Grate, Imp, Seal, Sigil, Spikes } from './hells';
+import { Feather, Hourglass, Lilies, Mirror, Mist, Raven, Trunk, Wraith } from './shadowfell';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -174,6 +175,32 @@ const NINE_HELLS: FrameArt = {
   },
 };
 
+/** Shadowfell: an ink-brushed dead trunk with ravens, a wraith, a cracked mirror and feathers;
+ * an hourglass and withered lilies in the mist. */
+const SHADOWFELL: FrameArt = {
+  spines: [{ Motif: Trunk, width: 30, height: 120, at: 0.3 }],
+  left: [
+    { Motif: Mirror, top: 4, dx: 32, size: 143, turn: 0, ratio: 0.5, hang: true },
+    { Motif: Raven, top: 22, dx: 6, size: 88, turn: 0 },
+    { Motif: Feather, top: 42, dx: 34, size: 68, turn: 24, ratio: 0.35 },
+    { Motif: Wraith, top: 56, dx: 22, size: 125, turn: 0, ratio: 0.6 },
+    { Motif: Feather, top: 76, dx: -10, size: 52, turn: -30, ratio: 0.35 },
+  ],
+  right: [
+    { Motif: Feather, top: 10, dx: 30, size: 60, turn: -18, ratio: 0.35 },
+    { Motif: Wraith, top: 24, dx: 26, size: 114, turn: 0, ratio: 0.6 },
+    { Motif: Raven, top: 48, dx: 4, size: 81, turn: 0 },
+    { Motif: Mirror, top: 58, dx: 30, size: 117, turn: 0, ratio: 0.5, hang: true },
+  ],
+  ground: {
+    tile: { Motif: Mist, width: 120, height: 32 },
+    bits: [
+      { Motif: Hourglass, top: 0, dx: 4, size: 65, turn: -4, ratio: 0.6 },
+      { Motif: Lilies, top: 0, dx: 10, size: 68, turn: 0, ratio: 0.8 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -183,4 +210,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'icewind-dale': ICEWIND_DALE,
   fire: FIRE,
   'nine-hells': NINE_HELLS,
+  shadowfell: SHADOWFELL,
 };

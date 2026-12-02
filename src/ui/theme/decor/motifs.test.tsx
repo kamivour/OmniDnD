@@ -6,6 +6,7 @@ import { FEYWILD_MOTIFS } from './feywild';
 import { ICEWIND_MOTIFS } from './icewind';
 import { FIRE_MOTIFS } from './fire';
 import { HELLS_MOTIFS } from './hells';
+import { SHADOWFELL_MOTIFS } from './shadowfell';
 import { MOTIFS } from './motifs';
 
 /** Each theme's frame art, with the prefix its colour variables must use. */
@@ -16,6 +17,7 @@ const SETS: [string, string, Record<string, ComponentType>][] = [
   ['Icewind Dale', 'ice', ICEWIND_MOTIFS],
   ['Fire', 'fire', FIRE_MOTIFS],
   ['Nine Hells', 'hells', HELLS_MOTIFS],
+  ['Shadowfell', 'shade', SHADOWFELL_MOTIFS],
 ];
 
 describe.each(SETS)('%s frame art', (_, prefix, motifs) => {

@@ -14,6 +14,8 @@ export interface ShaderSpec {
   fragment: string;
   /** Taps anywhere send a ripple into the background. */
   ripples?: boolean;
+  /** The shader draws see-through (premultiplied alpha) over the theme's painted scene. */
+  overlay?: boolean;
 }
 
 export const SHADER_PRELUDE = /* glsl */ `
@@ -571,8 +573,8 @@ void main() {
 }
 `;
 
-/* Shadowfell: grey fog rolling through, shadows reaching in from the edges, a lantern at the
-   pointer that pushes the fog back. */
+/* Shadowfell: grey fog rolling over the painted ink scene, shadows reaching in from the edges,
+   a lantern at the pointer that pushes the fog back. Drawn see-through over the scene. */
 const SHADOWFELL = /* glsl */ `
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
@@ -584,12 +586,9 @@ void main() {
   vec2 q = p;
   q.y -= u_scroll / u_res.y * 0.05;
 
-  vec3 col = mix(vec3(0.065, 0.068, 0.075), vec3(0.04, 0.042, 0.048), uv.y);
-  // A sun with no warmth: a pale disc behind the haze, high to the left.
-  vec2 sun = vec2(aspect * 0.18, 0.86);
-  float sd = length(q - sun);
-  col += vec3(0.5, 0.52, 0.56) * smoothstep(0.06, 0.055, sd) * 0.18;
-  col += vec3(0.2, 0.21, 0.24) * exp(-sd * 3.5) * 0.6;
+  // Premultiplied colour and coverage, built up layer by layer over the scene.
+  vec3 col = vec3(0.0);
+  float a = 0.0;
 
   // Fog in three layers drifting at different speeds. The lantern thins the fog near it.
   float clear = exp(-md * md * 9.0);
@@ -598,22 +597,24 @@ void main() {
     float fi = float(i);
     vec2 fp = q * vec2(1.0 + fi * 0.6, 2.0 + fi) + vec2(t * (0.025 + fi * 0.02), fi * 3.1);
     fp += vec2(fbm(fp * 0.6 + t * 0.03) * 1.5, 0.0);
-    fog += smoothstep(0.3, 0.75, fbm(fp)) * (0.55 - fi * 0.13) * (0.6 + 0.6 * (1.0 - uv.y));
+    fog += smoothstep(0.3, 0.75, fbm(fp)) * (0.55 - fi * 0.13) * (0.5 + 0.7 * (1.0 - uv.y));
   }
-  fog *= 1.0 - clear * 0.8;
-  col += vec3(0.27, 0.28, 0.3) * fog;
+  fog = clamp(fog * (1.0 - clear * 0.8) * 0.75, 0.0, 0.85);
+  col = vec3(0.36, 0.38, 0.4) * fog;
+  a = fog;
 
   // Pale wisps, like breath or lost souls, curling through the fog.
   vec2 wp = q * 2.0 + vec2(t * 0.04, -t * 0.02);
   float wisp = exp(-abs(fbm(wp + fbm(wp * 1.5 + t * 0.05)) - 0.5) * 45.0);
-  col += vec3(0.62, 0.6, 0.78) * wisp * smoothstep(0.35, 0.7, fbm(q * 1.3 - t * 0.02)) * 0.12;
+  col += vec3(0.62, 0.62, 0.7) * wisp * smoothstep(0.35, 0.7, fbm(q * 1.3 - t * 0.02)) * 0.14;
 
   // Shadows reach in from the window edges, curling as they move.
   float edge = min(min(uv.x, 1.0 - uv.x) * aspect, uv.y * 1.3);
   vec2 sp = p * 3.5 + vec2(0.0, t * 0.06);
   float shade = fbm(sp + vec2(fbm(sp * 0.8 - t * 0.04), 0.0) * 1.5);
-  float dark = smoothstep(0.5, 0.7, shade + (0.22 - edge) * 2.6);
-  col *= 1.0 - dark * 0.88;
+  float dark = smoothstep(0.5, 0.7, shade + (0.2 - edge) * 2.6) * 0.85;
+  col *= 1.0 - dark;
+  a = dark + a * (1.0 - dark);
 
   // A few faint violet lights wandering through the fog.
   vec2 wg = q * 2.5 + vec2(t * 0.05, 0.0);
@@ -625,8 +626,8 @@ void main() {
 
   // The lantern.
   float flicker = 0.92 + 0.08 * noise(vec2(t * 6.0, 0.0));
-  col += vec3(0.55, 0.57, 0.6) * exp(-md * md * 7.0) * 0.12 * flicker;
-  col += vec3(0.75, 0.75, 0.78) * exp(-md * md * 60.0) * 0.08 * flicker;
+  col += vec3(0.55, 0.57, 0.6) * exp(-md * md * 7.0) * 0.1 * flicker;
+  col += vec3(0.75, 0.75, 0.78) * exp(-md * md * 60.0) * 0.07 * flicker;
 
   // Clicks send out a ring of darkness with a pale edge.
   for (int i = 0; i < 6; i++) {
@@ -636,13 +637,13 @@ void main() {
     float dist = length(p - r.xy / u_res.y);
     float radius = age * 0.22;
     float fade = exp(-age * 1.3);
-    col *= 1.0 - smoothstep(radius, radius - 0.08, dist) * smoothstep(radius - 0.2, radius - 0.08, dist) * 0.6 * fade;
+    float ring = smoothstep(radius, radius - 0.08, dist) * smoothstep(radius - 0.2, radius - 0.08, dist) * 0.6 * fade;
+    col *= 1.0 - ring;
+    a = ring + a * (1.0 - ring);
     col += vec3(0.6, 0.62, 0.66) * exp(-pow((dist - radius) * 90.0, 2.0)) * 0.25 * fade;
   }
 
-  col *= 1.0 - 0.45 * pow(length(uv - 0.5) * 1.2, 2.0);
-  col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0 * 3.0;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(min(col, vec3(1.0)), clamp(a, 0.0, 1.0));
 }
 `;
 
@@ -1139,7 +1140,7 @@ export const SHADERS: Partial<Record<ThemeId, ShaderSpec>> = {
   'nine-hells': { fragment: NINE_HELLS, ripples: true },
   'icewind-dale': { fragment: ICEWIND_DALE, ripples: true },
   feywild: { fragment: FEYWILD, ripples: true },
-  shadowfell: { fragment: SHADOWFELL, ripples: true },
+  shadowfell: { fragment: SHADOWFELL, ripples: true, overlay: true },
   underdark: { fragment: UNDERDARK, ripples: true },
   'astral-sea': { fragment: ASTRAL_SEA, ripples: true },
   mechanus: { fragment: MECHANUS, ripples: true },

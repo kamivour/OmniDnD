@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:40 — Shadowfell: raven and wraith frame
+
+- On wide screens, Shadowfell frames the page with an ink-brushed dead trunk, ravens, hooded wraiths, cracked mirrors, grey feathers, an hourglass and withered lilies in the mist.
+- At full effects fog now rolls over the painted scene instead of hiding it, wraiths drift, mirrors glint and feathers fall.
+- Checks pass.
+
 ## 2026-12-03 03:34 — Shadowfell: ink and gloom look
 
 - Shadowfell (still hidden) now shows a drained land of fog, leaning ruins, ink-drawn dead trees and crows under a pale lost sun.

@@ -31,7 +31,7 @@ export type AmbientEffect =
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
 export type DriftEffect =
-  'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks' | 'cinders';
+  'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks' | 'cinders' | 'feathers';
 
 export interface ThemeInfo {
   id: string;
@@ -152,11 +152,12 @@ export const THEMES = [
     id: 'shadowfell',
     hidden: true,
     name: 'Shadowfell',
-    hint: 'Drained greys; shadow passes over the title.',
+    hint: 'Ink and gloom: fog, ravens and dead trees; colour only where it matters.',
     group: 'planes',
     scheme: 'dark',
     title: true,
     ambient: 'wisps',
+    drift: 'feathers',
     synonyms: ['shadow', 'grey', 'gray', 'gloom', 'raven queen', 'despair', 'muted', 'monochrome'],
   },
   {
