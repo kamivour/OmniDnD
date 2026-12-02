@@ -7,6 +7,10 @@ import '@fontsource/pirata-one/latin-400.css';
 import '@fontsource-variable/crimson-pro/wght.css';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/uncial-antiqua/latin-400.css';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-700.css';
 import './index.css';
 
 import { StrictMode } from 'react';

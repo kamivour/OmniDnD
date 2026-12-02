@@ -5,7 +5,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-damage\/8 {
   background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
@@ -14,7 +15,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-control\/8 {
   background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
@@ -23,7 +25,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-healing\/8 {
   background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
@@ -32,7 +35,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-buff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
@@ -41,7 +45,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-debuff\/8 {
   background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
@@ -50,7 +55,8 @@
     [data-theme='bloom-day'],
     [data-theme='bloom-night'],
     [data-theme='barovia'],
-    [data-theme='feywild']
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
   )
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));

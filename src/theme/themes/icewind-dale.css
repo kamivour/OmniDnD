@@ -1,14 +1,16 @@
-/* Icewind Dale: pale ice blue on dark slate, under endless snow. */
+/* Icewind Dale: aurora over a frozen valley. Uncial carved headings over a clean humanist body,
+   cut-ice cards with a faceted highlight and frost grown into their corners, glacier-white main
+   actions. */
 :root[data-theme='icewind-dale'],
 [data-theme='icewind-dale'] {
   color-scheme: dark;
 
-  --omni-bg: #0b1218;
-  --omni-surface: #131e27;
-  --omni-surface-2: #1a2833;
-  --omni-border: #2c3f4d;
+  --omni-bg: #0a121a;
+  --omni-surface: #111d27;
+  --omni-surface-2: #182834;
+  --omni-border: #3a5568;
   --omni-text: #eef7fc;
-  --omni-text-muted: #a3b8c6;
+  --omni-text-muted: #a8bdcb;
   --omni-accent: #9fdcff;
   --omni-magic: #c3b2ff;
   --omni-danger: #ff7b7b;
@@ -23,14 +25,115 @@
   --omni-type-debuff: #ffd27a;
   --omni-type-utility: #b0c2cf;
 
-  --omni-bg-image:
-    linear-gradient(180deg, rgb(160 210 240 / 0.12), transparent 45%),
-    radial-gradient(60% 40% at 0% 0%, rgb(230 245 255 / 0.07), transparent 70%),
-    radial-gradient(60% 40% at 100% 0%, rgb(230 245 255 / 0.07), transparent 70%);
+  --omni-font-display: 'Uncial Antiqua', 'Cinzel Variable', Georgia, serif;
+  --omni-radius-card: 4px;
+  --omni-radius-btn: 4px;
+  --omni-shadow-pop: 0 0 0 1px #6c8ca3, 0 18px 40px rgb(0 6 12 / 0.7);
+
+  --ice-edge: #8fb4cc;
+  --ice-glow: rgb(160 220 255 / 0.25);
+  --ice-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23d8f0ff' stroke-linecap='round'%3E%3Cpath d='M1 1L15 15M1 1L22 4M1 1L4 22' stroke-width='1.1' opacity='.75'/%3E%3Cpath d='M6 6L10 3M6 6L3 10M11 11L16 9M11 11L9 16M8 3L13 2M3 8L2 13' stroke-width='.8' opacity='.6'/%3E%3Ccircle cx='15' cy='15' r='1' fill='%23ffffff' stroke='none'/%3E%3C/svg%3E");
+  --ice-frost-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23d8f0ff' stroke-linecap='round'%3E%3Cg transform='translate(32 32) scale(-1 -1)'%3E%3Cpath d='M1 1L15 15M1 1L22 4M1 1L4 22' stroke-width='1.1' opacity='.75'/%3E%3Cpath d='M6 6L10 3M6 6L3 10M11 11L16 9M11 11L9 16M8 3L13 2M3 8L2 13' stroke-width='.8' opacity='.6'/%3E%3Ccircle cx='15' cy='15' r='1' fill='%23ffffff' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --ice-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.75 0 0 0 0 0.85 0.25 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--ice-grain), url('../art/icewind-dale-scene.svg');
+}
+
+/* The grain repeats at its own size; the valley covers the page. */
+:root[data-theme='icewind-dale'] body {
+  background-size:
+    180px 180px,
+    cover;
+  background-position:
+    0 0,
+    center;
+  font-family: 'Alegreya Sans', var(--font-sans);
+  font-size-adjust: ex-height 0.53;
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='icewind-dale'] [data-theme]:not([data-theme='icewind-dale'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+}
+
+[data-theme='icewind-dale'] .font-display {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+[data-theme='icewind-dale'] .font-display.text-xl {
+  color: #f4fbff;
+  text-shadow:
+    0 0 12px rgb(160 220 255 / 0.55),
+    0 1px 0 #0a2030;
+}
+
+/* Cut ice: chamfered corners where the browser can draw them. */
+@supports (corner-shape: bevel) {
+  :root[data-theme='icewind-dale'] {
+    --omni-radius-card: 10px;
+    --omni-radius-btn: 7px;
+  }
+
+  [data-theme='icewind-dale'] :is(.rounded-card, .rounded-btn) {
+    corner-shape: bevel;
+  }
+}
+
+/* Main cards: a pale ice edge, a faceted highlight across the top-left, and frost grown into
+   two corners. Spell rows and cards inside cards keep the facet but not the frost. */
+[data-theme='icewind-dale'] .rounded-card.border {
+  border-color: var(--ice-edge);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 10px 26px rgb(0 8 16 / 0.55);
+}
+
+[data-theme='icewind-dale'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  background-image:
+    var(--ice-frost), var(--ice-frost-br),
+    linear-gradient(135deg, rgb(200 235 255 / 0.09) 0%, transparent 38%);
+  background-position:
+    top 3px left 3px,
+    bottom 3px right 3px,
+    0 0;
+  background-size:
+    26px 26px,
+    26px 26px,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+
+[data-theme='icewind-dale'] .rounded-card .rounded-card.border {
+  border-color: var(--omni-border);
+  box-shadow: none;
+}
+
+/* Buttons: hovering frosts the edge with light; the main action is glacier ice. */
+[data-theme='icewind-dale'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #cdeaff;
+  box-shadow: 0 0 12px var(--ice-glow);
+}
+
+[data-theme='icewind-dale'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(160deg, #f4fbff 0%, #b8e4ff 50%, #86c8f0 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 0 16px rgb(160 220 255 / 0.25);
+}
+
+[data-theme='icewind-dale'] :focus-visible {
+  box-shadow: 0 0 14px var(--ice-glow);
 }
 
 /* Title: ice-blue letters with frost settled on their left side. */
 [data-theme='icewind-dale'] .omni-title {
+  font-family: 'Cinzel Variable', Georgia, serif;
+  font-weight: 600;
+  line-height: 1.1;
+  padding: 0 0.08em 0.04em 0;
   background-image: linear-gradient(180deg, #f2fbff 0%, #9fdcff 100%);
   -webkit-background-clip: text;
   background-clip: text;

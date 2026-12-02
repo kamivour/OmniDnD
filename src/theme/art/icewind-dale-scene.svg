@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Icewind Dale: aurora over a frozen valley. Peaks behind, snow-laden pines at the edges,
+       a pale snowfield below; the middle stays dark and calm for the page. Own art. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b12"/>
+      <stop offset="0.55" stop-color="#0b1823"/>
+      <stop offset="0.8" stop-color="#132634"/>
+      <stop offset="1" stop-color="#0c1720"/>
+    </linearGradient>
+    <linearGradient id="aurora-a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cf5c4" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#7cf5c4" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#4fd3b0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b48cff" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#9b7cff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#6fb6ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3ef"/>
+      <stop offset="1" stop-color="#7f9db1"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.6" stop-color="#02060a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#02060a" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="haze" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+
+    <!-- A snow-laden pine, 60 wide and 160 tall, standing on (0, 0). -->
+    <g id="pine">
+      <path d="M-3 0V-20H3V0Z" fill="#06101a"/>
+      <path d="M0 -160L-14 -126L-7 -128L-22 -96L-12 -98L-30 -62L-16 -64L-36 -24L36 -24L16 -64L30 -62L12 -98L22 -96L7 -128L14 -126Z" fill="#071521"/>
+      <path d="M0 -160L-8 -140L0 -144L8 -140Z M-14 -126L-7 -128L-4 -122L-12 -118Z M-22 -96L-12 -98L-8 -92L-18 -88Z M-30 -62L-16 -64L-10 -58L-24 -54Z M-36 -24L-20 -28L-10 -24Z M22 -96L12 -98L14 -93L20 -92Z M30 -62L16 -64L20 -58L28 -57Z M36 -24L22 -28L14 -24Z" fill="#dcecf6" opacity="0.9"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+
+  <!-- Stars. -->
+  <g fill="#e8f6ff">
+    <circle cx="120" cy="80" r="1.4" opacity="0.8"/>
+    <circle cx="260" cy="190" r="1" opacity="0.6"/>
+    <circle cx="420" cy="60" r="1.2" opacity="0.7"/>
+    <circle cx="700" cy="40" r="1" opacity="0.5"/>
+    <circle cx="980" cy="90" r="1.3" opacity="0.7"/>
+    <circle cx="1240" cy="50" r="1.1" opacity="0.6"/>
+    <circle cx="1460" cy="150" r="1.4" opacity="0.8"/>
+    <circle cx="1540" cy="60" r="1" opacity="0.5"/>
+    <circle cx="80" cy="300" r="1" opacity="0.5"/>
+    <circle cx="1520" cy="330" r="1.1" opacity="0.6"/>
+  </g>
+
+  <!-- Aurora curtains, brightest at the sides. -->
+  <g filter="url(#soft)">
+    <path d="M-60 120C120 60 260 200 420 150S700 40 860 110C760 200 600 260 420 300S80 320 -60 360Z" fill="url(#aurora-a)"/>
+    <path d="M1660 100C1480 40 1340 180 1180 130S900 20 760 80C860 180 1000 240 1180 280S1520 300 1660 340Z" fill="url(#aurora-a)"/>
+    <path d="M-40 240C160 180 300 300 520 260S820 200 900 240C780 320 560 360 360 380S60 400 -40 420Z" fill="url(#aurora-b)"/>
+    <path d="M1640 220C1440 170 1300 280 1100 250S820 200 760 230C880 300 1060 340 1240 360S1540 380 1640 400Z" fill="url(#aurora-b)"/>
+  </g>
+  <!-- Fine vertical streaks in the curtains. -->
+  <g stroke="#9ff8d6" stroke-width="5" opacity="0.12" stroke-linecap="round" filter="url(#soft)">
+    <path d="M80 150V300M120 140V310M170 150V300M230 165V290M290 170V280M1520 150V300M1480 140V310M1430 150V300M1370 165V290M1310 170V280"/>
+  </g>
+
+  <!-- Far peaks with snowy crests. -->
+  <path d="M0 640L120 560L200 600L320 500L420 580L520 540L640 620L760 560L860 610L980 530L1080 590L1200 510L1320 580L1440 530L1600 600V1000H0Z" fill="#1a3142"/>
+  <path d="M120 560L150 580L170 572L200 600L180 590L160 596Z M320 500L350 528L372 520L400 560L380 548L356 556Z M980 530L1010 556L1030 548L1060 576L1040 568L1016 572Z M1200 510L1230 536L1252 528L1280 560L1258 552L1236 556Z M1440 530L1470 552L1490 546L1520 572L1500 566L1478 568Z" fill="#c7dbe8" opacity="0.55"/>
+  <g filter="url(#haze)" fill="#9fc2d8">
+    <ellipse cx="800" cy="650" rx="800" ry="50" opacity="0.18"/>
+  </g>
+
+  <!-- Snowfield. -->
+  <path d="M0 760C200 730 420 750 640 736S1060 720 1260 740S1500 756 1600 746V1000H0Z" fill="url(#snow)" opacity="0.32"/>
+  <path d="M0 860C260 840 520 856 800 846S1340 834 1600 852V1000H0Z" fill="#a9c3d4" opacity="0.28"/>
+
+  <!-- Pines at both edges, larger in front. -->
+  <use xlink:href="#pine" transform="translate(70 830) scale(1.6)"/>
+  <use xlink:href="#pine" transform="translate(170 790) scale(1.1)"/>
+  <use xlink:href="#pine" transform="translate(240 820) scale(0.8)"/>
+  <use xlink:href="#pine" transform="translate(20 940) scale(2.2)"/>
+  <use xlink:href="#pine" transform="translate(1530 830) scale(1.6)"/>
+  <use xlink:href="#pine" transform="translate(1430 790) scale(1.1)"/>
+  <use xlink:href="#pine" transform="translate(1360 820) scale(0.8)"/>
+  <use xlink:href="#pine" transform="translate(1580 950) scale(2.2)"/>
+
+  <path d="M0 960C260 944 540 956 800 950S1340 940 1600 954V1000H0Z" fill="#dbe9f2" opacity="0.18"/>
+
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>
