@@ -9,6 +9,7 @@ import { HELLS_MOTIFS } from './hells';
 import { SHADOWFELL_MOTIFS } from './shadowfell';
 import { UNDERDARK_MOTIFS } from './underdark';
 import { ASTRAL_MOTIFS } from './astral';
+import { MECHANUS_MOTIFS } from './mechanus';
 import { MOTIFS } from './motifs';
 
 /** Each theme's frame art, with the prefix its colour variables must use. */
@@ -22,6 +23,7 @@ const SETS: [string, string, Record<string, ComponentType>][] = [
   ['Shadowfell', 'shade', SHADOWFELL_MOTIFS],
   ['Underdark', 'under', UNDERDARK_MOTIFS],
   ['Astral Sea', 'astral', ASTRAL_MOTIFS],
+  ['Mechanus', 'mech', MECHANUS_MOTIFS],
 ];
 
 describe.each(SETS)('%s frame art', (_, prefix, motifs) => {

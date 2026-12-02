@@ -34,6 +34,13 @@
   --mech-shine: rgb(240 208 138 / 0.35);
   --mech-bracket: linear-gradient(var(--mech-brass), var(--mech-brass));
   --mech-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23d9b26a'%3E%3Ccircle cx='50' cy='50' r='40' stroke-width='12' stroke-dasharray='7.85 7.85'/%3E%3Ccircle cx='50' cy='50' r='31' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='9' stroke-width='6'/%3E%3Cpath d='M50 22v19M50 59v19M22 50h19M59 50h19' stroke-width='5'/%3E%3C/svg%3E");
+  --mech-art-brass: #c9a05a;
+  --mech-art-brass-lit: #f3d898;
+  --mech-art-steel: #5d6a75;
+  --mech-art-steel-lit: #c4cfd8;
+  --mech-art-dark: #121417;
+  --mech-art-face: #e8e2d0;
+  --mech-art-needle: #c03030;
   --omni-bg-image: url('../art/mechanus-scene.svg');
 }
 
@@ -222,5 +229,40 @@
 @keyframes omni-gear-turn {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Frame art: lamplight catches the metal edges. */
+[data-theme='mechanus'] .mech-motif {
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)) drop-shadow(0 0 3px rgb(240 200 120 / 0.2));
+}
+
+/* Full effects: gears turn in exact ticks, neighbours the other way; pendulums swing. */
+:root[data-theme='mechanus'][data-fx='full'] .mech-gear {
+  animation: mech-tick 12s steps(24) infinite;
+}
+
+:root[data-theme='mechanus'][data-fx='full'] .mech-gear-back {
+  animation: mech-tick 9s steps(18) infinite reverse;
+}
+
+:root[data-theme='mechanus'][data-fx='full'] .mech-pendulum {
+  transform-origin: 50% 4%;
+  animation: mech-swing 2s ease-in-out infinite alternate;
+}
+
+@keyframes mech-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mech-swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
   }
 }

@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:04 — Mechanus: gear and pendulum frame
+
+- On wide screens, Mechanus frames the page with a riveted piston rod, brass and steel gears, pendulums, gauges, a spring, gearboxes and a valve on a floor plate.
+- At full effects gears turn in exact ticks, neighbours the other way, and pendulums swing. The background gears are dimmer so the frame stands out.
+- Checks pass.
+
 ## 2026-12-03 04:02 — Mechanus: clockwork look
 
 - Mechanus (still hidden) now shows a machine hall of great brass and steel gears, girders, hanging lamps and a pressure gauge.

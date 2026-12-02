@@ -9,6 +9,17 @@ import { Chain, Contract, Grate, Imp, Seal, Sigil, Spikes } from './hells';
 import { Feather, Hourglass, Lilies, Mirror, Mist, Raven, Trunk, Wraith } from './shadowfell';
 import { Amethyst, CaveFloor, Dripstone, Glowcaps, Spider, Stalactites, Web } from './underdark';
 import { Astrolabe, Comet, Cord, Isle, Moonlet, Planet, Rock, Sparkle } from './astral';
+import {
+  BrassGear,
+  FloorPlate,
+  Gauge,
+  Gearbox,
+  Pendulum,
+  Piston,
+  Spring,
+  SteelGear,
+  Valve,
+} from './mechanus';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -257,6 +268,32 @@ const ASTRAL_SEA: FrameArt = {
   },
 };
 
+/** Mechanus: a piston rod with meshing gears, a pendulum, a gauge and a spring; gearboxes and a
+ * valve on a riveted floor plate. */
+const MECHANUS: FrameArt = {
+  spines: [{ Motif: Piston, width: 28, height: 120, at: 0.32 }],
+  left: [
+    { Motif: Pendulum, top: 4, dx: 32, size: 182, turn: 0, ratio: 0.4, hang: true },
+    { Motif: BrassGear, top: 30, dx: 0, size: 99, turn: 0 },
+    { Motif: SteelGear, top: 38, dx: 40, size: 65, turn: 15 },
+    { Motif: Gauge, top: 58, dx: 22, size: 75, turn: 0 },
+    { Motif: Spring, top: 74, dx: -10, size: 78, turn: 0, ratio: 0.5 },
+  ],
+  right: [
+    { Motif: Gauge, top: 10, dx: 24, size: 68, turn: 0 },
+    { Motif: SteelGear, top: 30, dx: -4, size: 73, turn: 0 },
+    { Motif: BrassGear, top: 40, dx: 34, size: 91, turn: 10 },
+    { Motif: Pendulum, top: 52, dx: 4, size: 143, turn: 0, ratio: 0.4, hang: true },
+  ],
+  ground: {
+    tile: { Motif: FloorPlate, width: 120, height: 32 },
+    bits: [
+      { Motif: Gearbox, top: 0, dx: 4, size: 65, turn: 0, ratio: 1.2 },
+      { Motif: Valve, top: 0, dx: 10, size: 60, turn: 0 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -269,4 +306,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   shadowfell: SHADOWFELL,
   underdark: UNDERDARK,
   'astral-sea': ASTRAL_SEA,
+  mechanus: MECHANUS,
 };

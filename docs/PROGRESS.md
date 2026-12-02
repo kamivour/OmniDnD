@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Mechanus frame: piston rod, ticking gears, pendulums, gauges, spring, gearbox, valve; background gears dimmed.
 - 2026-12-03 — Mechanus look: gear hall scene, Federo headings, Saira Semi Condensed body, brushed steel cards with brass brackets, clicking buttons.
 - 2026-12-03 — Astral Sea gate: phone and desktop checked, smooth at full, still at off; now offered in Settings.
 - 2026-12-03 — Astral Sea frame: silver cord, stars, planets, moonlet, comet, rocks, astrolabe; full effects are see-through over the painted nebula.
