@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Feywild look: painted glade with wisteria trees, Cormorant italic headings, Nunito body, leaf-shaped cards with iridescent edge.
 - 2026-12-03 — Barovia gate: checked phone and desktop, 60 fps at full, still when off; moon raised and dimmed; theme unhidden; D283.
 - 2026-12-03 — Barovia frame: iron bars, lanterns, branches, crows, roses, gravestones, candles; flicker, swing and bats at full; shader moon and castle match.
 - 2026-12-03 — Barovia look: painted castle scene, Pirata One headings, Crimson Pro body, scooped filigree cards, candlelit buttons; spell rows solid over scenery.

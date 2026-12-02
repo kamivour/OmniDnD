@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Feywild: a twilight glade. Old trees lean in from both sides with wisteria hanging from
+       their canopies, glowing mushrooms at their roots, soft lights in the dusk. The open middle
+       stays calm for the page. Own art. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#150b24"/>
+      <stop offset="0.45" stop-color="#2a1640"/>
+      <stop offset="0.78" stop-color="#3b1e4e"/>
+      <stop offset="1" stop-color="#1c0f28"/>
+    </linearGradient>
+    <radialGradient id="dusk" cx="800" cy="820" r="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff8fcf" stop-opacity="0.26"/>
+      <stop offset="0.5" stop-color="#9a5cd6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#2a1640" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pink" r="0.5">
+      <stop offset="0" stop-color="#ffb3e0" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffb3e0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mint" r="0.5">
+      <stop offset="0" stop-color="#9ff3e4" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#9ff3e4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gold" r="0.5">
+      <stop offset="0" stop-color="#ffe39a" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffe39a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.6" stop-color="#05020a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05020a" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="haze" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+
+    <!-- One drooping wisteria cluster, about 22 wide and 70 tall, hanging from (0, 0). -->
+    <g id="wisteria">
+      <path d="M0 0V8" stroke="#2c1642" stroke-width="2"/>
+      <circle cx="0" cy="12" r="7" fill="#c9a2ff"/>
+      <circle cx="-5" cy="22" r="6" fill="#b98ae8"/>
+      <circle cx="5" cy="24" r="6" fill="#d9b8ff"/>
+      <circle cx="-2" cy="34" r="5.5" fill="#c9a2ff"/>
+      <circle cx="4" cy="42" r="4.5" fill="#b98ae8"/>
+      <circle cx="-3" cy="50" r="4" fill="#e6ccff"/>
+      <circle cx="1" cy="58" r="3" fill="#c9a2ff"/>
+      <circle cx="0" cy="65" r="2" fill="#f0e0ff"/>
+    </g>
+
+    <!-- The left tree; the right one is its mirror image. -->
+    <g id="tree">
+      <!-- Canopy: overlapping leaf clouds, darkest at the back. -->
+      <g fill="#120820">
+        <circle cx="30" cy="70" r="110"/>
+        <circle cx="160" cy="40" r="110"/>
+        <circle cx="290" cy="70" r="90"/>
+        <circle cx="390" cy="110" r="64"/>
+        <circle cx="90" cy="190" r="80"/>
+        <circle cx="230" cy="170" r="72"/>
+        <circle cx="330" cy="170" r="50"/>
+      </g>
+      <g fill="#1d0f30">
+        <circle cx="120" cy="230" r="44"/>
+        <circle cx="200" cy="220" r="40"/>
+        <circle cx="280" cy="210" r="34"/>
+        <circle cx="350" cy="185" r="26"/>
+        <circle cx="420" cy="140" r="22"/>
+        <circle cx="40" cy="240" r="40"/>
+      </g>
+      <!-- Trunk and branches. -->
+      <g fill="#0d0617">
+        <path d="M58 1000C80 900 66 820 92 720C110 650 100 560 120 470C132 410 124 340 146 270L176 274C166 340 174 420 164 480C148 570 160 650 144 730C130 820 148 900 162 1000Z"/>
+        <path d="M30 1000C60 984 84 964 92 940L126 950C136 976 160 990 200 1000Z"/>
+        <path d="M150 300C196 250 256 214 338 186L344 198C272 228 214 270 166 326Z"/>
+        <path d="M140 330C110 290 80 270 30 254L28 266C74 282 102 304 128 344Z"/>
+        <path d="M128 520C92 500 60 498 20 506L22 516C58 512 88 516 122 538Z"/>
+      </g>
+      <!-- Wisteria hanging from the canopy edge. -->
+      <g filter="url(#glow)" opacity="0.9">
+        <use xlink:href="#wisteria" transform="translate(120 268)"/>
+        <use xlink:href="#wisteria" transform="translate(162 256) scale(0.8)"/>
+        <use xlink:href="#wisteria" transform="translate(206 254) scale(1.1)"/>
+        <use xlink:href="#wisteria" transform="translate(250 240) scale(0.75)"/>
+        <use xlink:href="#wisteria" transform="translate(290 238) scale(0.95)"/>
+        <use xlink:href="#wisteria" transform="translate(334 204) scale(0.7)"/>
+        <use xlink:href="#wisteria" transform="translate(372 196) scale(0.85)"/>
+        <use xlink:href="#wisteria" transform="translate(420 160) scale(0.6)"/>
+        <use xlink:href="#wisteria" transform="translate(60 276) scale(0.9)"/>
+      </g>
+      <!-- Glowing mushrooms among the roots. -->
+      <g filter="url(#blur)" opacity="0.75">
+        <circle cx="230" cy="930" r="44" fill="url(#pink)"/>
+        <circle cx="300" cy="955" r="32" fill="url(#mint)"/>
+        <circle cx="30" cy="950" r="30" fill="url(#gold)"/>
+      </g>
+      <path d="M226 962V928" stroke="#eadcf5" stroke-width="7" stroke-linecap="round"/>
+      <path d="M200 932C200 906 252 906 252 932Z" fill="#ff9ad5"/>
+      <g fill="#fff0fa" opacity="0.7">
+        <circle cx="214" cy="922" r="2.5"/>
+        <circle cx="232" cy="916" r="2"/>
+        <circle cx="242" cy="926" r="2"/>
+      </g>
+      <path d="M298 968V950" stroke="#eadcf5" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M282 952C282 936 314 936 314 952Z" fill="#7fe8e0"/>
+      <path d="M262 970V958" stroke="#eadcf5" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M252 960C252 950 272 950 272 960Z" fill="#ffd27a"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#dusk)"/>
+
+  <!-- A crescent moon in the left gap of the canopy, and a few stars in the open sky. -->
+  <path d="M120 300a34 34 0 1 0 30 52a27 27 0 1 1-30-52Z" fill="#fff0fa" opacity="0.75"/>
+  <g fill="#fff6ff">
+    <circle cx="640" cy="60" r="1.6" opacity="0.8"/>
+    <circle cx="980" cy="110" r="1.3" opacity="0.7"/>
+    <circle cx="560" cy="150" r="1.1" opacity="0.6"/>
+    <circle cx="1080" cy="50" r="1.6" opacity="0.8"/>
+    <circle cx="820" cy="40" r="1.2" opacity="0.6"/>
+  </g>
+
+  <!-- Far forest edge. -->
+  <path d="M0 770C120 730 200 750 300 726S520 710 640 734S880 750 1000 726S1240 710 1360 732S1520 754 1600 738V1000H0Z" fill="#251334" opacity="0.9"/>
+
+  <!-- Soft out-of-focus lights in the dusk. -->
+  <g filter="url(#blur)">
+    <circle cx="520" cy="420" r="16" fill="url(#pink)"/>
+    <circle cx="1100" cy="380" r="18" fill="url(#mint)"/>
+    <circle cx="460" cy="660" r="14" fill="url(#gold)"/>
+    <circle cx="1160" cy="620" r="16" fill="url(#pink)"/>
+    <circle cx="700" cy="560" r="10" fill="url(#mint)"/>
+    <circle cx="920" cy="690" r="12" fill="url(#gold)"/>
+  </g>
+
+  <use xlink:href="#tree"/>
+  <use xlink:href="#tree" transform="translate(1600 0) scale(-1 1)"/>
+
+  <!-- Low mist over the glade floor. -->
+  <g filter="url(#haze)" fill="#c49ae6">
+    <ellipse cx="800" cy="900" rx="700" ry="60" opacity="0.14"/>
+    <ellipse cx="420" cy="830" rx="380" ry="40" opacity="0.1"/>
+    <ellipse cx="1200" cy="840" rx="380" ry="40" opacity="0.1"/>
+  </g>
+  <path d="M0 966C200 946 400 962 600 954S1000 942 1200 956S1500 966 1600 956V1000H0Z" fill="#12091c"/>
+
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

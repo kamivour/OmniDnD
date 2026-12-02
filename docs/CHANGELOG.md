@@ -4,6 +4,11 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:53 — Feywild: twilight glade look
+
+- Feywild (still hidden while reworked) now has a painted twilight glade with wisteria trees and glowing mushrooms, elegant italic headings over a soft rounded body font, and leaf-shaped cards with a shimmering edge.
+- Checks pass.
+
 ## 2026-12-03 02:47 — Barovia is back
 
 - Barovia is in the theme picker again (Places), fully reworked: castle and blood moon, gothic fonts, iron-framed cards, candles and bats.

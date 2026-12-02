@@ -5,6 +5,8 @@ import '@fontsource/gaegu/latin-400.css';
 import '@fontsource/gaegu/latin-700.css';
 import '@fontsource/pirata-one/latin-400.css';
 import '@fontsource-variable/crimson-pro/wght.css';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/nunito/wght.css';
 import './index.css';
 
 import { StrictMode } from 'react';

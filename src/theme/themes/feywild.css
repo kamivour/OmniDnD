@@ -1,14 +1,16 @@
-/* Feywild: endless twilight in violet, with blossom pink and bright mint. */
+/* Feywild: an enchanted twilight glade. Arching trees, glowing mushrooms and bokeh lights in
+   violet dusk; elegant italic headings over a soft rounded body font; leaf-shaped cards with an
+   iridescent wing-sheen edge. */
 :root[data-theme='feywild'],
 [data-theme='feywild'] {
   color-scheme: dark;
 
   --omni-bg: #1a1024;
-  --omni-surface: #251733;
-  --omni-surface-2: #301e40;
-  --omni-border: #4b3260;
+  --omni-surface: #22142f;
+  --omni-surface-2: #2e1c3e;
+  --omni-border: #5a3b72;
   --omni-text: #fbf0ff;
-  --omni-text-muted: #c9b4d8;
+  --omni-text-muted: #cdb8dc;
   --omni-accent: #ff9ad5;
   --omni-magic: #7fe8e0;
   --omni-danger: #ff7262;
@@ -23,15 +25,98 @@
   --omni-type-debuff: #ffd66b;
   --omni-type-utility: #cbbad6;
 
-  --omni-radius-card: 14px;
-  --omni-radius-btn: 10px;
-  --omni-bg-image:
-    radial-gradient(70% 45% at 10% 0%, rgb(255 140 210 / 0.16), transparent 70%),
-    radial-gradient(70% 45% at 95% 100%, rgb(110 240 210 / 0.12), transparent 70%);
+  --omni-font-display: 'Cormorant Garamond Variable', Georgia, serif;
+  /* Leaf shapes: two opposite corners round, two nearly sharp (set per corner below). */
+  --omni-radius-card: 18px;
+  --omni-radius-btn: 14px;
+  --omni-shadow-pop: 0 0 0 1px #8a5fb0, 0 16px 40px rgb(10 4 20 / 0.7);
+
+  /* Wing sheen: petal pink, lilac, mint and pollen gold. */
+  --fey-sheen: linear-gradient(
+    120deg,
+    #ffb3e0 0%,
+    #c9a2ff 30%,
+    #9ff3e4 60%,
+    #ffe39a 85%,
+    #ffb3e0 100%
+  );
+  --fey-glow: rgb(255 150 215 / 0.22);
+  --fey-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.03 0 0 0 0 0.12 0.4 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --omni-bg-image: var(--fey-grain), url('../art/feywild-scene.svg');
+}
+
+/* The grain repeats at its own size; the glade covers the page. Body text is soft and rounded,
+   headings an elegant italic serif. */
+:root[data-theme='feywild'] body {
+  background-size:
+    180px 180px,
+    cover;
+  background-position:
+    0 0,
+    center;
+  font-family: 'Nunito Variable', var(--font-sans);
+}
+
+/* Previews of other themes in the theme picker keep their own font and background. */
+:where(:root[data-theme='feywild'] [data-theme]:not([data-theme='feywild'])) {
+  --omni-font-display: 'Cinzel Variable', Georgia, serif;
+  --omni-bg-image: none;
+  font-family: var(--font-sans);
+}
+
+[data-theme='feywild'] .font-display {
+  font-style: italic;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  font-size-adjust: ex-height 0.5;
+}
+
+[data-theme='feywild'] .font-display.text-xl {
+  color: #fff4fc;
+  text-shadow:
+    0 0 14px rgb(255 150 215 / 0.55),
+    0 0 30px rgb(160 120 255 / 0.35);
+}
+
+/* Leaf-shaped cards and buttons. */
+[data-theme='feywild'] .rounded-card {
+  border-radius: var(--omni-radius-card) 4px;
+}
+
+[data-theme='feywild'] .rounded-btn {
+  border-radius: var(--omni-radius-btn) 4px;
+}
+
+/* Main cards: an iridescent edge like a wing in the light, and a faint fey glow. Tinted spell
+   rows and cards inside cards keep a plain edge. */
+[data-theme='feywild'] .rounded-card.border:not(.border-l-4, .rounded-card .rounded-card) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--omni-surface), var(--omni-surface)) padding-box,
+    var(--fey-sheen) border-box;
+  box-shadow: 0 0 22px rgb(255 150 215 / 0.1);
+}
+
+/* Buttons: hovering wakes a glow; the main action shimmers petal to lilac. */
+[data-theme='feywild'] .rounded-btn.border:not(.border-transparent):hover {
+  border-color: #ffb3e0;
+  box-shadow: 0 0 14px var(--fey-glow);
+}
+
+[data-theme='feywild'] .rounded-btn.bg-accent {
+  background-image: linear-gradient(120deg, #ffb3e0 0%, #f0a6ff 50%, #b9b0ff 100%);
+  box-shadow: 0 0 18px rgb(255 150 215 / 0.3);
+}
+
+[data-theme='feywild'] :focus-visible {
+  box-shadow: 0 0 16px var(--fey-glow);
 }
 
 /* Title: petal-coloured letters that shift hue like a beetle wing, with sparkles on top. */
 [data-theme='feywild'] .omni-title {
+  font-size: 1.3em;
+  line-height: 1;
+  padding: 0 0.12em 0.08em 0;
   background-image: linear-gradient(
     100deg,
     #ffb3e0 0%,
