@@ -18,6 +18,7 @@
 @import './theme/themes/bloom-day.css';
 @import './theme/themes/bloom-night.css';
 @import './theme/frame.css';
+@import './theme/painted.css';
 @import './theme/bloom.css';
 
 /* Only token colors exist, so raw palette classes (bg-red-500) fail to build. */

@@ -239,9 +239,14 @@ export type ThemeId = (typeof THEMES)[number]['id'];
 
 export const THEME_IDS: readonly ThemeId[] = THEMES.map((theme) => theme.id);
 
+// A local dev server started with VITE_SHOW_HIDDEN_THEMES=1 offers hidden themes too, for rework
+// previews. Node scripts also read this file, where import.meta.env does not exist.
+const env = (import.meta as { env?: Record<string, unknown> }).env;
+const showHidden = env?.DEV === true && env.VITE_SHOW_HIDDEN_THEMES === '1';
+
 /** Themes people can pick now (hidden ones are being reworked). */
 export const VISIBLE_THEMES: readonly ThemeInfo[] = (THEMES as readonly ThemeInfo[]).filter(
-  (theme) => !theme.hidden,
+  (theme) => !theme.hidden || showHidden,
 );
 
 export function themeInfo(id: ThemeId): ThemeInfo {

@@ -66,26 +66,6 @@
   outline-offset: 3px;
 }
 
-/* Spell rows: the type tint sits on solid paper, not over the swirls. */
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-damage\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-damage) 8%, var(--omni-surface));
-}
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-control\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-control) 8%, var(--omni-surface));
-}
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-healing\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-healing) 8%, var(--omni-surface));
-}
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-buff\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-buff) 8%, var(--omni-surface));
-}
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-debuff\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-debuff) 8%, var(--omni-surface));
-}
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-utility\/8 {
-  background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
-}
-
 /* All text uses the hand font with a soft pastel drop. The font is small for its size, so its
    letter height is matched to the usual body font, and labels use its bold cut. */
 :root:is([data-theme='bloom-day'], [data-theme='bloom-night']) body {

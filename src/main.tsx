@@ -1,8 +1,10 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/cinzel';
-// Bloom themes' hand font. Browsers fetch the font file only when a Bloom theme uses it.
+// Theme fonts. Browsers fetch a font file only when the active theme uses it.
 import '@fontsource/gaegu/latin-400.css';
 import '@fontsource/gaegu/latin-700.css';
+import '@fontsource/pirata-one/latin-400.css';
+import '@fontsource-variable/crimson-pro/wght.css';
 import './index.css';
 
 import { StrictMode } from 'react';
