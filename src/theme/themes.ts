@@ -127,7 +127,6 @@ export const THEMES = [
   },
   {
     id: 'icewind-dale',
-    hidden: true,
     name: 'Icewind Dale',
     hint: 'Aurora over a frozen valley; carved runes and cut ice.',
     group: 'places',

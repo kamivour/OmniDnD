@@ -61,3 +61,15 @@
   .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
 }
+
+/* Numbers stay full height and evenly spaced in every theme font (some default to old-style). */
+:root:is(
+    [data-theme='bloom-day'],
+    [data-theme='bloom-night'],
+    [data-theme='barovia'],
+    [data-theme='feywild'],
+    [data-theme='icewind-dale']
+  )
+  body {
+  font-variant-numeric: lining-nums tabular-nums;
+}

@@ -494,7 +494,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Shared groundwork: one side-frame system for any theme's art
 - [x] Barovia (look, frame, gate)
 - [x] Feywild (look, frame, gate)
-- [ ] Icewind Dale (look, frame, gate)
+- [x] Icewind Dale (look, frame, gate)
 - [ ] Elemental Plane of Fire (look, frame, gate)
 - [ ] Nine Hells (look, frame, gate)
 - [ ] Shadowfell (look, frame, gate)
@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Icewind Dale gate: phone and desktop checked, 60 fps, still when off; lining figures in all reworked theme fonts; unhidden.
 - 2026-12-03 — Icewind Dale frame: birch, icicles, boughs, owl, crystals, wolf and rune stone; turning crystals, pulsing runes and flakes at full.
 - 2026-12-03 — Icewind Dale look: painted aurora valley, Uncial Antiqua headings, Alegreya Sans body, bevelled ice cards with frost corners.
 - 2026-12-03 — Feywild gate: phone and desktop checked, 60 fps at full, still when off; theme unhidden.
