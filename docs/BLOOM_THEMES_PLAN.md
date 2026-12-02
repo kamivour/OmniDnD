@@ -4,7 +4,7 @@ Asked for on 2026-12-02. The user wants two soft, lively, hand-drawn garden them
 - **Bloom Day:** sunny and warm.
 - **Bloom Night:** gloomy, but in a pretty way.
 
-The reference is the tinyant "purpl" product page (screenshots from the user). We copy the *feel*: pastel swirls, chunky handwritten headings, outlined "sticker" buttons and cards, and a flower-and-vine frame. We copy none of its art, names or layout. Every flower is drawn new for OmniDnD.
+The reference is a pastel product page the user shared as screenshots. We copy the *feel*: pastel swirls, chunky handwritten headings, outlined "sticker" buttons and cards, and a flower-and-vine frame. We copy none of its art, names or layout. Every flower is drawn new for OmniDnD.
 
 **Status:** planned only. Build it when the user says so, as its own side task between milestones. It builds on M39 (see [PLAN.md](PLAN.md#m39--themes)).
 
@@ -63,7 +63,7 @@ Spell-type colours follow each palette, using the same pastel family as Feywild.
 - **Animations only at full,** on `transform` and `opacity` only (the title may animate background position). The existing test enforces this.
 - **Phones stay calm:** no frame, a static swirl image, no shader.
 - **Print** uses the plain sheet, as now.
-- **Own names and own art.** No "purpl", no "tinyant", nothing traced.
+- **Own names and own art.** No names taken from the reference page, nothing traced.
 
 ## Tasks (one commit each)
 
