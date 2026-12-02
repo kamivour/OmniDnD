@@ -203,5 +203,37 @@ export function Vine({ className, style }: Omit<MotifProps, 'tone'>) {
   );
 }
 
+/** Blade heights and leans for one 120-wide strip of grass. */
+const BLADES: [number, number][] = [
+  [14, -2],
+  [24, 3],
+  [10, 1],
+  [30, -4],
+  [18, 2],
+  [26, -1],
+  [12, 4],
+  [22, -3],
+  [32, 2],
+  [16, -2],
+  [20, 3],
+  [28, -1],
+];
+const GRASS =
+  BLADES.map(([h, lean], i) => {
+    const x = i * 10;
+    return `${i ? 'L' : 'M'}${x} 40Q${x + 3} ${40 - h * 0.6} ${x + 5 + lean} ${40 - h}Q${x + 7} ${40 - h * 0.6} ${x + 10} 40`;
+  }).join('') + 'L120 46L0 46Z';
+
+/**
+ * A 120 × 40 strip of grass that tiles side to side.
+ */
+export function Grass({ className, style }: Omit<MotifProps, 'tone'>) {
+  return (
+    <Svg view="0 0 120 40" className={className} style={style}>
+      <path d={GRASS} fill={LEAF} />
+    </Svg>
+  );
+}
+
 /** Every motif, for the garden frame and its tests. */
-export const MOTIFS = { Daisy, Puff, StarFlower, Octa, Leaf, Vine } as const;
+export const MOTIFS = { Daisy, Puff, StarFlower, Octa, Leaf, Vine, Grass } as const;

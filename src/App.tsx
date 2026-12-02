@@ -12,6 +12,7 @@ import { DashboardScreen } from './ui/screens/DashboardScreen';
 import { PlaceholderScreen } from './ui/screens/PlaceholderScreen';
 import { MotionPreference } from './ui/components/MotionPreference';
 import { AmbientLayer } from './ui/theme/AmbientLayer';
+import { ThemeDecor } from './ui/theme/decor/ThemeDecor';
 import { PressEffects } from './ui/theme/PressEffects';
 import { TourHost } from './ui/tutorial/TourHost';
 import { StorageGate } from './ui/storage/StorageGate';
@@ -106,6 +107,7 @@ export function App() {
           <WorkspaceOrSharedCopy>
             <MotionPreference />
             <AmbientLayer />
+            <ThemeDecor />
             <PressEffects />
             {SyncHost && syncConfig && (
               <Suspense fallback={null}>

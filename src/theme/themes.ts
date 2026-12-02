@@ -41,6 +41,11 @@ export interface ThemeInfo {
   ambient?: AmbientEffect;
   /** Press feedback: a water ripple, or a glass sheen that follows the pointer. */
   press?: 'ripple' | 'sheen';
+  /**
+   * Garden frame: flowers in the free side margins on wide screens, plus drifting petals or
+   * sparkles at the full effect level (src/ui/theme/decor).
+   */
+  garden?: 'petals' | 'sparkles';
   /** Extra words for Find. */
   synonyms: readonly string[];
   /** Kept in code but left out of the picker and Find until it is reworked. */
@@ -211,6 +216,7 @@ export const THEMES = [
     hint: 'A sunny pastel garden with hand-drawn headings.',
     group: 'garden',
     title: true,
+    garden: 'petals',
     scheme: 'light',
     synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cute', 'cozy', 'spring', 'sunny', 'lilac'],
   },
@@ -220,6 +226,7 @@ export const THEMES = [
     hint: 'The same garden after dark, in plum and rose.',
     group: 'garden',
     title: true,
+    garden: 'sparkles',
     scheme: 'dark',
     synonyms: ['bloom', 'flowers', 'garden', 'pastel', 'cozy', 'purple', 'plum', 'gloomy'],
   },

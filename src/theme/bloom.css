@@ -170,3 +170,177 @@
   overflow: visible;
   filter: drop-shadow(0 0 4px var(--bloom-halo));
 }
+
+/* Garden frame (ThemeDecor): flowers on a vine in each free side margin, grass at the foot.
+   A fixed layer behind the content; the right column is the left one mirrored. */
+.bloom-garden {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.bloom-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.bloom-side-right {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.bloom-vine {
+  position: absolute;
+  top: -24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bloom-vine > svg,
+.bloom-bit > svg,
+.bloom-ground > svg {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+
+.bloom-vine > svg,
+.bloom-ground > svg {
+  width: auto;
+}
+
+.bloom-bit {
+  position: absolute;
+  transform: rotate(var(--turn));
+  transform-origin: 50% 85%;
+}
+
+.bloom-ground {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 32px;
+}
+
+.bloom-bit-ground {
+  bottom: 14px;
+}
+
+/* Full effects: each flower sways a little, out of step with its neighbours. */
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full'] .bloom-bit {
+  animation: bloom-sway calc(5s + mod(var(--i) * 7, 5) * 1s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.3s);
+}
+
+@keyframes bloom-sway {
+  from {
+    transform: rotate(calc(var(--turn) - 4deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn) + 4deg));
+  }
+}
+
+/* Bloom Day, full effects: outlined petals tumble down the window. */
+[data-drift='petals'] > span {
+  top: -24px;
+  left: calc(mod(var(--i) * 53, 97) * 1%);
+  width: calc(10px + mod(var(--i), 3) * 3px);
+  aspect-ratio: 1.5;
+  border: 1.5px solid var(--bloom-outline);
+  border-radius: 100% 0;
+  background: var(--bloom-petal-3);
+  opacity: 0;
+}
+
+[data-drift='petals'] > span:nth-child(3n) {
+  background: var(--bloom-petal-2);
+}
+
+[data-drift='petals'] > span:nth-child(4n + 1) {
+  background: var(--bloom-petal-1);
+}
+
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full']
+  [data-drift='petals']
+  > span {
+  animation: bloom-petal-fall calc(15s + mod(var(--i) * 5, 9) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -2.1s);
+}
+
+@keyframes bloom-petal-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 0.9;
+  }
+  25% {
+    transform: translate3d(5vw, 28vh, 0) rotate(120deg);
+  }
+  50% {
+    transform: translate3d(-2vw, 55vh, 0) rotate(220deg);
+  }
+  75% {
+    transform: translate3d(4vw, 82vh, 0) rotate(330deg);
+  }
+  100% {
+    transform: translate3d(1vw, 110vh, 0) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+/* Bloom Night, full effects: small four-point sparkles fade in and out. */
+[data-drift='sparkles'] > span {
+  top: calc(4% + mod(var(--i) * 37, 91) * 1%);
+  left: calc(mod(var(--i) * 61, 97) * 1%);
+  width: calc(8px + mod(var(--i), 3) * 4px);
+  aspect-ratio: 1;
+  background: var(--bloom-sparkle);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+}
+
+[data-drift='sparkles'] > span:nth-child(3n) {
+  background: var(--bloom-petal-1);
+}
+
+[data-drift='sparkles'] > span:nth-child(3n + 1) {
+  background: var(--bloom-petal-2);
+}
+
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full']
+  [data-drift='sparkles']
+  > span {
+  animation: bloom-twinkle calc(4s + mod(var(--i) * 3, 4) * 1s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.9s);
+}
+
+@keyframes bloom-twinkle {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(-14px) scale(1) rotate(45deg);
+    opacity: 0.9;
+  }
+}
+
+@media (forced-colors: active) {
+  .bloom-garden {
+    display: none;
+  }
+}

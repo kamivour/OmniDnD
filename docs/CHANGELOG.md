@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 14:22 — Bloom themes: garden frame
+
+- On wide screens, Bloom now grows vines, flowers and grass down both side margins of Campaigns, Compendium, Reference and Settings.
+- At full effects the flowers sway; petals drift down in Bloom Day and sparkles twinkle in Bloom Night.
+- Phones and character screens have no spare margin, so they show no frame.
+- Checks pass.
+
 ## 2026-12-02 14:14 — Bloom themes: flower art
 
 - Drew a set of sticker flowers for the Bloom garden frame: daisy, pompom, star flower, eight-petal flower, leaf and vine.
