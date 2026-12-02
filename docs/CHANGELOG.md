@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:14 — Fire: basalt and lava frame
+
+- On wide screens, Fire frames the page with basalt columns split by lava, dripping lava, flames, fire salamanders, obsidian shards and braziers on cracked crust.
+- At full effects flames dance, lava seams pulse and sparks shoot up the sides.
+- Checks pass.
+
 ## 2026-12-03 03:09 — Fire: obsidian forge look
 
 - Elemental Plane of Fire (still hidden while reworked) now has a painted forge of basalt columns and lava seams, heavy carved headings over a condensed body font, and chipped obsidian cards lit from below; the main action flares when pressed.

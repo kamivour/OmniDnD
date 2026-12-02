@@ -32,6 +32,17 @@
   --omni-shadow-pop: 0 0 0 1px #8a4a26, 0 18px 40px rgb(0 0 0 / 0.75);
 
   --fire-ember: rgb(255 120 40 / 0.35);
+  --fire-rock: #1c100c;
+  --fire-rock-top: #4a2c20;
+  --fire-lava: #ff7a1a;
+  --fire-lava-hot: #ffd27a;
+  --fire-flame: #ff8a2a;
+  --fire-flame-core: #ffe7a8;
+  --fire-halo: rgb(255 110 30 / 0.18);
+  --fire-glass: #0b0708;
+  --fire-glass-shine: #b9a2c8;
+  --fire-iron: #2a1d1a;
+  --fire-scale: #8a3216;
   --fire-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.04 0 0 0 0 0.02 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --omni-bg-image: var(--fire-grain), url('../art/fire-scene.svg');
 }
@@ -214,6 +225,87 @@
   }
   100% {
     transform: translate3d(-2vw, -108vh, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Frame art: rock edges catch the molten light; lava glows. */
+[data-theme='fire'] .fire-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgb(255 110 30 / 0.35));
+}
+
+[data-theme='fire'] .fire-seam {
+  filter: drop-shadow(0 0 3px rgb(255 120 30 / 0.9));
+}
+
+/* Full effects: flames dance and lava seams pulse. */
+:root[data-theme='fire'][data-fx='full'] .fire-flame {
+  animation: fire-dance calc(1.4s + mod(var(--i, 0) * 3, 7) * 0.1s) ease-in-out infinite alternate;
+}
+
+:root[data-theme='fire'][data-fx='full'] .fire-seam {
+  animation: fire-pulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes fire-dance {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  35% {
+    transform: scale(0.94, 1.08) skewX(-3deg);
+  }
+  70% {
+    transform: scale(1.04, 0.95) skewX(2deg);
+  }
+  100% {
+    transform: scale(0.97, 1.05) skewX(-1deg);
+  }
+}
+
+@keyframes fire-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Full effects: bright sparks shoot up the sides and burn out. */
+[data-drift='sparks'] > span {
+  bottom: -20px;
+  left: calc(mod(var(--i) * 47, 97) * 1%);
+  width: 3px;
+  height: calc(10px + mod(var(--i), 3) * 5px);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fff1c4, #ff8a2a 60%, transparent);
+  box-shadow: 0 0 6px rgb(255 140 40 / 0.8);
+  opacity: 0;
+}
+
+[data-drift='sparks'] > span:nth-child(n + 9) {
+  display: none;
+}
+
+:root[data-theme='fire'][data-fx='full'] [data-drift='sparks'] > span {
+  animation: fire-spark calc(5s + mod(var(--i) * 3, 5) * 1s) cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+@keyframes fire-spark {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(6vw, -70vh, 0) rotate(14deg);
     opacity: 0;
   }
 }

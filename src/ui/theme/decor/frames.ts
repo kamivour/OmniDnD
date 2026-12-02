@@ -4,6 +4,7 @@ import { Daisy, Grass, Leaf, Octa, Puff, StarFlower, Vine } from './motifs';
 import { Bat, Branch, Candles, Crow, Earth, Gravestone, IronBar, Lantern, Rose } from './barovia';
 import { Bluebells, Butterfly, Ferns, FeyVine, Mushrooms, Wisteria } from './feywild';
 import { Birch, Bough, Crystal, Drift, Icicles, Owl, RuneStone, Wolf } from './icewind';
+import { Basalt, Brazier, Crust, Flames, LavaDrip, Salamander, Shards } from './fire';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -119,6 +120,32 @@ const ICEWIND_DALE: FrameArt = {
   },
 };
 
+/** Fire: a basalt column with lava dripping from above, flames, a salamander and obsidian;
+ * braziers on the cracked crust. */
+const FIRE: FrameArt = {
+  spines: [{ Motif: Basalt, width: 36, height: 120, at: 0.32 }],
+  left: [
+    { Motif: LavaDrip, top: 6, dx: 34, size: 91, turn: 0, ratio: 0.6, hang: true },
+    { Motif: Flames, top: 20, dx: 34, size: 83, turn: 0, ratio: 0.8 },
+    { Motif: Salamander, top: 34, dx: 0, size: 91, turn: -8, ratio: 0.6 },
+    { Motif: Shards, top: 54, dx: 36, size: 73, turn: 6 },
+    { Motif: Flames, top: 68, dx: -4, size: 68, turn: 0, ratio: 0.8 },
+  ],
+  right: [
+    { Motif: LavaDrip, top: 6, dx: 22, size: 78, turn: 0, ratio: 0.6, hang: true },
+    { Motif: Shards, top: 22, dx: 34, size: 65, turn: -4 },
+    { Motif: Flames, top: 40, dx: 30, size: 78, turn: 0, ratio: 0.8 },
+    { Motif: Salamander, top: 58, dx: 2, size: 81, turn: 10, ratio: 0.6 },
+  ],
+  ground: {
+    tile: { Motif: Crust, width: 120, height: 32 },
+    bits: [
+      { Motif: Brazier, top: 0, dx: 4, size: 68, turn: 0, ratio: 0.9 },
+      { Motif: Shards, top: 0, dx: 10, size: 52, turn: 0 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -126,4 +153,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   barovia: BAROVIA,
   feywild: FEYWILD,
   'icewind-dale': ICEWIND_DALE,
+  fire: FIRE,
 };

@@ -30,7 +30,7 @@ export type AmbientEffect =
   | 'rays';
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
-export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes';
+export type DriftEffect = 'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks';
 
 export interface ThemeInfo {
   id: string;
@@ -107,11 +107,12 @@ export const THEMES = [
     id: 'fire',
     hidden: true,
     name: 'Elemental Plane of Fire',
-    hint: 'Charcoal and ember orange; the title burns.',
+    hint: 'An obsidian forge: basalt, lava seams and molten buttons.',
     group: 'planes',
     scheme: 'dark',
     title: true,
     ambient: 'embers',
+    drift: 'sparks',
     synonyms: ['fire', 'flame', 'ember', 'lava', 'efreeti', 'city of brass', 'red', 'orange'],
   },
   {
