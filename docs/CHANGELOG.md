@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 20:52 — Bloom themes: hand font everywhere, softer corners
+
+- All text in Bloom Day and Bloom Night now uses the hand-drawn font with a soft pastel shadow, not only headings.
+- Tall buttons and cards (like the theme picker) get soft rounded corners instead of a full pill, so text no longer touches the outline. Short buttons stay pill-shaped.
+- In the theme picker, the other themes' previews show their own font and colours again.
+- Please check dense screens (spells, combat) still read comfortably. Checks pass.
+
 ## 2026-12-02 14:34 — Bloom themes finished
 
 - Bloom Day and Bloom Night are done: both checked on phone and desktop on the sheet, spells, combat and Compendium screens.

@@ -44,7 +44,8 @@
   --bloom-shine: #ffffff;
   --bloom-halo: rgb(255 250 242 / 0.9);
   --omni-radius-card: 22px;
-  --omni-radius-btn: 999px;
+  /* Short buttons (up to 48 px) still read as pills; tall ones get soft corners, so text stays clear. */
+  --omni-radius-btn: 24px;
   --omni-shadow-pop: 0 3px 0 #3a2a4a, 0 12px 28px rgb(58 42 74 / 0.22);
 
   /* Still swirls under a fine grain (the grain tile repeats; the swirls cover the page). */
