@@ -424,6 +424,7 @@ One check per theme: open the Compendium on a computer and the spell list on a p
 - [ ] Shadowfell: bleak and quiet, not just dark. Does the grey palette still make important values stand out?
 - [ ] Underdark: deep and alien, glowing not neon. Is the rounded body font comfortable on long text?
 - [ ] Astral Sea: vast and silent, elegant not sci-fi. Do the wide-set headings and light body read well?
+- [ ] Mechanus: precise and orderly, brass not steampunk kitsch. Is the deco heading font easy to read?
 
 ## Rules review — M5
 

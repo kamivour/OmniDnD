@@ -192,7 +192,6 @@ export const THEMES = [
   },
   {
     id: 'mechanus',
-    hidden: true,
     name: 'Mechanus',
     hint: 'Clockwork order: gears, brushed steel and brass brackets.',
     group: 'planes',

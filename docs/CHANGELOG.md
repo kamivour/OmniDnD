@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 04:05 — Mechanus is back
+
+- Mechanus is offered in Settings again, now as a clockwork hall with a gear and pendulum frame.
+- Check that the deco headings stay easy to read.
+- Next: Mount Celestia.
+- Checks pass.
+
 ## 2026-12-03 04:04 — Mechanus: gear and pendulum frame
 
 - On wide screens, Mechanus frames the page with a riveted piston rod, brass and steel gears, pendulums, gauges, a spring, gearboxes and a valve on a floor plate.
