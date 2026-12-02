@@ -30,7 +30,7 @@ export type AmbientEffect =
   | 'rays';
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
-export type DriftEffect = 'petals' | 'sparkles';
+export type DriftEffect = 'petals' | 'sparkles' | 'bats';
 
 export interface ThemeInfo {
   id: string;
@@ -195,11 +195,12 @@ export const THEMES = [
     id: 'barovia',
     hidden: true,
     name: 'Barovia',
-    hint: 'Gothic crimson in grey mist; candlelit title.',
+    hint: 'A castle under a blood moon; blackletter, iron and candlelight.',
     group: 'places',
     scheme: 'dark',
     title: true,
     ambient: 'mist',
+    drift: 'bats',
     synonyms: ['ravenloft', 'strahd', 'gothic', 'vampire', 'horror', 'mist', 'crimson', 'candle'],
   },
   {

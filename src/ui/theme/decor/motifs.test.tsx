@@ -1,10 +1,17 @@
-import { createElement } from 'react';
+import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { BAROVIA_MOTIFS } from './barovia';
 import { MOTIFS } from './motifs';
 
-describe('Bloom garden motifs', () => {
-  for (const [name, Motif] of Object.entries(MOTIFS)) {
+/** Each theme's frame art, with the prefix its colour variables must use. */
+const SETS: [string, string, Record<string, ComponentType>][] = [
+  ['Bloom', 'bloom', MOTIFS],
+  ['Barovia', 'barovia', BAROVIA_MOTIFS],
+];
+
+describe.each(SETS)('%s frame art', (_, prefix, motifs) => {
+  for (const [name, Motif] of Object.entries(motifs)) {
     const svg = renderToStaticMarkup(createElement(Motif));
 
     it(`${name} is hidden from screen readers`, () => {
@@ -15,13 +22,14 @@ describe('Bloom garden motifs', () => {
     it(`${name} takes every colour from the theme`, () => {
       expect(svg).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
       for (const [, colour] of svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)) {
-        expect(colour, `${name}: ${colour}`).toMatch(/^(var\(--bloom-[a-z0-9-]+\)|none)$/);
+        expect(colour, `${name}: ${colour}`).toMatch(
+          new RegExp(`^(var\\(--${prefix}-[a-z0-9-]+\\)|none)$`),
+        );
       }
     });
-  }
 
-  it('renders the same shapes every time (no random wobble)', () => {
-    const once = renderToStaticMarkup(createElement(MOTIFS.Daisy));
-    expect(renderToStaticMarkup(createElement(MOTIFS.Daisy))).toBe(once);
-  });
+    it(`${name} renders the same shapes every time`, () => {
+      expect(renderToStaticMarkup(createElement(Motif))).toBe(svg);
+    });
+  }
 });

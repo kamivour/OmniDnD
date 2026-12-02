@@ -875,7 +875,7 @@ void main() {
   col += vec3(0.35, 0.33, 0.4) * flash * 0.25 * uv.y;
 
   // The blood moon, partly hidden by passing cloud.
-  vec2 mc = vec2(aspect * 0.84, 0.8);
+  vec2 mc = vec2(aspect * 0.91, 0.79);
   float mdist = length(q - mc);
   float face = smoothstep(0.085, 0.082, mdist);
   float marks = fbm(q * 18.0) * 0.4 + 0.6;
@@ -889,7 +889,7 @@ void main() {
 
   // Hills, and a castle with towers on a crag. A few windows hold a flickering candle.
   float hill = 0.2 + 0.09 * fbm(vec2(q.x * 1.3, 2.0));
-  float cx = aspect * 0.72;
+  float cx = aspect * 0.87;
   float crag = 0.33 - 0.25 * pow(abs(q.x - cx) / 0.3, 1.5);
   float top = max(hill, crag);
   float castle = 0.0;

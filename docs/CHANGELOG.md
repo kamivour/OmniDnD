@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 02:45 — Barovia: iron and candle frame
+
+- On wide screens, Barovia frames the page with wrought-iron bars, hanging lanterns, bare branches, crows, roses, gravestones and candles.
+- At full effects the flames flicker, the lanterns swing and bats cross the sky now and then. The moving background now matches the still scene.
+- Checks pass.
+
 ## 2026-12-03 02:41 — Barovia: gothic look
 
 - Barovia (still hidden while reworked) now has a painted castle under a blood moon, blackletter headings over a book font, and scooped iron-framed cards with gilt corner filigree.

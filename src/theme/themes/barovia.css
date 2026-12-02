@@ -33,6 +33,15 @@
   /* Dull gilt for filigree and rules, and the warm light of a candle. */
   --barovia-gilt: #a78456;
   --barovia-candle: rgb(255 170 80 / 0.28);
+  /* Frame art (src/ui/theme/decor/barovia.tsx): iron silhouettes with a faint red rim. */
+  --barovia-iron: #070304;
+  --barovia-rim: #4a3036;
+  --barovia-flame: #ffb347;
+  --barovia-flame-core: #fff1c2;
+  --barovia-glow: rgb(255 150 60 / 0.2);
+  --barovia-wax: #d8c7ad;
+  --barovia-stone: #2c2327;
+  --barovia-rose: #9a1e30;
   --barovia-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0.03 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --omni-bg-image: var(--barovia-grain), url('../art/barovia-scene.svg');
 }
@@ -225,5 +234,119 @@
   }
   to {
     transform: translate3d(40vw, -2vh, 0);
+  }
+}
+
+/* Frame art: silhouettes picked out by a faint red rim from the moon. */
+[data-theme='barovia'] .barovia-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 1.5px rgb(170 70 80 / 0.5));
+}
+
+/* Full effects: flames flicker, lanterns swing a little on their chains. */
+:root[data-theme='barovia'][data-fx='full'] .barovia-flame {
+  animation: barovia-flicker calc(2.4s + mod(var(--i, 0) * 7, 5) * 0.3s) steps(1) infinite;
+}
+
+:root[data-theme='barovia'][data-fx='full'] .omni-frame-bit-hang {
+  animation: barovia-swing 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+@keyframes barovia-flicker {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  20% {
+    opacity: 0.8;
+    transform: scale(0.94, 1.06);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.04, 0.97);
+  }
+  55% {
+    opacity: 0.7;
+    transform: scale(0.97, 1.03);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+@keyframes barovia-swing {
+  from {
+    transform: rotate(calc(var(--turn) - 3deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn) + 3deg));
+  }
+}
+
+/* Full effects: now and then a few bats cross the sky, wings beating. */
+[data-drift='bats'] > span {
+  top: calc(8% + mod(var(--i) * 13, 30) * 1%);
+  left: 0;
+  width: calc(22px + mod(var(--i), 3) * 8px);
+  aspect-ratio: 2;
+  opacity: 0;
+}
+
+[data-drift='bats'] > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32'%3E%3Cpath d='M32 12C30 9 30 7 31 5L32 8L33 5C34 7 34 9 32 12C38 8 46 4 62 6C56 9 54 13 55 18C50 15 44 16 41 21C38 18 35 18 32 22C29 18 26 18 23 21C20 16 14 15 9 18C10 13 8 9 2 6C18 4 26 8 32 12Z' fill='%23070304'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  filter: drop-shadow(0 0 1.5px rgb(170 70 80 / 0.6));
+}
+
+[data-drift='bats'] > span:nth-child(n + 5) {
+  display: none;
+}
+
+:root[data-theme='barovia'][data-fx='full'] [data-drift='bats'] > span {
+  animation: barovia-bat-flight calc(26s + mod(var(--i) * 7, 11) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -6.5s);
+}
+
+:root[data-theme='barovia'][data-fx='full'] [data-drift='bats'] > span::before {
+  animation: barovia-wingbeat 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes barovia-bat-flight {
+  0% {
+    transform: translate3d(-8vw, 0, 0);
+    opacity: 0;
+  }
+  1% {
+    opacity: 0.9;
+  }
+  6% {
+    transform: translate3d(30vw, -4vh, 0);
+  }
+  11% {
+    transform: translate3d(68vw, 3vh, 0);
+  }
+  16% {
+    transform: translate3d(108vw, -6vh, 0);
+    opacity: 0.9;
+  }
+  17%,
+  100% {
+    transform: translate3d(108vw, -6vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes barovia-wingbeat {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.35);
   }
 }

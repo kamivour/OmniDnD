@@ -1,6 +1,7 @@
 import type { ThemeId } from '../../../theme/themes';
 import type { FrameArt } from './frame';
 import { Daisy, Grass, Leaf, Octa, Puff, StarFlower, Vine } from './motifs';
+import { Bat, Branch, Candles, Crow, Earth, Gravestone, IronBar, Lantern, Rose } from './barovia';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -31,8 +32,38 @@ const BLOOM: FrameArt = {
   },
 };
 
+/** Barovia: a wrought-iron gate bar, a hanging lantern, bare branches, a crow, bats and roses,
+ * with gravestones and candles in the dead grass. */
+const BAROVIA: FrameArt = {
+  spines: [{ Motif: IronBar, width: 28, height: 120, at: 0.42 }],
+  left: [
+    { Motif: Lantern, top: 0, dx: 31, size: 124, turn: 0, ratio: 0.5, hang: true },
+    { Motif: Branch, top: 22, dx: -10, size: 68, turn: -6, ratio: 1.6 },
+    { Motif: Crow, top: 18, dx: 7, size: 54, turn: 0 },
+    { Motif: Bat, top: 41, dx: 22, size: 30, turn: -12, ratio: 2 },
+    { Motif: Rose, top: 55, dx: -2, size: 68, turn: 8 },
+    { Motif: Branch, top: 68, dx: 0, size: 59, turn: 10, ratio: 1.6 },
+  ],
+  right: [
+    { Motif: Branch, top: 12, dx: -5, size: 62, turn: 4, ratio: 1.6 },
+    { Motif: Bat, top: 26, dx: 14, size: 35, turn: 10, ratio: 2 },
+    { Motif: Bat, top: 31, dx: -17, size: 22, turn: -8, ratio: 2 },
+    { Motif: Lantern, top: 38, dx: 26, size: 108, turn: 0, ratio: 0.5, hang: true },
+    { Motif: Rose, top: 62, dx: 5, size: 59, turn: -10 },
+    { Motif: Crow, top: 72, dx: -7, size: 46, turn: 0 },
+  ],
+  ground: {
+    tile: { Motif: Earth, width: 120, height: 32 },
+    bits: [
+      { Motif: Gravestone, top: 0, dx: 0, size: 59, turn: -6, ratio: 0.8 },
+      { Motif: Candles, top: 0, dx: 7, size: 41, turn: 0, ratio: 1.2 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
   'bloom-night': BLOOM,
+  barovia: BAROVIA,
 };
