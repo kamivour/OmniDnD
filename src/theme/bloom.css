@@ -24,7 +24,9 @@
   box-shadow: none;
 }
 
-:is([data-theme='bloom-day'], [data-theme='bloom-night']) .rounded-btn:disabled {
+/* Disabled buttons lie flat (same weight as the outline rule above, so it wins). */
+:is([data-theme='bloom-day'], [data-theme='bloom-night'])
+  :is(.rounded-btn.border, .rounded-btn.bg-accent):is(:disabled, [aria-disabled='true']) {
   box-shadow: none;
 }
 
@@ -82,4 +84,79 @@
 }
 :is([data-theme='bloom-day'], [data-theme='bloom-night']) .bg-type-utility\/8 {
   background-color: color-mix(in srgb, var(--omni-type-utility) 8%, var(--omni-surface));
+}
+
+/* Headings: the hand font is small for its size, so match its letter height to the body font. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .font-display {
+  font-size-adjust: ex-height 0.54;
+  font-weight: 700;
+  text-shadow: 0.07em 0.08em 0 var(--bloom-soft-drop);
+}
+
+/* Big headings and the title are outlined stickers: pale letters, ink outline, a small drop. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) :is(.font-display.text-xl, .omni-title) {
+  color: var(--bloom-heading-fill);
+  letter-spacing: 0.02em;
+  text-shadow:
+    1.5px 0 0 var(--bloom-outline),
+    -1.5px 0 0 var(--bloom-outline),
+    0 1.5px 0 var(--bloom-outline),
+    0 -1.5px 0 var(--bloom-outline),
+    1.1px 1.1px 0 var(--bloom-outline),
+    -1.1px -1.1px 0 var(--bloom-outline),
+    1.1px -1.1px 0 var(--bloom-outline),
+    -1.1px 1.1px 0 var(--bloom-outline),
+    2px 3.5px 0 var(--bloom-outline);
+}
+
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .omni-title {
+  color: var(--bloom-title-fill);
+  font-size: 1.25em;
+  line-height: 1;
+  padding: 0 0.15em 0.1em 0;
+}
+
+/* A small four-point sparkle beside the title. */
+:is([data-theme='bloom-day'], [data-theme='bloom-night']) .omni-title-fx::after {
+  content: '';
+  position: absolute;
+  top: -0.25em;
+  right: -0.4em;
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--bloom-sparkle);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+/* Full effects: the title sways gently and the sparkle twinkles. */
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full'] .omni-title {
+  transform-origin: 50% 80%;
+  animation: bloom-title-sway 5s ease-in-out infinite;
+}
+
+:root:is([data-theme='bloom-day'], [data-theme='bloom-night'])[data-fx='full']
+  .omni-title-fx::after {
+  animation: bloom-sparkle 2.6s ease-in-out infinite;
+}
+
+@keyframes bloom-title-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes bloom-sparkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.6) rotate(45deg);
+  }
 }

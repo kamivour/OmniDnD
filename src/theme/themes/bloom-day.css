@@ -25,6 +25,12 @@
   --omni-type-utility: #55506a;
 
   --omni-font-display: 'Gaegu', 'Comic Sans MS', 'Segoe Print', cursive;
+  /* Headings: letter fill, outline and a soft pastel drop (bloom.css). */
+  --bloom-title-fill: #cbb2f8;
+  --bloom-sparkle: #f2b233;
+  --bloom-heading-fill: #fffaf2;
+  --bloom-outline: #3a2a4a;
+  --bloom-soft-drop: #dccbf5;
   --omni-radius-card: 22px;
   --omni-radius-btn: 999px;
   --omni-shadow-pop: 0 3px 0 #3a2a4a, 0 12px 28px rgb(58 42 74 / 0.22);

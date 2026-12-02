@@ -52,6 +52,9 @@ const DISTINCT: readonly [string, string][] = [
   ['magic', 'danger'],
 ];
 
+/** Rules some themes share, kept in one file. */
+const SHARED_CSS: Record<string, string> = { 'bloom-day': bloomCss, 'bloom-night': bloomCss };
+
 function themeCss(id: string): string {
   return id === 'dark' ? tokensCss : (themeFiles[`./themes/${id}.css`] ?? '');
 }
@@ -171,7 +174,7 @@ describe('theme effects', () => {
 
   it('gives every theme with a title or background effect its CSS', () => {
     for (const theme of THEMES as readonly ThemeInfo[]) {
-      const css = themeCss(theme.id);
+      const css = themeCss(theme.id) + (SHARED_CSS[theme.id] ?? '');
       if (theme.title) expect(css, theme.id).toMatch(/\.omni-title/);
       if (theme.ambient) expect(css, theme.id).toContain(`[data-ambient='${theme.ambient}']`);
     }

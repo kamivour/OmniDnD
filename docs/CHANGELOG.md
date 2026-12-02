@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 11:07 — Bloom themes: hand-drawn title and headings
+
+- The OmniDnD title and page headings in Bloom themes are now chunky outlined letters, like stickers. The title has a small gold sparkle.
+- With full effects on, the title sways gently and the sparkle twinkles. Otherwise it stays still.
+- Check that the big headings are easy to read on your phone in both themes.
+- Checks pass.
+
 ## 2026-12-02 11:00 — Bloom themes: sticker buttons and cards
 
 - In Bloom Day and Bloom Night, buttons and cards now have a thick outline and a small raised shadow, like stickers. Buttons sink a little when you press them.
