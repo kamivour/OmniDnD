@@ -484,7 +484,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - [x] Foundation: both themes, Garden group, Gaegu font, still swirl and grain background
 - [x] Sticker controls: outlined buttons, cards and inputs; solid spell rows
 - [x] Title and headings: outlined hand-drawn title and headings
-- [ ] Swirl shader at full effects
+- [x] Swirl shader at full effects
 - [ ] Flower art set (user approves)
 - [ ] Desktop garden frame, petals and sparkles
 - [ ] Gate: screenshots, checks, docs
@@ -503,6 +503,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-02 — Bloom swirl shader: pastel ribbons curl slowly around two drifting eddies at full effects, with still grain, pointer glow and tap rings; colours match the still image.
 - 2026-12-02 — Bloom title and headings: outlined hand-drawn OmniDnD with a sparkle, sticker page headings, larger hand font; title sways only at full effects.
 - 2026-12-02 — Bloom sticker controls: ink-outlined pill buttons and cards with a raised drop and press sink, thinner inside cards, solid spell rows, wider focus ring.
 - 2026-12-02 — Bloom themes foundation: Bloom Day and Bloom Night in a Garden group, hand-drawn heading font, still pastel swirls with grain. Next: sticker controls.

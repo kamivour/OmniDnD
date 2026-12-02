@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-02 11:12 — Bloom themes: moving swirl background
+
+- With full effects on, the Bloom swirls now drift and curl slowly. Moving the pointer leaves a soft glow, and tapping opens a gentle ring.
+- With effects off or lite, you still see the same swirls as a still picture.
+- Check that text stays easy to read while the swirls move, in both themes.
+- Checks pass.
+
 ## 2026-12-02 11:07 — Bloom themes: hand-drawn title and headings
 
 - The OmniDnD title and page headings in Bloom themes are now chunky outlined letters, like stickers. The title has a small gold sparkle.

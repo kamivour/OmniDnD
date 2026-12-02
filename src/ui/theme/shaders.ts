@@ -1019,7 +1019,78 @@ void main() {
 }
 `;
 
+/** RGB 0–1 from a hex colour, as a GLSL vec3. */
+function vec3Hex(hex: string): string {
+  const n = (i: number) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3);
+  return `vec3(${n(1)}, ${n(3)}, ${n(5)})`;
+}
+
+/**
+ * Bloom Day and Bloom Night: wide pastel ribbons that curl slowly around two drifting eddies,
+ * under a fixed paper grain. The colours match the theme's still background image, and every
+ * mix stays between them, so text keeps the contrast that themes.test.ts checks.
+ */
+function bloomSwirl(base: string, bands: readonly [string, string, string, string, string]) {
+  const [c1, c2, c3, c4, c5] = bands.map(vec3Hex);
+  return /* glsl */ `
+vec2 curl(vec2 p, vec2 c, float turn) {
+  vec2 d = p - c;
+  float a = turn * exp(-dot(d, d) * 2.2);
+  float s = sin(a);
+  float k = cos(a);
+  return c + vec2(k * d.x - s * d.y, s * d.x + k * d.y);
+}
+float ribbon(float v, float width) {
+  return smoothstep(width, width * 0.35, abs(v));
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec2 p = gl_FragCoord.xy / u_res.y;
+  float t = u_time * 0.6;
+  p.y -= u_scroll / u_res.y * 0.06;
+
+  // Two slow eddies curl the ribbons; a low noise keeps the edges loose and hand-made.
+  p = curl(p, vec2(0.35 + 0.08 * sin(t * 0.05), 0.7 + 0.06 * cos(t * 0.04)), 2.4 * sin(t * 0.03 + 1.0));
+  p = curl(p, vec2(1.25 + 0.1 * cos(t * 0.045), 0.35 + 0.07 * sin(t * 0.05)), -2.6 * cos(t * 0.025));
+  vec2 w = vec2(fbm(p * 0.9 + t * 0.03), fbm(p * 0.9 - t * 0.025 + 4.0)) - 0.5;
+  vec2 q = p + w * 0.5;
+
+  vec3 col = ${vec3Hex(base)};
+  col = mix(col, ${c1}, ribbon(q.y - 0.72 - 0.16 * sin(q.x * 2.4 + t * 0.07), 0.16) * 0.9);
+  col = mix(col, ${c2}, ribbon(q.y - 0.22 - 0.18 * sin(q.x * 2.0 - t * 0.06 + 2.0), 0.17) * 0.9);
+  col = mix(col, ${c3}, ribbon(length(q - vec2(1.15, 0.52)) - 0.34, 0.08) * 0.85);
+  col = mix(col, ${c4}, ribbon(length(q - vec2(1.15, 0.52)) - 0.19, 0.065) * 0.8);
+  col = mix(col, ${c5}, ribbon(q.x * 0.6 + q.y - 1.55 - 0.12 * sin(q.y * 3.0 + t * 0.05), 0.12) * 0.85);
+
+  // The pointer leaves a faint soft glow, and taps open a gentle ring.
+  vec2 s = gl_FragCoord.xy / u_res.y;
+  vec2 m = u_mouse / u_res.y;
+  float glow = exp(-dot(s - m, s - m) * 14.0) * 0.18;
+  float ring = 0.0;
+  for (int i = 0; i < 6; i++) {
+    vec3 r = u_ripples[i];
+    float age = u_time - r.z;
+    if (age < 0.0 || age > 2.4) continue;
+    float x = length(s - r.xy / u_res.y) - age * 0.3;
+    ring += exp(-x * x * 300.0) * exp(-age * 1.6);
+  }
+  col = mix(col, ${c1}, clamp(glow + ring * 0.5, 0.0, 0.6));
+
+  // Still paper grain, so nothing shimmers.
+  col += (hash(floor(gl_FragCoord.xy)) - 0.5) * 0.035;
+  col *= 1.0 - 0.06 * pow(length(uv - 0.5) * 1.2, 2.0);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+}
+
+const BLOOM_DAY = bloomSwirl('#fbf3e6', ['#ddd0f3', '#cdebdc', '#f9e3a0', '#f8d3b8', '#f5cadb']);
+const BLOOM_NIGHT = bloomSwirl('#211830', ['#43397a', '#3b2a54', '#553a5e', '#170f22', '#4d3560']);
+
 export const SHADERS: Partial<Record<ThemeId, ShaderSpec>> = {
+  'bloom-day': { fragment: BLOOM_DAY, ripples: true },
+  'bloom-night': { fragment: BLOOM_NIGHT, ripples: true },
   fire: { fragment: FIRE, ripples: true },
   'nine-hells': { fragment: NINE_HELLS, ripples: true },
   'icewind-dale': { fragment: ICEWIND_DALE, ripples: true },
