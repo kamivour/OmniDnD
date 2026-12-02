@@ -7,6 +7,7 @@ import { Birch, Bough, Crystal, Drift, Icicles, Owl, RuneStone, Wolf } from './i
 import { Basalt, Brazier, Crust, Flames, LavaDrip, Salamander, Shards } from './fire';
 import { Chain, Contract, Grate, Imp, Seal, Sigil, Spikes } from './hells';
 import { Feather, Hourglass, Lilies, Mirror, Mist, Raven, Trunk, Wraith } from './shadowfell';
+import { Amethyst, CaveFloor, Dripstone, Glowcaps, Spider, Stalactites, Web } from './underdark';
 
 /** Bloom: flowers on a vine, grass at the foot. */
 const BLOOM: FrameArt = {
@@ -201,6 +202,32 @@ const SHADOWFELL: FrameArt = {
   },
 };
 
+/** Underdark: a dripstone column with stalactites, a spider on its thread, a web and amethyst;
+ * glowing mushrooms on a mossy cave floor. */
+const UNDERDARK: FrameArt = {
+  spines: [{ Motif: Dripstone, width: 32, height: 120, at: 0.3 }],
+  left: [
+    { Motif: Stalactites, top: 4, dx: 30, size: 143, turn: 0, ratio: 0.6, hang: true },
+    { Motif: Web, top: 20, dx: -8, size: 83, turn: 0 },
+    { Motif: Glowcaps, top: 36, dx: 26, size: 91, turn: 6, ratio: 0.8 },
+    { Motif: Amethyst, top: 56, dx: -6, size: 83, turn: -8 },
+    { Motif: Glowcaps, top: 74, dx: 24, size: 73, turn: -10, ratio: 0.8 },
+  ],
+  right: [
+    { Motif: Spider, top: 4, dx: 34, size: 169, turn: 0, ratio: 0.5, hang: true },
+    { Motif: Amethyst, top: 30, dx: 2, size: 75, turn: 8 },
+    { Motif: Stalactites, top: 44, dx: 30, size: 117, turn: 0, ratio: 0.6, hang: true },
+    { Motif: Glowcaps, top: 64, dx: -4, size: 86, turn: 8, ratio: 0.8 },
+  ],
+  ground: {
+    tile: { Motif: CaveFloor, width: 120, height: 32 },
+    bits: [
+      { Motif: Glowcaps, top: 0, dx: 4, size: 73, turn: 0, ratio: 0.8 },
+      { Motif: Amethyst, top: 0, dx: 10, size: 57, turn: 0 },
+    ],
+  },
+};
+
 /** Side-frame art per theme (src/ui/theme/decor). Themes without an entry have no frame. */
 export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   'bloom-day': BLOOM,
@@ -211,4 +238,5 @@ export const FRAMES: Partial<Record<ThemeId, FrameArt>> = {
   fire: FIRE,
   'nine-hells': NINE_HELLS,
   shadowfell: SHADOWFELL,
+  underdark: UNDERDARK,
 };

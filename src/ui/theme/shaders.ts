@@ -647,7 +647,8 @@ void main() {
 }
 `;
 
-/* Underdark: cave rock threaded with glowing faerzress, fungus light below, spores drifting up. */
+/* Underdark: faerzress light pulsing over the painted cavern, fungus glow below, spores drifting
+   up. Drawn see-through over the scene. */
 const UNDERDARK = /* glsl */ `
 float ridged(vec2 p) {
   float v = 0.0;
@@ -669,9 +670,8 @@ void main() {
   vec2 q = p;
   q.y -= u_scroll / u_res.y * 0.08;
 
-  // Rough rock, lit only by what glows in it.
-  float rock = fbm(q * 3.0) * 0.6 + fbm(q * 9.0) * 0.4;
-  vec3 col = vec3(0.045, 0.035, 0.075) * (0.7 + rock * 0.6);
+  // Drawn over the painted cavern: only light is added, premultiplied.
+  vec3 col = vec3(0.0);
 
   // Faerzress: veins of violet light that pulse along their length and wake near the pointer.
   vec2 vp = q * 1.4 + vec2(fbm(q * 0.8 + t * 0.03), fbm(q * 0.8 - t * 0.02 + 5.0)) * 1.2;
@@ -681,7 +681,7 @@ void main() {
   float halo = exp(-abs(n1 - 0.5) * 14.0) * 0.25;
   float flow = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(dot(vp, vec2(3.0, 2.0)) * 2.0 + n2 * 8.0 - t * 1.4), 3.0);
   float wake = 1.0 + 2.0 * exp(-md * md * 10.0);
-  col += mix(vec3(0.6, 0.3, 1.0), vec3(1.0, 0.5, 0.95), flow * 0.5) * (vein + halo) * flow * 0.5 * wake;
+  col += mix(vec3(0.6, 0.3, 1.0), vec3(1.0, 0.5, 0.95), flow * 0.5) * (vein * 0.6 + halo) * flow * 0.35 * wake;
   col += vec3(0.25, 0.1, 0.4) * exp(-md * md * 8.0) * 0.12;
 
   // Fungus glowing along the floor, breathing slowly.
@@ -725,8 +725,8 @@ void main() {
     }
   }
 
-  col *= 1.0 - 0.4 * pow(length(uv - 0.5) * 1.2, 2.0);
-  gl_FragColor = vec4(col, 1.0);
+  float shade = 0.4 * pow(length(uv - 0.5) * 1.2, 2.0);
+  gl_FragColor = vec4(min(col, vec3(1.0)), shade);
 }
 `;
 
@@ -1141,7 +1141,7 @@ export const SHADERS: Partial<Record<ThemeId, ShaderSpec>> = {
   'icewind-dale': { fragment: ICEWIND_DALE, ripples: true },
   feywild: { fragment: FEYWILD, ripples: true },
   shadowfell: { fragment: SHADOWFELL, ripples: true, overlay: true },
-  underdark: { fragment: UNDERDARK, ripples: true },
+  underdark: { fragment: UNDERDARK, ripples: true, overlay: true },
   'astral-sea': { fragment: ASTRAL_SEA, ripples: true },
   mechanus: { fragment: MECHANUS, ripples: true },
   barovia: { fragment: BAROVIA, ripples: true },

@@ -33,6 +33,18 @@
   --under-fungus: rgb(95 242 216 / 0.35);
   --under-faerzress: rgb(176 124 255 / 0.35);
   --under-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0 0.14 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --under-rock: #2a2046;
+  --under-rock-lit: #8470c0;
+  --under-vein: #b98cff;
+  --under-cap: #5ff2d8;
+  --under-cap-glow: #d6fff6;
+  --under-stem: #9fd8d0;
+  --under-crystal: #8a5ad8;
+  --under-crystal-lit: #e2ccff;
+  --under-silk: #c8c0e0;
+  --under-spider: #1c1430;
+  --under-eye: #ff6f8a;
+  --under-moss: #4fd8b8;
   --omni-bg-image: var(--under-grain), url('../art/underdark-scene.svg');
 }
 
@@ -191,6 +203,91 @@
   }
   100% {
     transform: translate3d(-2vw, -106vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Frame art: faerzress and fungus light pick the shapes out of the dark. */
+[data-theme='underdark'] .under-motif {
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgb(176 124 255 / 0.35));
+}
+
+[data-theme='underdark'] .under-glow {
+  filter: drop-shadow(0 0 4px rgb(95 242 216 / 0.7));
+}
+
+/* Full effects: glowing things breathe; spiders rise and fall on their threads. */
+:root[data-theme='underdark'][data-fx='full'] .under-glow {
+  animation: under-breathe calc(3.5s + mod(var(--i, 0) * 3, 5) * 0.5s) ease-in-out infinite
+    alternate;
+}
+
+:root[data-theme='underdark'][data-fx='full'] .under-spider {
+  transform-origin: 50% 0;
+  animation: under-dangle 5s ease-in-out infinite alternate;
+}
+
+@keyframes under-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes under-dangle {
+  from {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(8px) rotate(2deg);
+  }
+}
+
+/* Full effects: glowing motes drift up from the fungus. */
+[data-drift='motes'] > span {
+  bottom: -10px;
+  left: calc(mod(var(--i) * 41, 97) * 1%);
+  width: calc(4px + mod(var(--i), 3) * 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e6fffa 0 30%, #5ff2d8 60%, transparent 72%);
+  box-shadow: 0 0 10px 2px rgb(95 242 216 / 0.45);
+  opacity: 0;
+}
+
+[data-drift='motes'] > span:nth-child(3n) {
+  background: radial-gradient(circle, #f4eaff 0 30%, #b07cff 60%, transparent 72%);
+  box-shadow: 0 0 10px 2px rgb(176 124 255 / 0.45);
+}
+
+[data-drift='motes'] > span:nth-child(n + 11) {
+  display: none;
+}
+
+:root[data-theme='underdark'][data-fx='full'] [data-drift='motes'] > span {
+  animation: under-mote calc(16s + mod(var(--i) * 5, 9) * 1s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -2.7s);
+}
+
+@keyframes under-mote {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(3vw, -50vh, 0);
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-2vw, -100vh, 0);
     opacity: 0;
   }
 }

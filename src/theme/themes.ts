@@ -31,7 +31,15 @@ export type AmbientEffect =
 
 /** Decoration pieces over the background (ThemeDecor), at the full effect level. */
 export type DriftEffect =
-  'petals' | 'sparkles' | 'bats' | 'fireflies' | 'flakes' | 'sparks' | 'cinders' | 'feathers';
+  | 'petals'
+  | 'sparkles'
+  | 'bats'
+  | 'fireflies'
+  | 'flakes'
+  | 'sparks'
+  | 'cinders'
+  | 'feathers'
+  | 'motes';
 
 export interface ThemeInfo {
   id: string;
@@ -163,11 +171,12 @@ export const THEMES = [
     id: 'underdark',
     hidden: true,
     name: 'Underdark',
-    hint: 'Cave violet lit by faerzress and glowing fungus.',
+    hint: 'Faerzress caverns: violet veins, chipped stone and glowing fungus.',
     group: 'places',
     scheme: 'dark',
     title: true,
     ambient: 'spores',
+    drift: 'motes',
     synonyms: ['cave', 'caverns', 'drow', 'fungus', 'mushroom', 'faerzress', 'menzoberranzan'],
   },
   {

@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 03:49 — Underdark: dripstone and fungus frame
+
+- On wide screens, Underdark frames the page with a dripstone column veined with faerzress, stalactites, a spider on its thread, a web, amethyst and glowing mushrooms.
+- At full effects the painted cavern stays visible under pulsing faerzress light, glowing things breathe, the spider dangles and motes drift up.
+- Checks pass.
+
 ## 2026-12-03 03:45 — Underdark: faerzress cavern look
 
 - Underdark (still hidden) now shows a vast cavern veined with violet faerzress, a still lake, a hidden city's spires, amethyst crystals and glowing mushrooms.
