@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './fixtures';
-import { VISIBLE_THEMES } from '../../src/theme/themes';
+import { VISIBLE_THEMES, type ThemeId } from '../../src/theme/themes';
+import { SHADERS } from '../../src/ui/theme/shaders';
 
 const ID = 'the-fool';
 
@@ -88,7 +89,13 @@ test('theme effects: still on phones and when Off, moving on computers', async (
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.fx)).toBe('full');
   for (const theme of VISIBLE_THEMES) {
     await page.getByRole('radio', { name: new RegExp(`^${theme.name}`) }).check();
-    await expect(page.locator('.omni-ambient'), theme.id).toHaveCount(theme.ambient ? 1 : 0);
+    // One moving background (a shader, or CSS pieces) plus, for themes that declare one, a drift
+    // layer.
+    const moving = Boolean(SHADERS[theme.id as ThemeId] || theme.ambient);
+    await expect(page.locator('.omni-ambient:not(.omni-drift)'), theme.id).toHaveCount(
+      moving ? 1 : 0,
+    );
+    await expect(page.locator('.omni-drift'), theme.id).toHaveCount(theme.drift ? 1 : 0);
     if (theme.title || theme.ambient)
       await expect.poll(() => running(page), theme.id).toBeGreaterThan(0);
   }

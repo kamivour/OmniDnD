@@ -20,6 +20,7 @@
 @import './theme/frame.css';
 @import './theme/painted.css';
 @import './theme/bloom.css';
+@import './theme/phone-backgrounds.css';
 
 /* Only token colors exist, so raw palette classes (bg-red-500) fail to build. */
 @theme {

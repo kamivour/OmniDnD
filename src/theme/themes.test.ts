@@ -256,13 +256,17 @@ describe('hidden themes', () => {
 });
 
 describe('theme picker previews', () => {
-  it('has a photo preview for every painted background (npm run generate:previews)', () => {
+  it('has picker and phone photos for every painted background (npm run generate:previews)', () => {
     const previews = readdirSync(new URL('./art/previews/', import.meta.url));
+    const phone = readdirSync(new URL('./art/phone/', import.meta.url));
+    const phoneCss = read('./phone-backgrounds.css');
     for (const { id } of THEMES) {
       const css = themeFiles[`./themes/${id}.css`];
       const painted = css?.match(/--omni-bg-image:\s*([^;]+);/)?.[1]?.trim();
       if (!painted || painted === 'none') continue;
       expect(previews, id).toContain(`${id}.jpg`);
+      expect(phone, id).toContain(`${id}-phone.jpg`);
+      expect(phoneCss, id).toContain(`url('./art/phone/${id}-phone.jpg')`);
     }
   });
 });

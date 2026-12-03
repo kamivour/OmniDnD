@@ -66,6 +66,16 @@ export default defineConfig(({ command }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{html,js,css,woff2,woff,svg,png,jpg,webmanifest}'],
+        // Phone theme backgrounds are only for the chosen theme: cached once seen, not up front,
+        // so installing stays quick.
+        globIgnores: ['**/*-phone-*.jpg'],
+        runtimeCaching: [
+          {
+            urlPattern: /-phone-[\w-]+\.jpg$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'theme-phone-backgrounds', expiration: { maxEntries: 20 } },
+          },
+        ],
         // The app bundle carries SRD data and must be precached to work offline.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

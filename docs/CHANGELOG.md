@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 12:20 — Smoother scrolling on phones for painted themes
+
+- On phones and tablets, painted themes (Planes of existence, Places, Prism, Tidewater, Mount Celestia, Bloom) now show a photo of their background instead of drawing the full scene, so scrolling should stay smooth on weaker phones.
+- The background looks the same; desktop is unchanged.
+- Check on a weak phone that scrolling a long spell list feels smooth in Fire, Shadowfell or Underdark.
+- Checks pass.
+
 ## 2026-12-03 11:40 — Smoother scrolling in the theme picker
 
 - Theme previews in Settings now use small photos of each background instead of painting every full scene, so scrolling past them on a phone should no longer stutter.

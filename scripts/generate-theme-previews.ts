@@ -1,38 +1,57 @@
-import { mkdir, readdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { chromium, type Browser } from '@playwright/test';
 import { createServer } from 'vite';
 
 /**
- * Small JPEG previews of each painted theme background, for the Settings theme picker. Painting
- * every full scene (blur and noise filters) in the picker made scrolling lag on phones; a decoded
- * photo is cheap. Re-run after changing a theme's background: npm run generate:previews
+ * Photos of each painted theme background, so phones never draw the vector scenes:
+ *
+ * - previews/<id>.jpg: the Settings theme picker swatches. Painting every full scene (blur and
+ *   noise filters) in the picker made scrolling lag on phones.
+ * - phone/<id>-phone.jpg plus src/theme/phone-backgrounds.css: the page background on touch screens
+ *   and narrow windows. A fixed vector background is drawn again whenever a phone scrolls or its
+ *   address bar moves; one photo on its own fixed layer is drawn once.
+ *
+ * Desktop keeps the vector scenes. Re-run after changing a theme's background:
+ * npm run generate:previews
  */
 
-const OUT = new URL('../src/theme/art/previews/', import.meta.url);
-const WIDTH = 480;
-const HEIGHT = 300;
+const ART = new URL('../src/theme/art/', import.meta.url);
+const PREVIEWS = new URL('previews/', ART);
+const PHONE = new URL('phone/', ART);
+const PHONE_CSS = new URL('../src/theme/phone-backgrounds.css', import.meta.url);
+
+/** Swatch photo size. */
+const PREVIEW = { width: 480, height: 300 };
+/** A typical phone screen, photographed at 1.5×: soft scenes need no more. */
+const PHONE_VIEW = { width: 400, height: 867, scale: 1.5 };
+/** Same breakpoint as the CSS below: touch screens without hover, or narrow windows. */
+const PHONE_MEDIA = '(hover: none), (max-width: 767px)';
 
 const { THEMES } = await import('../src/theme/themes.ts');
 
-await rm(OUT, { recursive: true, force: true });
-await mkdir(OUT, { recursive: true });
+for (const dir of [PREVIEWS, PHONE]) {
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+}
+// index.css imports the generated file, so it must exist (empty) while the app is photographed.
+await writeFile(PHONE_CSS, '');
 
 const server = await createServer({ logLevel: 'silent', server: { port: 0 } });
 await server.listen();
 const url = server.resolvedUrls?.local[0];
 if (!url) throw new Error('The dev server gave no local address');
 
-const browser = await chromium.launch();
-try {
+/** Swatch photos: painted exactly like the picker's swatch, covering a small box. */
+async function previews(browser: Browser): Promise<string[]> {
+  const painted: string[] = [];
   const page = await browser.newPage({
     viewport: { width: 800, height: 600 },
     deviceScaleFactor: 1,
   });
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.goto(url!, { waitUntil: 'networkidle' });
   for (const { id } of THEMES) {
-    // Painted exactly like the picker's swatch: theme colour under its background, covering.
-    const painted = await page.evaluate(
+    const hasImage = await page.evaluate(
       ([theme, width, height]) => {
         document.getElementById('omni-preview')?.remove();
         const box = document.createElement('div');
@@ -50,23 +69,106 @@ try {
           backgroundSize: 'cover',
         });
         document.body.append(box);
-        return getComputedStyle(box).getPropertyValue('--omni-bg-image').trim() !== 'none';
+        const image = getComputedStyle(box).getPropertyValue('--omni-bg-image').trim();
+        if (!image) throw new Error('Theme CSS did not load');
+        return image !== 'none';
       },
-      [id, WIDTH, HEIGHT] as const,
+      [id, PREVIEW.width, PREVIEW.height] as const,
     );
-    if (!painted) continue;
+    if (!hasImage) continue;
     await page.waitForTimeout(300);
     await page.locator('#omni-preview').screenshot({
-      path: fileURLToPath(new URL(`${id}.jpg`, OUT)),
+      path: fileURLToPath(new URL(`${id}.jpg`, PREVIEWS)),
       type: 'jpeg',
       quality: 78,
       animations: 'disabled',
     });
-    console.log(`${id}.jpg`);
+    painted.push(id);
   }
+  await page.close();
+  return painted;
+}
+
+/** Phone photos: the real page background at phone size, with everything else hidden. */
+async function phoneBackground(browser: Browser, id: string) {
+  const context = await browser.newContext({
+    viewport: { width: PHONE_VIEW.width, height: PHONE_VIEW.height },
+    deviceScaleFactor: PHONE_VIEW.scale,
+  });
+  await context.addInitScript((theme) => {
+    localStorage.setItem('omnidnd.device', JSON.stringify({ theme, fx: 'off' }));
+  }, id);
+  const page = await context.newPage();
+  await page.goto(url!, { waitUntil: 'networkidle' });
+  // Photograph the vector scene, not an earlier photo: this narrow page matches the phone rule.
+  await page.addStyleTag({
+    content: `body > * { visibility: hidden !important; }
+      body { background-image: var(--omni-bg-image) !important; }
+      body::before { display: none !important; }`,
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({
+    path: fileURLToPath(new URL(`${id}-phone.jpg`, PHONE)),
+    type: 'jpeg',
+    quality: 72,
+    animations: 'disabled',
+  });
+  await context.close();
+}
+
+function phoneCss(ids: readonly string[]): string {
+  const themes = ids.map((id) => `[data-theme='${id}']`).join(',\n      ');
+  const photos = ids
+    .map(
+      (id) =>
+        `  :root[data-theme='${id}'] {\n    --omni-bg-phone: url('./art/phone/${id}-phone.jpg');\n  }`,
+    )
+    .join('\n\n');
+  return `/* Generated by npm run generate:previews (scripts/generate-theme-previews.ts). Do not edit.
+
+   Phones draw a photo of the painted background on one fixed layer instead of the vector scene,
+   so scrolling and the moving address bar never redraw blur and noise filters. The layer is as
+   tall as the largest viewport, so it does not resize while the address bar moves. */
+@media ${PHONE_MEDIA} {
+  :root:is(
+      ${themes}
+    )
+    body {
+    background-image: none;
+  }
+
+  :root:is(
+      ${themes}
+    )
+    body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    background: var(--omni-bg-phone) center / cover no-repeat;
+    pointer-events: none;
+  }
+
+${photos}
+}
+`;
+}
+
+const browser = await chromium.launch();
+try {
+  const painted = await previews(browser);
+  for (const id of painted) await phoneBackground(browser, id);
+  await writeFile(PHONE_CSS, phoneCss(painted));
+  console.log(`${painted.length} painted themes: ${painted.join(', ')}`);
 } finally {
   await browser.close();
   await server.close();
 }
 
-console.log(`${(await readdir(OUT)).length} previews in src/theme/art/previews/`);
+console.log(
+  `${(await readdir(PREVIEWS)).length} previews, ${(await readdir(PHONE)).length} phone backgrounds`,
+);

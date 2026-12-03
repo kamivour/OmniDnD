@@ -59,6 +59,11 @@ test('party characters use a separate reader on every character route, including
     ),
   ).toBe(true);
   await context.unrouteAll({ behavior: 'wait' });
+  // Offline reloads need the service worker in control first.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state))
+    .toBe('activated');
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('note', { name: 'View only' })).toBeVisible();
