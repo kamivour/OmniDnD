@@ -4,14 +4,29 @@ import type { ThemeChoice } from '../../state/device-settings';
 import { THEME_GROUPS, VISIBLE_THEMES, type ThemeId } from '../../theme/themes';
 import { cx } from '../cx';
 
+/**
+ * Photo previews of the painted backgrounds (npm run generate:previews). Painting every full scene
+ * in the picker made scrolling lag on phones; a small decoded photo is cheap.
+ */
+const PREVIEWS: Partial<Record<string, string>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('../../theme/art/previews/*.jpg', {
+      eager: true,
+      query: '?url',
+      import: 'default',
+    }),
+  ).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url]),
+);
+
 /** A small sample painted with the theme's own colours (each theme's CSS also matches data-theme). */
 function Swatch({ id, compact = false }: { id: ThemeId; compact?: boolean }) {
+  const preview = PREVIEWS[id];
   return (
     <span
       aria-hidden
       data-theme={id}
       className="flex min-w-0 flex-1 items-center justify-between gap-1 bg-bg bg-cover px-2 text-text"
-      style={{ backgroundImage: 'var(--omni-bg-image)' }}
+      style={{ backgroundImage: preview ? `url(${preview})` : 'var(--omni-bg-image)' }}
     >
       <span className="truncate font-display text-base text-accent">Omni</span>
       <span

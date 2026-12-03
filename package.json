@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "generate:icons": "node scripts/generate-app-icons.ts",
+    "generate:previews": "node scripts/generate-theme-previews.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",

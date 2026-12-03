@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-03 11:40 — Smoother scrolling in the theme picker
+
+- Theme previews in Settings now use small photos of each background instead of painting every full scene, so scrolling past them on a phone should no longer stutter.
+- Prism and Mount Celestia have new descriptions in the picker.
+- Check on a phone that scrolling through Settings → Theme feels smooth.
+- Checks pass.
+
 ## 2026-12-03 05:02 — Prism is back; every theme is reworked
 
 - Prism is offered in Settings again, now as holographic glass with a rainbow-edged card style and a crystal frame.

@@ -65,7 +65,7 @@ export default defineConfig(({ command }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{html,js,css,woff2,woff,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{html,js,css,woff2,woff,svg,png,jpg,webmanifest}'],
         // The app bundle carries SRD data and must be precached to work offline.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

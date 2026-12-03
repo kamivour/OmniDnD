@@ -38,6 +38,7 @@ Every theme went through three commits: **look**, then **frame**, then **gate**.
    - Unhide the theme and add it to the test lists.
    - Take screenshots at 375 px and 1440 px.
    - Measure frame rate: 60 fps at full, no animation at off.
+   - Run `npm run generate:previews` so the Settings picker shows the new background.
    - Add one MANUAL_QA question, then update CHANGELOG and PROGRESS.
 
 ## Rules that kept quality up

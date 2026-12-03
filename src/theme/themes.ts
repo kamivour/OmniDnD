@@ -95,7 +95,7 @@ export const THEMES = [
   {
     id: 'prism',
     name: 'Prism',
-    hint: 'Frosted glass over soft colour light.',
+    hint: 'Holographic glass: rainbow edges and floating crystals.',
     group: 'glass',
     scheme: 'dark',
     title: true,
@@ -216,7 +216,7 @@ export const THEMES = [
   {
     id: 'mount-celestia',
     name: 'Mount Celestia',
-    hint: 'Warm white and gold; light shines across the title.',
+    hint: 'Radiant heaven: marble, gold and a sea of clouds.',
     group: 'light',
     scheme: 'light',
     title: true,

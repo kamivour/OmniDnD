@@ -518,6 +518,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-03 — Theme picker lag on phones: swatches use generated photo previews (npm run generate:previews) instead of full SVG scenes.
 - 2026-12-03 — Prism gate: phone and desktop checked, smooth at full, still at off; offered in Settings; no hidden themes remain.
 - 2026-12-03 — Prism frame: glass rod, prisms with rainbows, crystal points, orbs, cubes, diamond, glints, clusters on a glass ledge; drifting bokeh.
 - 2026-12-03 — Prism look: ribbon and shard scene, Sora headings, Outfit body, glass cards with rainbow edge and foil sheen, iridescent main button.

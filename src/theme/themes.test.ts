@@ -254,3 +254,15 @@ describe('hidden themes', () => {
     ]);
   });
 });
+
+describe('theme picker previews', () => {
+  it('has a photo preview for every painted background (npm run generate:previews)', () => {
+    const previews = readdirSync(new URL('./art/previews/', import.meta.url));
+    for (const { id } of THEMES) {
+      const css = themeFiles[`./themes/${id}.css`];
+      const painted = css?.match(/--omni-bg-image:\s*([^;]+);/)?.[1]?.trim();
+      if (!painted || painted === 'none') continue;
+      expect(previews, id).toContain(`${id}.jpg`);
+    }
+  });
+});
