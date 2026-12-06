@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-06 19:49 — Say where Tasha's fighting styles are
+
+- Blessed Warrior, Blind Fighting, Interception and the other Tasha's styles were already there, but only for campaigns with "Tasha's optional class features" turned on.
+- When a campaign hides them, the Fighting Style pick now names them and links to Campaign settings with what to turn on.
+- Checks pass.
+
 ## 2026-12-03 12:20 — Smoother scrolling on phones for painted themes
 
 - On phones and tablets, painted themes (Planes of existence, Places, Prism, Tidewater, Mount Celestia, Bloom) now show a photo of their background instead of drawing the full scene, so scrolling should stay smooth on weaker phones.

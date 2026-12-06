@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '../../data/registry';
 import { seedFile } from '../../data/seed';
-import { pendingChoices } from '../calc/pending-choices';
+import { hiddenTashaOptions, pendingChoices } from '../calc/pending-choices';
 import { createCharacter } from '../creation';
 import type { CharacterState } from '../calc/sheet';
 import { resolveChoices } from './resolve-choices';
@@ -187,6 +187,31 @@ describe('Tasha fighting styles', () => {
     );
     expect(pick(withTasha(fighter(1), true), 'feature.tce.fighting-style-blessed-warrior')).toBe(
       'blocked',
+    );
+  });
+
+  it('reports hidden Tasha styles and what the campaign lacks', () => {
+    const prefix = 'feature.paladin.fighting-style-';
+    const off = withTasha(fighter(1), false);
+    expect(hiddenTashaOptions(prefix, registry, off.campaign)).toEqual({
+      ids: [
+        'feature.tce.fighting-style-blessed-warrior',
+        'feature.tce.fighting-style-blind-fighting',
+        'feature.tce.fighting-style-interception',
+      ],
+      needsBook: false,
+      needsRule: true,
+    });
+    const noBook = { ...off.campaign, sources: ['PHB' as const] };
+    expect(hiddenTashaOptions(prefix, registry, noBook)).toMatchObject({
+      needsBook: true,
+      needsRule: true,
+    });
+    expect(hiddenTashaOptions(prefix, registry, withTasha(fighter(1), true).campaign)).toBe(
+      undefined,
+    );
+    expect(hiddenTashaOptions('feature.sorcerer.metamagic-', registry, off.campaign)).toBe(
+      undefined,
     );
   });
 });

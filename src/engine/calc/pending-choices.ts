@@ -312,6 +312,32 @@ export function familyOptionIds(
     .map((row) => row.id);
 }
 
+/**
+ * Tasha options a pick list would offer but the campaign hides, and what it lacks: the
+ * optional class features rule, or Tasha's class options among its books.
+ */
+export function hiddenTashaOptions(
+  prefix: string,
+  registry: Registry,
+  campaign: CharacterState['campaign'],
+): { ids: string[]; needsBook: boolean; needsRule: boolean } | undefined {
+  const family = [...OPTION_FAMILIES, ...FEAT_OPTION_FAMILIES].find(
+    (row) => row.prefix === prefix && row.tasha?.length,
+  );
+  const ruleOn = optionalRules(campaign).optionalClassFeatures;
+  const rows = (family?.tasha ?? []).flatMap((id) => {
+    const row = registry.entries.get(id);
+    return row?.kind === 'feature' ? [row] : [];
+  });
+  const hidden = rows.filter((row) => !ruleOn || !sourceAllows(campaign, row));
+  if (!hidden.length) return undefined;
+  return {
+    ids: hidden.map(({ id }) => id),
+    needsBook: hidden.some((row) => !sourceAllows(campaign, row)),
+    needsRule: !ruleOn,
+  };
+}
+
 const totalAt = (totals: [number, number][], level: number) =>
   totals.reduce((sum, [from, total]) => (level >= from ? total : sum), 0);
 

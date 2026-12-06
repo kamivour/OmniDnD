@@ -44,6 +44,12 @@ test('skipped level choices wait on the To do list and clear when chosen', async
   // Fighting Style: pick one.
   const style = page.getByRole('listitem').filter({ hasText: 'Fighting Style' });
   await style.getByRole('button', { name: 'Choose', exact: true }).click();
+  // Tasha's styles are off here, so the list says so and links to the campaign settings.
+  await expect(style).toContainText("Tasha's also offers Blind Fighting, Interception");
+  await expect(style.getByRole('link', { name: 'open Campaign settings' })).toHaveAttribute(
+    'href',
+    /\/campaigns\/[^/]+\/settings$/,
+  );
   await style.getByRole('checkbox', { name: 'Defense' }).check();
   await style.getByRole('button', { name: 'Save choice' }).click();
   await chooseHumanLanguage(page);
@@ -76,6 +82,7 @@ test("Tasha's fighting styles join the list when the campaign uses them", async 
   const style = page.getByRole('listitem').filter({ hasText: 'Fighting Style' });
   await style.getByRole('button', { name: 'Choose', exact: true }).click();
   await expect(style.getByRole('checkbox', { name: /Blessed Warrior/ })).toHaveCount(0);
+  await expect(style).not.toContainText('This campaign hides them');
   await style.getByRole('checkbox', { name: /Superior Technique/ }).check();
   await style.getByRole('button', { name: 'Save choice' }).click();
   await chooseHumanLanguage(page);

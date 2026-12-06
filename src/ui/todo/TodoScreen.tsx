@@ -9,7 +9,7 @@ import {
 } from '../../engine/calc/feat-spells';
 import type { Ability } from '../../engine/calc/abilities';
 import { artificerLevel, INFUSION_PREFIX } from '../../engine/calc/infusions';
-import type { PendingChoice } from '../../engine/calc/pending-choices';
+import { hiddenTashaOptions, type PendingChoice } from '../../engine/calc/pending-choices';
 import { computeSheet, type CharacterState } from '../../engine/calc/sheet';
 import type { Skill } from '../../engine/rules2014';
 import { SectionLabel } from '../components/SectionLabel';
@@ -250,6 +250,9 @@ function ChoiceForm({
           </div>
         </fieldset>
       )}
+      {item.kind === 'option' && item.prefix && !infusions && (
+        <TashaOptionsNote prefix={item.prefix} state={state} />
+      )}
       <div>
         <button
           type="button"
@@ -263,6 +266,33 @@ function ChoiceForm({
         </button>
       </div>
     </div>
+  );
+}
+
+/** Says which Tasha options the campaign hides from this pick list, and where to turn them on. */
+function TashaOptionsNote({ prefix, state }: { prefix: string; state: CharacterState }) {
+  const hidden = hiddenTashaOptions(prefix, registry, state.campaign);
+  if (!hidden) return null;
+  const names = hidden.ids.map((id) =>
+    registry.get('feature', id).name.replace(/^Fighting Style: /, ''),
+  );
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  const steps = [
+    hidden.needsBook &&
+      "add Tasha's Cauldron of Everything (Classes, subclasses and origins) to its books",
+    hidden.needsRule && "turn on Tasha's optional class features",
+  ].filter(Boolean);
+  return (
+    <p className="text-sm text-text-muted">
+      Tasha&apos;s also offers {list}. This campaign hides them. To use them,{' '}
+      <Link
+        to={`/campaigns/${encodeURIComponent(state.campaign.id)}/settings`}
+        className="text-accent underline"
+      >
+        open Campaign settings
+      </Link>{' '}
+      and {steps.join(' and ')}.
+    </p>
   );
 }
 
