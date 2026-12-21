@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
 **Current milestone:** None open. M51 Conditions and effects is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** Review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project. The older Artificer report still needs the affected campaign export.
+**Next up:** Review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -65,7 +65,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M38 | Xanathar's subclasses, part 2 | 9 | done | Content in own words, filtered by book; see [PLAN.md](PLAN.md) |
 | M39 | Themes | 10 | done | Midnight, glass, water and D&D place themes with title effects; see [PLAN.md](PLAN.md) |
 | M40 | Campaign sharing and join requests | 7 | done | Share links, approve requests with existing characters, and view party characters without editing them |
-| M41 | Artificer equipment infusions | 3 | doing | Equipment assignment works; verify known choices and investigate the reported class disappearance |
+| M41 | Artificer equipment infusions | 3 | done | Equipment infusions, known choices and Artificer availability work; owner confirmed the reported disappearance is resolved |
 | M43 | Friend-testing fixes: accounts, profiles and joining | 10 | doing | Signup works, names are unique, profile with avatar, clear sync choices, explicit copy or move into shared campaigns, one DM seat; see [PLAN.md](PLAN.md) |
 | M44 | Phone navigation and screen cleanup | 7 | done | Sheet in the phone bar, grouped More menu, hidden Game Clock, no empty Details button, compact spell filters, weightless magic containers; see [PLAN.md](PLAN.md) |
 | M42 | Recognizable icons and creation cards | 10 | done | Class, subclass, race and background use selection cards. Portraits, draft choices and campaign filters are preserved. |
@@ -353,7 +353,7 @@ Details in [PLAN.md](PLAN.md).
 - [x] Track active Replicate Magic Item infusions
 - [x] Track the Homunculus Servant infusion
 - [x] Add the three cannon forms, audit all bundled companion templates and compute spell-summon forms and upcasting
-- [ ] Reproduce the friend's missing Artificer using his actual campaign settings and deployed app
+- [x] Reproduce the friend's missing Artificer using his actual campaign settings and deployed app (owner confirmed it works, 2026-12-21)
 
 ### M43 — Friend-testing fixes: accounts, profiles and joining (live verification pending)
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M41 closed: owner confirmed the Artificer report is resolved. Supabase now has the M57 and M58 migrations; live account checks remain.
 - 2026-12-21 — M58 T5 partly: full browser run passes at both widths (one timing flake passed on rerun); manual QA added. Live two-account check needs a throwaway Supabase project.
 - 2026-12-21 — M58 T4: accepted undo runs on the owner's app as one logged DM event; refused with "changed since" when a later change touched the same values; both sides see the result.
 - 2026-12-21 — M58 T3: Party screen shows "N undo requests waiting" to the DM and co-DMs, with changes, reason, reply and Accept or Reject; Edit as DM hides for players who left.
