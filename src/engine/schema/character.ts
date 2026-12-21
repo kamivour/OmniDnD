@@ -335,7 +335,7 @@ export const ActiveEffectSchema = z.strictObject({
   concentration: z.boolean(),
   conditions: z.array(ConditionSchema),
   modifiers: z.array(ModifierSchema),
-  /** Damage resistances and similar, shown as reminders; damage taken stays player-entered. */
+  /** Damage resistances and similar; a typed hit applies them, plain damage does not. */
   defenses: FeatureDefensesSchema.optional(),
   endsOn: EffectEndsOnSchema.optional(),
   note: z.string().optional(),

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 23:49 — Took a hit
+
+- New **Took a hit** button on Home and Combat. Enter one or more amounts with damage types, a critical flag and an optional source.
+- The app applies your recorded resistances, immunities and vulnerabilities (traits, Resistant Armor, effects on you) before temporary HP, and shows the result before you log it.
+- Untick a defense when it does not fit this hit, such as a magic weapon. Plain Damage still works as before.
+- Checks pass.
+
 ## 2026-12-21 23:23 — DM changes and undo requests ready for a live test
 
 - DM edits (M57) and undo requests (M58) are built and checked in the browser at phone and desktop widths.

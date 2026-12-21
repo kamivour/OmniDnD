@@ -42,6 +42,27 @@ describe('pending concentration saves', () => {
     expect(session.state).toEqual(before);
   });
 
+  it('uses damage after defenses, temp HP included, and skips a hit that deals none', () => {
+    const session = concentrating(10);
+    session.state = withLive(session.state, {
+      effects: [
+        ...session.live.effects,
+        {
+          id: 'effect.ward',
+          name: 'Ward',
+          concentration: false,
+          conditions: [],
+          modifiers: [],
+          defenses: { resistances: ['fire'], immunities: ['poison'] },
+        },
+      ],
+    });
+    session.run(applyDamage, { parts: [{ amount: 51, type: 'fire' }] });
+    expect(pending(session)).toEqual([{ id: session.events.at(-1)!.id, dc: 12 }]);
+    session.run(applyDamage, { parts: [{ amount: 40, type: 'poison' }] });
+    expect(pending(session)).toHaveLength(1);
+  });
+
   it('Pass removes only its request, logs the choice and deletes the empty optional field', () => {
     const session = concentrating();
     session.run(applyDamage, { amount: 1 });

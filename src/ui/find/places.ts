@@ -665,6 +665,15 @@ export const PLACES: readonly FindEntry[] = [
     needsCharacter: true,
   },
   {
+    id: 'go.took-hit',
+    group: 'go',
+    title: 'Took a hit',
+    detail: 'Home: typed damage with your resistances',
+    synonyms: ['damage', 'hit', 'hurt', 'resistance', 'immunity', 'vulnerability'],
+    target: { kind: 'go', path: '', anchor: 'took-hit' },
+    needsCharacter: true,
+  },
+  {
     id: 'go.conditions',
     group: 'go',
     title: 'Conditions',

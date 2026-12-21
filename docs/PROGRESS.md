@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** None open. M51 Conditions and effects is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** Review the [M46 combat design](COMBAT_HIT_DESIGN.md). DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** M46 Combat around "I got hit". M51 Conditions and effects is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** M46 T3 follow-ups, then Effects on me and Combat start. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -404,12 +404,12 @@ Follow [PLAN.md](PLAN.md#m45--compendium). Started before M42 at the owner's req
 - [x] T4: "Plan this" wishlist notes in the Journal
 - [x] T5: Verify at both widths, offline and across themes
 
-### M46 — Combat around "I got hit" (design ready for review)
+### M46 — Combat around "I got hit"
 
 Follow [PLAN.md](PLAN.md#m46--combat-around-i-got-hit) after M45. Owner reviews the design before building.
 
 - [x] T1: Owner review of the [Took a hit mockup](COMBAT_HIT_DESIGN.md), follow-ups and Effects on me
-- [ ] T2: Typed damage with resistance, immunity and vulnerability
+- [x] T2: Typed damage with resistance, immunity and vulnerability
 - [ ] T3: Follow-up suggestions to confirm or dismiss
 - [ ] T4: Effects on me with impact and end condition
 - [ ] T5: Combat starts from a logged hit or initiative
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M46 T2: Took a hit on Home and Combat logs typed damage; recorded resistances, immunities and vulnerabilities apply before temp HP, with a preview.
 - 2026-12-21 — M46 T1: owner approved the Took a hit design, follow-ups, Effects on me and opening Combat from a hit.
 - 2026-12-21 — M41 closed: owner confirmed the Artificer report is resolved. Supabase now has the M57 and M58 migrations; live account checks remain.
 - 2026-12-21 — M58 T5 partly: full browser run passes at both widths (one timing flake passed on rerun); manual QA added. Live two-account check needs a throwaway Supabase project.

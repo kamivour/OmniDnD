@@ -116,6 +116,77 @@ describe('applyDamage', () => {
   });
 });
 
+describe('typed hits', () => {
+  const effect = (name: string, defenses: object) => ({
+    id: `effect.${name}`,
+    name,
+    concentration: false,
+    conditions: [],
+    modifiers: [],
+    defenses,
+  });
+  const defended = withLive(freshState, {
+    tempHp: 3,
+    effects: [
+      effect('Protection from Energy', { resistances: ['fire'] }),
+      effect('Periapt', { immunities: ['poison'] }),
+      effect('Curse', { vulnerabilities: ['cold'] }),
+    ],
+  });
+
+  it('applies defenses per type, then temp HP, as one undoable event', () => {
+    const session = new Session(defended);
+    const before = structuredClone(session.state);
+    expect(
+      session.run(applyDamage, {
+        parts: [
+          { amount: 5, type: 'fire' },
+          { amount: 4, type: 'poison' },
+          { amount: 3, type: 'cold' },
+          { amount: 6, type: 'fire' },
+          { amount: 2 },
+        ],
+        source: { text: 'Winter hag' },
+      }),
+    ).toBe(
+      'Took 13 damage (HP 19 → 9); 11 fire → 5 (halved: Protection from Energy); ' +
+        '4 poison → 0 (immune: Periapt); 3 cold → 6 (doubled: Curse); 2 untyped; ' +
+        'from Winter hag; temp HP absorbed 3',
+    );
+    expect(session.live).toMatchObject({ hp: 9, tempHp: 0 });
+    expect(session.events).toHaveLength(1);
+    session.undo();
+    expect(session.state).toEqual(before);
+  });
+
+  it('logs a fully blocked hit without touching HP or concentration', () => {
+    const session = new Session(defended);
+    expect(session.run(applyDamage, { parts: [{ amount: 9, type: 'poison' }] })).toBe(
+      'Took 0 damage (HP 19 → 19); 9 poison → 0 (immune: Periapt)',
+    );
+    expect(session.live.tempHp).toBe(3);
+  });
+
+  it('skips the defenses the table rules out', () => {
+    const session = new Session(defended);
+    expect(
+      session.run(applyDamage, { parts: [{ amount: 8, type: 'fire' }], ignoreDefenses: ['fire'] }),
+    ).toBe('Took 8 damage (HP 19 → 14); 8 fire (defenses ignored); temp HP absorbed 3');
+  });
+
+  it('uses the total after defenses at 0 HP and for the concentration DC', () => {
+    const critical = new Session(withLive(down(), { effects: defended.live.effects }));
+    critical.run(applyDamage, { parts: [{ amount: 2, type: 'cold' }], critical: true });
+    expect(critical.live.deathSaves.fail).toBe(2);
+    const immune = new Session(withLive(down(), { effects: defended.live.effects }));
+    immune.run(applyDamage, { parts: [{ amount: 9, type: 'poison' }], critical: true });
+    expect(immune.live.deathSaves.fail).toBe(0);
+    const instant = new Session(withLive(defended, { hp: 4, tempHp: 0 }));
+    instant.run(applyDamage, { parts: [{ amount: 12, type: 'cold' }] });
+    expect(instant.live.deathSaves.fail).toBe(3);
+  });
+});
+
 describe('healthDetails', () => {
   it.each([
     [freshState, 'alive', true, false],
@@ -170,6 +241,13 @@ describe('strict HP command payloads', () => {
     { amount: Number.NaN },
     { amount: Number.POSITIVE_INFINITY },
     { amount: Number.MAX_SAFE_INTEGER + 1 },
+    { amount: 1, parts: [{ amount: 1 }] },
+    { parts: [] },
+    { parts: [{ amount: 1, type: 'banana' }] },
+    { parts: [{ amount: 1.5 }] },
+    { parts: [{ amount: 0, type: 'fire' }] },
+    { amount: 1, source: {} },
+    { amount: 1, source: { text: '   ' } },
   ])('blocks malformed damage under force/Manual without mutation (%j)', (payload) => {
     const state = withLive(down(), { tempHp: 5 });
     const before = structuredClone(state);

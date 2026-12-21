@@ -9,6 +9,7 @@ import { dashboardResources } from '../dashboard/dashboard-model';
 import { SectionLabel } from '../components/SectionLabel';
 import { OverrideMarker } from '../components/StatChip';
 import { LiveEffects } from '../effects/LiveEffects';
+import { TookHitButton } from '../health/TookHit';
 import { saveTag } from '../effects/roll-reminders-model';
 import { signed } from '../format';
 import { useCharacter } from '../hooks/useCharacter';
@@ -71,6 +72,7 @@ export function DashboardScreen() {
             ))}
           </section>
           <div className="flex min-w-0 flex-col gap-6">
+            <TookHitButton id="took-hit" className="self-start" />
             <LiveEffects />
             <section aria-label="Conditions" className="flex min-w-0 flex-col gap-2">
               <div className="flex items-center justify-between gap-2">

@@ -7,6 +7,7 @@ import { damageDefenseLines } from '../effects/effects-model';
 import { infusionDefenses } from '../../engine/calc/infusions';
 import { registryFor } from '../../data/registry';
 import { DeathSaveTracker } from '../health/DeathSaveTracker';
+import { TookHitButton } from '../health/TookHit';
 import { useCharacter } from '../hooks/useCharacter';
 import { HpBar } from './HpBar';
 import { Sheet } from './Sheet';
@@ -65,6 +66,7 @@ export function HpButtons({ showSummary = true }: { showSummary?: boolean }) {
           );
         })}
       </div>
+      <TookHitButton />
       {health.tempHp > 0 && (
         <button
           type="button"
@@ -197,7 +199,8 @@ export function HpAdjustmentBody({
       </p>
       {kind === 'damage' && (
         <p className="text-xs text-text-muted">
-          Enter damage after applicable reductions, before temporary HP.
+          Enter damage after applicable reductions, before temporary HP. Took a hit applies
+          resistances for you.
         </p>
       )}
       {defenses.length > 0 && <p className="text-xs text-text">{defenses.join(' · ')}</p>}

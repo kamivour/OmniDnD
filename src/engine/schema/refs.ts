@@ -138,7 +138,7 @@ export const SpellDefSchema = z
     { message: 'Casting in minutes or hours needs an amount', path: ['casting', 'amount'] },
   );
 
-/** Source-backed display metadata only; target outcomes and damage reductions stay manual. */
+/** Source-backed defenses; a typed hit applies the damage ones (M46), other outcomes stay manual. */
 export const FeatureDefensesSchema = z.strictObject({
   resistances: z.array(DamageTypeSchema).optional(),
   immunities: z.array(DamageTypeSchema).optional(),

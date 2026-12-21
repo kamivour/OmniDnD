@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { DEATH_SAVES_NEEDED } from '../rules2014';
+import { DAMAGE_TYPES, DEATH_SAVES_NEEDED, type DamageType } from '../rules2014';
+import {
+  characterDefenseSources,
+  damageOutcome,
+  resolveHit,
+  type DamagePart,
+  type HitResult,
+} from '../calc/damage';
+import type { Registry } from '../registry';
+import { AnyRefIdSchema, DamageTypeSchema } from '../schema';
 import type { Check, Command, CommandContext } from './runner';
 import {
   addCondition,
@@ -18,14 +27,51 @@ import {
   withNotes,
 } from './shared';
 
+export interface HitSource {
+  /** A known spell or creature the hit came from. */
+  id?: string;
+  /** Free text: "Goblin archer", "trap". */
+  text?: string;
+}
+
 export interface ApplyDamagePayload {
-  amount: number;
+  /** Untyped quick damage, already after reductions. Use either amount or parts. */
+  amount?: number;
+  /** A typed hit: the app applies resistance, immunity and vulnerability (M46). */
+  parts?: DamagePart[];
   /** A critical hit while you are at 0 HP counts as two death save failures. */
   critical?: boolean;
+  source?: HitSource;
+  /** Damage types whose defenses do not apply to this hit (a table ruling). */
+  ignoreDefenses?: DamageType[];
 }
 
 const AmountPayloadSchema = z.strictObject({ amount: z.number().max(Number.MAX_SAFE_INTEGER) });
-const DamagePayloadSchema = AmountPayloadSchema.extend({ critical: z.boolean().optional() });
+const MAX_PART = 100_000;
+const DamagePayloadSchema = z
+  .strictObject({
+    amount: z.number().max(Number.MAX_SAFE_INTEGER).optional(),
+    parts: z
+      .array(
+        z.strictObject({
+          amount: z.int().min(0).max(MAX_PART),
+          type: DamageTypeSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(DAMAGE_TYPES.length + 1)
+      .optional(),
+    critical: z.boolean().optional(),
+    source: z
+      .strictObject({
+        id: AnyRefIdSchema.optional(),
+        text: z.string().trim().min(1).max(120).optional(),
+      })
+      .refine((source) => source.id !== undefined || source.text !== undefined)
+      .optional(),
+    ignoreDefenses: z.array(DamageTypeSchema).optional(),
+  })
+  .refine((payload) => (payload.amount === undefined) !== (payload.parts === undefined));
 const DeathSavePayloadSchema = z.strictObject({
   roll: z.number(),
   /** Leave room for every valid natural d20 result when adding an external modifier. */
@@ -70,6 +116,51 @@ export function concentrationSaveDc(damage: number): number {
   return Math.max(10, Math.floor(damage / 2));
 }
 
+/** The hit after defenses; untyped quick damage passes through unchanged. */
+export function hitTotal(
+  ctx: Pick<CommandContext, 'build' | 'live' | 'sheet' | 'registry'>,
+  payload: Pick<ApplyDamagePayload, 'amount' | 'parts' | 'ignoreDefenses'>,
+): HitResult {
+  if (!payload.parts) {
+    const amount = payload.amount ?? 0;
+    return {
+      raw: amount,
+      total: amount,
+      lines: [{ raw: amount, amount, applied: [], ignored: [] }],
+    };
+  }
+  return resolveHit(
+    payload.parts,
+    characterDefenseSources(ctx, ctx.sheet, ctx.registry),
+    payload.ignoreDefenses,
+  );
+}
+
+const DEFENSE_VERB = { immunity: 'immune', resistance: 'halved', vulnerability: 'doubled' };
+
+function hitNotes(hit: HitResult, source: HitSource | undefined, registry: Registry): string[] {
+  const typed = hit.lines.some((line) => line.type !== undefined) || hit.lines.length > 1;
+  const lines = typed
+    ? hit.lines.map((line) => {
+        const label = `${line.raw} ${line.type ?? 'untyped'}`;
+        const changed = line.applied
+          .map(({ kind, sources }) => `${DEFENSE_VERB[kind]}: ${sources.join(', ')}`)
+          .join(', ');
+        const ignored = line.ignored.length > 0 ? ' (defenses ignored)' : '';
+        return changed ? `${label} → ${line.amount} (${changed})${ignored}` : label + ignored;
+      })
+    : [];
+  const from = [source?.id ? refName(registry, source.id) : undefined, source?.text].filter(
+    Boolean,
+  );
+  return [...lines, ...(from.length > 0 ? [`from ${from.join(': ')}`] : [])];
+}
+
+function refName(registry: Registry, id: string): string {
+  const entry = registry.entries.get(id);
+  return entry && 'name' in entry ? entry.name : id;
+}
+
 /**
  * Temp HP absorb damage first. Damage that drops you to 0 HP knocks you unconscious, or kills
  * you outright when the rest equals your max HP. Damage at 0 HP adds death save failures.
@@ -80,46 +171,37 @@ export const applyDamage: Command<ApplyDamagePayload> = {
   check: (ctx, payload) => {
     const parsed = DamagePayloadSchema.safeParse(payload);
     if (!parsed.success) return [block('Damage details are invalid')];
-    const { amount } = parsed.data;
-    const checks: Check[] = [...deadCheck(ctx), ...minCheck('Damage', amount, 1)];
+    const { raw, total: amount } = hitTotal(ctx, parsed.data);
+    const checks: Check[] = [...deadCheck(ctx), ...minCheck('Damage', raw, 1)];
     const { live } = ctx;
     const toHp = Math.max(0, amount - live.tempHp);
-    if (live.concentration && live.hp - toHp > 0) {
+    if (amount > 0 && live.concentration && live.hp - toHp > 0) {
       const spell = ctx.registry.get('spell', live.concentration.spellId);
       checks.push(info(`Concentration save DC ${concentrationSaveDc(amount)} (${spell.name})`));
     }
     return checks;
   },
   apply: ({ live }, payload, ctx) => {
-    const { amount, critical = false } = DamagePayloadSchema.parse(payload);
-    const maxHp = ctx.sheet.maxHp.value;
-    const notes: (string | undefined)[] = [];
-    const absorbed = Math.min(live.tempHp, amount);
-    live.tempHp -= absorbed;
-    if (absorbed > 0) notes.push(`temp HP absorbed ${absorbed}`);
-    const rest = amount - absorbed;
-    const before = live.hp;
-
-    if (before > 0) {
-      if (rest >= before) {
-        live.hp = 0;
-        if (rest - before >= maxHp) {
-          live.deathSaves = { success: 0, fail: DEATH_SAVES_NEEDED };
-          notes.push('instant death (massive damage)');
-        } else {
-          addCondition(live, 'unconscious');
-          notes.push('down at 0 HP, unconscious');
-        }
-      } else {
-        live.hp = before - rest;
-      }
-    } else if (rest >= maxHp) {
+    const parsed = DamagePayloadSchema.parse(payload);
+    const { critical = false } = parsed;
+    const hit = hitTotal(ctx, parsed);
+    const amount = hit.total;
+    const outcome = damageOutcome(live, ctx.sheet.maxHp.value, amount, critical);
+    const notes: (string | undefined)[] = [...hitNotes(hit, parsed.source, ctx.registry)];
+    live.tempHp = outcome.tempHp;
+    if (outcome.absorbed > 0) notes.push(`temp HP absorbed ${outcome.absorbed}`);
+    const before = outcome.hpBefore;
+    live.hp = outcome.hp;
+    if (outcome.result === 'instant-death') {
       live.deathSaves = { success: 0, fail: DEATH_SAVES_NEEDED };
       notes.push('instant death (massive damage)');
-    } else if (amount > 0) {
+    } else if (outcome.result === 'down') {
+      addCondition(live, 'unconscious');
+      notes.push('down at 0 HP, unconscious');
+    } else if (outcome.result === 'failures') {
       // Damage ends stability: the death save count starts over.
-      if (live.deathSaves.success >= DEATH_SAVES_NEEDED) resetDeathSaves(live);
-      const failures = critical ? 2 : 1;
+      if (outcome.resetsStable) resetDeathSaves(live);
+      const { failures } = outcome;
       live.deathSaves.fail = Math.min(DEATH_SAVES_NEEDED, live.deathSaves.fail + failures);
       notes.push(`${failures} death save ${failures === 1 ? 'failure' : 'failures'}`);
       if (isDead(live)) notes.push('dead');
@@ -128,7 +210,7 @@ export const applyDamage: Command<ApplyDamagePayload> = {
     // HP-zero imports may omit unconscious; they still cannot keep concentration after damage.
     if (live.hp === 0 && live.concentration)
       notes.push(`concentration on ${dropConcentration(live, ctx.registry)} ended (0 HP)`);
-    if (ctx.automation === 'assisted' && live.concentration) {
+    if (amount > 0 && ctx.automation === 'assisted' && live.concentration) {
       live.concentration.pendingSaves ??= [];
       live.concentration.pendingSaves.push({ id: ctx.eventId, dc: concentrationSaveDc(amount) });
     }

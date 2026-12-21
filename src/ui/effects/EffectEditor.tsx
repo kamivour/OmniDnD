@@ -291,7 +291,7 @@ export function EffectEditor({
             ))}
           </fieldset>
           <p className="pt-2 text-xs text-text-muted">
-            Shown as a reminder. Enter damage after any resistance.
+            Took a hit applies these. Plain Damage does not.
           </p>
         </details>
         <Field label="Note" htmlFor={`${prefix}-note`}>
