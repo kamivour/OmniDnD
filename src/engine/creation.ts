@@ -55,6 +55,25 @@ export const BackgroundChoicesSchema = z.strictObject({
 });
 export type BackgroundChoices = z.infer<typeof BackgroundChoicesSchema>;
 
+export const StoryInputSchema = z.strictObject({
+  backstory: z.string().optional(),
+  personality: z.string().optional(),
+  ideals: z.string().optional(),
+  bonds: z.string().optional(),
+  flaws: z.string().optional(),
+});
+export type StoryInput = z.infer<typeof StoryInputSchema>;
+
+/** Trimmed story fields, without blanks; the Journal stores only what was written. */
+export function storyJournal(story: StoryInput | undefined): StoryInput {
+  return Object.fromEntries(
+    Object.entries(story ?? {}).flatMap(([key, value]) => {
+      const text = value?.trim();
+      return text ? [[key, text]] : [];
+    }),
+  );
+}
+
 export const CreateCharacterInputSchema = z
   .strictObject({
     id: z.string().trim().min(1),
@@ -82,6 +101,8 @@ export const CreateCharacterInputSchema = z
       .optional(),
     /** Present for a guided build; absent for a blank one. */
     guided: GuidedChoicesSchema.optional(),
+    /** Optional story from the creation Story step (D285). Blank fields are dropped. */
+    story: StoryInputSchema.optional(),
   })
   .superRefine(({ campaign, abilityBases }, ctx) => {
     for (const message of abilityBaseIssues(campaign.abilityMethod, abilityBases)) {
@@ -210,7 +231,7 @@ export function createCharacter(input: CreateCharacterInput, registry: Registry)
     featureIds: [],
     choices: {},
     items: [],
-    journal: {},
+    journal: storyJournal(choices.story),
     overrides: [],
   });
   const live = LiveStateSchema.parse({

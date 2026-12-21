@@ -27,6 +27,26 @@ function withAbilityMethod(method: CreateCharacterInput['campaign']['abilityMeth
   return { ...seedFile.campaign, abilityMethod: method };
 }
 
+describe('story', () => {
+  it('starts with an empty journal when the Story step is skipped', () => {
+    expect(createCharacter(input(), registry).build.journal).toEqual({});
+    expect(createCharacter(input({ story: {} }), registry).build.journal).toEqual({});
+  });
+
+  it('keeps written story fields, trimmed, and drops blank ones', () => {
+    const { build } = createCharacter(
+      input({
+        story: { backstory: '  Raised by a travelling circus. ', ideals: '   ', flaws: 'Gambles.' },
+      }),
+      registry,
+    );
+    expect(build.journal).toEqual({
+      backstory: 'Raised by a travelling circus.',
+      flaws: 'Gambles.',
+    });
+  });
+});
+
 describe('background choices', () => {
   it('adds picked languages and tools to the build', () => {
     const created = createCharacter(

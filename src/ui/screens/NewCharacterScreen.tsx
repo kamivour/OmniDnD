@@ -42,6 +42,8 @@ import {
   type BackgroundPicks,
 } from './background-picks';
 import { LevelChoicesSection } from './LevelChoicesSection';
+import { StorySection } from './StorySection';
+import { emptyStory, storyIsBlank, type StoryDraft } from './story-draft';
 import { SampleCharacterOffer } from './SampleCharacterOffer';
 import { PlayedByDialog } from '../roles/RoleDialogs';
 import { useAskRoles } from '../roles/useAskRoles';
@@ -142,6 +144,7 @@ function NewCharacterForm({
   const [levelPicks, setLevelPicks] = useState<Record<number, LevelPicks>>(
     (draft?.levelPicks as Record<number, LevelPicks> | undefined) ?? {},
   );
+  const [story, setStory] = useState<StoryDraft>(() => ({ ...emptyStory(), ...draft?.story }));
   useEffect(() => {
     saveDraft(campaign.id, {
       name,
@@ -160,6 +163,7 @@ function NewCharacterForm({
       mode,
       stepIndex,
       levelPicks,
+      story,
     });
   });
   const pickRows = levelPickRows(registry, classId, level);
@@ -371,6 +375,7 @@ function NewCharacterForm({
               hpRolls: campaign.hpMethod === 'rolled' ? rolls.slice(0, level - 1).map(Number) : [],
               ...(levelChoices.length > 0 ? { levelChoices } : {}),
               ...(guided ? { guided: toGuidedChoices(guidedState) } : {}),
+              ...(storyIsBlank(story) ? {} : { story }),
             },
             registry,
           );
@@ -941,6 +946,8 @@ function NewCharacterForm({
         />
       )}
 
+      {show('story') && <StorySection story={story} onChange={setStory} />}
+
       {stepped && step === 'review' && (
         <section aria-labelledby="nc-review" className="flex flex-col gap-3">
           <SectionLabel>
@@ -1012,6 +1019,15 @@ function NewCharacterForm({
             className="min-h-11 rounded-btn border border-border px-4 text-sm text-text"
           >
             Back
+          </button>
+        )}
+        {stepped && step === 'story' && storyIsBlank(story) && (
+          <button
+            type="button"
+            onClick={() => goTo(at + 1)}
+            className="min-h-11 rounded-btn border border-border px-4 text-sm text-text"
+          >
+            Skip for now
           </button>
         )}
         {stepped && step !== 'review' ? (

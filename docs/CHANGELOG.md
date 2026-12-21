@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:22 — Write a backstory while creating a character
+
+- New characters get an optional Story step just before Review: a backstory box, plus personality, ideals, bonds and flaws folded below.
+- Press Skip for now if you have no story yet; you can write it later on the Backstory screen.
+- On the one-page form the Story section sits at the bottom.
+- Checks pass.
+
 ## 2026-12-21 20:15 — Backstory has its own screen
 
 - A new Backstory screen (More menu on phones, side menu on desktop) shows your story, traits, relationships and appearance.

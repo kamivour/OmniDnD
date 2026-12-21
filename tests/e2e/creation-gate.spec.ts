@@ -107,6 +107,7 @@ test('a beginner builds a level 5 Wizard step by step', async ({ page }) => {
   await page.locator('input[type="radio"][value="subclass.wizard.evocation"]').check();
   await page.getByRole('radio', { name: 'Raise ability scores' }).check();
   await next.click();
+  await page.getByRole('button', { name: 'Skip for now', exact: true }).click();
   await expect(page.getByText('Beginner Wizard: Human Wizard, level 5')).toBeVisible();
   await page.getByRole('button', { name: 'Create character', exact: true }).click();
   await expect(page).toHaveURL(/\/characters\/(?!new$)[^/]+$/);

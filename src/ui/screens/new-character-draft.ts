@@ -17,6 +17,8 @@ export interface Draft {
   mode?: 'steps' | 'page';
   stepIndex?: number;
   levelPicks?: unknown;
+  /** Story step text (backstory and the four traits). */
+  story?: Record<string, string>;
 }
 
 const key = (campaignId: string) => `omni.newCharacterDraft.${campaignId}`;

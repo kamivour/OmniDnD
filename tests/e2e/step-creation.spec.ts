@@ -49,10 +49,21 @@ test('step by step builds a level 1 Fighter and keeps entries when switching mod
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
 
+  // The Story step is optional: Skip moves on, typed text is kept for the character.
+  await expect(page.getByRole('heading', { name: /^Step \d+ of .*Story$/ })).toBeFocused();
+  await page.getByLabel('Backstory', { exact: true }).fill('Left the temple to find **answers**.');
+  await expect(page.getByRole('button', { name: 'Skip for now', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+
   await expect(page.getByText('Step Hero: Human Fighter, level 1')).toBeVisible();
   await expect(page.getByText('Max HP', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Create character', exact: true }).click();
-  await expect(page).toHaveURL(/\/characters\/[^/]+$/);
+  await expect(page).toHaveURL(/^[^?#]*\/characters\/(?!new$)[^/]+$/);
+  const characterPath = new URL(page.url()).pathname;
+  await page.goto(`${characterPath}/backstory`);
+  await expect(
+    page.getByRole('region', { name: 'Story', exact: true }).locator('strong'),
+  ).toHaveText('answers');
 });
 
 test('choice cards show strengths and weaknesses, and can be switched off', async ({ page }) => {
@@ -146,6 +157,7 @@ test('a level 4 Fighter picks a subclass and an ability increase during creation
   await expect(page.getByRole('article', { name: 'Champion guide' })).toBeVisible();
   await page.getByRole('radio', { name: 'Raise ability scores' }).check();
   await next.click();
+  await page.getByRole('button', { name: 'Skip for now', exact: true }).click();
 
   await expect(page.getByText('Leveled Hero: Human Fighter, level 4')).toBeVisible();
   await expect(page.getByText('18 (+4)')).toBeVisible();

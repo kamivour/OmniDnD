@@ -14,6 +14,7 @@ export const STEPS = [
   { id: 'abilities', label: 'Abilities' },
   { id: 'choices', label: 'Choices' },
   { id: 'levels', label: 'Levels' },
+  { id: 'story', label: 'Story' },
   { id: 'review', label: 'Review' },
 ] as const;
 
