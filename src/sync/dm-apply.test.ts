@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { seedFile } from '../data/seed';
+import { DM_JOURNAL_BLOCKED } from '../engine/commands/dm-edits';
+import { createCharacterStore } from '../state/character-store';
+import { applyDmEdits, CHARACTER_GONE } from './dm-apply';
+import { MemoryCloud, MemoryProvider } from './memory-provider';
+import { sharedPayload } from './party';
+
+const FOOL = seedFile.build.id;
+const CAMPAIGN = seedFile.build.campaignId;
+const NOW = '2026-12-21T12:00:00.000Z';
+
+async function account(cloud: MemoryCloud, email: string, name: string) {
+  const provider = new MemoryProvider(cloud);
+  await provider.signUp(email, 'password1');
+  await provider.setDisplayName(name);
+  return { provider, id: (await provider.currentAccount())!.id };
+}
+
+/** A DM, and a player whose Fool sits in the shared campaign at 5 HP. */
+async function table() {
+  const cloud = new MemoryCloud();
+  const dm = await account(cloud, 'dm@example.com', 'Dana');
+  await dm.provider.shareCampaign({
+    id: CAMPAIGN,
+    role: 'dm',
+    changedAt: NOW,
+    schemaVersion: 1,
+    payload: sharedPayload(seedFile.campaign),
+  });
+  const ana = await account(cloud, 'ana@example.com', 'Ana');
+  await ana.provider.joinCampaign(await dm.provider.createInvite(CAMPAIGN));
+  await ana.provider.pushPartyEntity({
+    campaignId: CAMPAIGN,
+    entityId: FOOL,
+    deleted: false,
+    changedAt: NOW,
+    schemaVersion: 1,
+    payload: {},
+  });
+  const device = () => {
+    const store = createCharacterStore([seedFile]);
+    const record = store.getState().characters[FOOL]!;
+    store.setState({
+      characters: { [FOOL]: { ...record, live: { ...record.live, hp: 5 } } },
+    });
+    return store;
+  };
+  return { dm, ana, device };
+}
+
+const edit = (id: string, command: string, payload: unknown) => ({
+  id,
+  command,
+  payload,
+  force: false,
+  text: id,
+});
+
+describe('owner applies DM changes', () => {
+  it('applies in server order, logs them as by the DM and reports failures with a reason', async () => {
+    const { dm, ana, device } = await table();
+    await dm.provider.sendDmEdits({
+      campaignId: CAMPAIGN,
+      characterId: FOOL,
+      groupId: 'g1',
+      note: 'After the fight',
+      edits: [
+        edit('e1', 'heal', { amount: 3 }),
+        edit('e2', 'addWish', { wish: { id: 'w', text: 'Gold' } }),
+        edit('e3', 'heal', { amount: 2 }),
+      ],
+    });
+    const store = device();
+    const pulled = await ana.provider.pullDmEdits();
+    const result = await applyDmEdits(ana.provider, ana.id, pulled, () => 'Dana', store);
+    expect(result.map((e) => [e.id, e.result])).toEqual([
+      ['e1', { status: 'applied', reason: '' }],
+      ['e2', { status: 'failed', reason: DM_JOURNAL_BLOCKED }],
+      ['e3', { status: 'applied', reason: '' }],
+    ]);
+    const record = store.getState().characters[FOOL]!;
+    expect(record.live.hp).toBe(10);
+    expect(record.events.map((event) => [event.id, event.dm?.by, event.dm?.note])).toEqual([
+      ['e1', 'Dana', 'After the fight'],
+      ['e3', 'Dana', 'After the fight'],
+    ]);
+    expect((await dm.provider.pullDmEdits()).map((e) => e.result?.status)).toEqual([
+      'applied',
+      'failed',
+      'applied',
+    ]);
+  });
+
+  it('never applies a change twice when a second device holds the same waiting list', async () => {
+    const { dm, ana, device } = await table();
+    await dm.provider.sendDmEdits({
+      campaignId: CAMPAIGN,
+      characterId: FOOL,
+      groupId: 'g1',
+      note: '',
+      edits: [edit('e1', 'heal', { amount: 3 })],
+    });
+    const stale = await ana.provider.pullDmEdits();
+    const first = device();
+    const second = device();
+    await applyDmEdits(ana.provider, ana.id, stale, () => 'Dana', first);
+    await applyDmEdits(ana.provider, ana.id, stale, () => 'Dana', second);
+    expect(first.getState().characters[FOOL]!.live.hp).toBe(8);
+    expect(second.getState().characters[FOOL]!.live.hp).toBe(5);
+  });
+
+  it('fails a change for a character that is no longer here', async () => {
+    const { dm, ana } = await table();
+    await dm.provider.sendDmEdits({
+      campaignId: CAMPAIGN,
+      characterId: FOOL,
+      groupId: 'g1',
+      note: '',
+      edits: [edit('e1', 'heal', { amount: 3 })],
+    });
+    const empty = createCharacterStore([]);
+    const [result] = await applyDmEdits(
+      ana.provider,
+      ana.id,
+      await ana.provider.pullDmEdits(),
+      () => 'Dana',
+      empty,
+    );
+    expect(result?.result).toEqual({ status: 'failed', reason: CHARACTER_GONE });
+  });
+});

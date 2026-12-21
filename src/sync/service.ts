@@ -59,7 +59,7 @@ let stopParty: (() => void) | null = null;
 export function setAccount(account: Account | null) {
   const { provider, account: previous } = accountSession.getState();
   if (previous?.id !== account?.id)
-    partyStore.setState({ requests: [], owners: {}, dmCanEdit: {}, error: '' });
+    partyStore.setState({ requests: [], owners: {}, dmCanEdit: {}, dmEdits: [], error: '' });
   stopParty?.();
   stopParty = account && provider ? provider.subscribeParty(() => autoSync.wake()) : null;
   const changed = previous?.id !== account?.id;

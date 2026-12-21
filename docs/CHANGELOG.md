@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:25 — Players' apps apply the DM's changes
+
+- When a player's app syncs, it applies the DM's waiting changes in the order they were sent. The log shows who made each one and the note.
+- A change the rules block, or one for the Journal, is skipped and marked failed with the reason; the rest of the group still applies.
+- A player with two devices gets each change once.
+- Checks pass. Next: the player's badge, the From DM log filter and Undo stopping at DM changes.
+
 ## 2026-12-21 21:23 — The DM can edit a member's character
 
 - On a member's character, the DM and co-DMs now see Edit as DM. The full screens open under a banner "Editing <name>'s character" with the count of unsent changes.
