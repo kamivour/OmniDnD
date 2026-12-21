@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M58 T5 partly: full browser run passes at both widths (one timing flake passed on rerun); manual QA added. Live two-account check needs a throwaway Supabase project.
 - 2026-12-21 — M58 T4: accepted undo runs on the owner's app as one logged DM event; refused with "changed since" when a later change touched the same values; both sides see the result.
 - 2026-12-21 — M58 T3: Party screen shows "N undo requests waiting" to the DM and co-DMs, with changes, reason, reply and Accept or Reject; Edit as DM hides for players who left.
 - 2026-12-21 — M58 T2: From DM log lets the player pick changes from one group, write a required reason and ask the DM to undo; each change shows its request state.

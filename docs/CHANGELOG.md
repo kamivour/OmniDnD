@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 23:23 — DM changes and undo requests ready for a live test
+
+- DM edits (M57) and undo requests (M58) are built and checked in the browser at phone and desktop widths.
+- Before real use, the Supabase project needs the four new migrations (co-DMs, DM switch, DM changes, undo requests).
+- Still to do: a live test with DM, co-DM and player accounts on a throwaway Supabase project. Manual QA lists what to try.
+- Checks pass.
+
 ## 2026-12-21 22:03 — Accepted undos apply on the player's app
 
 - When the DM accepts an undo request, the player's app reverses those changes on its next sync, as one log entry with the DM's reply.

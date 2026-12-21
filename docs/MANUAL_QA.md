@@ -421,6 +421,17 @@ Needs a throwaway Supabase project with the M57 migrations, and three accounts: 
 - [ ] Undo: does the player's Undo stop at a DM change with a clear message?
 - [ ] Record: can nobody, including the DM, change or delete the DM history?
 
+## M58 — Undo requests for DM changes
+
+Needs the same throwaway Supabase project with the M58 migration.
+
+- [ ] Request: in the log's From DM view, is picking changes from one group and writing a reason easy at 375 px?
+- [ ] Review: does the DM notice "N undo requests waiting" on the Party screen, and is Accept or Reject clear?
+- [ ] Rejection: does the player see the DM's reply, and can they ask again?
+- [ ] Accepted undo: does the change reverse on the player's next sync, with one clear log entry?
+- [ ] Blocked undo: after the player changes the same value again, do both sides see "Could not undo: changed since"?
+- [ ] Record: does nobody get a way to edit or delete requests, decisions or results?
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.
