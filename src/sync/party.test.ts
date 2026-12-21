@@ -332,6 +332,35 @@ describe('party rules in the memory cloud', () => {
     expect(await flag()).toBe(false);
   });
 
+  it('lets the DM send changes that only the owner and DMs read, and records each result once', async () => {
+    const { cloud, dm, ana } = await party();
+    await ana.sync();
+    expect(cloud.party.get(`${CAMPAIGN}|${FOOL}`)?.ownerId).toBe(ana.account.id);
+    const group = {
+      campaignId: CAMPAIGN,
+      characterId: FOOL,
+      groupId: 'g1',
+      note: 'Potion',
+      edits: [{ id: 'e1', command: 'heal', payload: { amount: 3 }, force: false, text: 'Heal 3' }],
+    };
+    await expect(ana.provider.sendDmEdits(group)).rejects.toThrow('Only the DM and co-DMs');
+    await expect(dm.provider.sendDmEdits({ ...group, characterId: 'nobody' })).rejects.toThrow(
+      'not in this campaign',
+    );
+    await dm.provider.sendDmEdits(group);
+    expect((await ana.provider.pullDmEdits()).map((edit) => [edit.id, edit.note])).toEqual([
+      ['e1', 'Potion'],
+    ]);
+    await expect(dm.provider.recordDmEditResult('e1', 'applied', '')).rejects.toThrow();
+    expect(await ana.provider.recordDmEditResult('e1', 'applied', '')).toBe(true);
+    expect(await ana.provider.recordDmEditResult('e1', 'failed', 'late')).toBe(false);
+    expect((await dm.provider.pullDmEdits())[0]?.result).toEqual({ status: 'applied', reason: '' });
+    await dm.provider.setDmCanEdit(CAMPAIGN, false);
+    await expect(
+      dm.provider.sendDmEdits({ ...group, edits: [{ ...group.edits[0]!, id: 'e2' }] }),
+    ).rejects.toThrow('turned off');
+  });
+
   it('keeps exactly one DM after a handover', async () => {
     const { cloud, dm, ana } = await party();
     await dm.provider.setDm(CAMPAIGN, ana.account.id);

@@ -426,3 +426,79 @@ it('starts with DM edits on, and only the DM turns them off', async () => {
   await db.query("select public.set_dm_can_edit('codm', true)");
   expect(await value()).toBe(true);
 });
+
+it('keeps DM changes in order, readable by the owner and DMs only, and never editable', async () => {
+  await asUser(player);
+  await db.query(
+    `insert into public.party_entities(campaign_id, entity_id, changed_at, schema_version, payload)
+     values ('codm', 'hero', now(), 1, '{}'::jsonb)`,
+  );
+  const edits = (ids: string[]) =>
+    JSON.stringify(
+      ids.map((id) => ({ id, command: 'heal', payload: { amount: 3 }, text: 'Heal 3' })),
+    );
+  const send = (ids: string[], character = 'hero') =>
+    db.query("select public.send_dm_edits('codm', $1, 'g1', 'Potion', $2::jsonb)", [
+      character,
+      edits(ids),
+    ]);
+  await expect(send(['p1'])).rejects.toThrow('Only the DM and co-DMs can change characters');
+
+  await asUser(declined);
+  await expect(send(['x1'])).rejects.toThrow('Only the DM and co-DMs can change characters');
+
+  await asUser(owner);
+  await expect(send(['m1'], 'nobody')).rejects.toThrow('That character is not in this campaign');
+  await expect(send([])).rejects.toThrow('Send between 1 and 200 changes');
+  await send(['e1', 'e2']);
+  await expect(send(['e1'])).rejects.toThrow();
+  const rows = async () =>
+    (
+      await db.query<{ id: string; owner_id: string; note: string }>(
+        'select id, owner_id, note from public.dm_edits order by seq',
+      )
+    ).rows;
+  expect(await rows()).toEqual([
+    { id: 'e1', owner_id: player, note: 'Potion' },
+    { id: 'e2', owner_id: player, note: 'Potion' },
+  ]);
+  await expect(db.query("update public.dm_edits set note = 'x'")).rejects.toThrow();
+  await expect(db.query('delete from public.dm_edits')).rejects.toThrow();
+  await expect(
+    db.query("insert into public.dm_edit_results(edit_id, status) values ('e1', 'applied')"),
+  ).rejects.toThrow();
+
+  await asUser(declined);
+  expect(await rows()).toEqual([]);
+
+  await asUser(player);
+  expect((await rows()).map((row) => row.id)).toEqual(['e1', 'e2']);
+  await db.query("insert into public.dm_edit_results(edit_id, status) values ('e1', 'applied')");
+  // A second device loses the race and must not apply the change again.
+  await expect(
+    db.query("insert into public.dm_edit_results(edit_id, status) values ('e1', 'applied')"),
+  ).rejects.toThrow();
+  await db.query(
+    "insert into public.dm_edit_results(edit_id, status, reason) values ('e2', 'failed', 'No slot')",
+  );
+  await expect(db.query("update public.dm_edit_results set status = 'applied'")).rejects.toThrow();
+  await expect(db.query('delete from public.dm_edit_results')).rejects.toThrow();
+  await expect(
+    db.query(
+      "insert into public.dm_edits(id, campaign_id, character_id, owner_id, author_id, group_id, command, payload, text) values ('f1', 'codm', 'hero', $1, $1, 'g', 'heal', '{}', 'x')",
+      [player],
+    ),
+  ).rejects.toThrow();
+
+  await asUser(owner);
+  expect(
+    (await db.query('select edit_id, status, reason from public.dm_edit_results order by edit_id'))
+      .rows,
+  ).toEqual([
+    { edit_id: 'e1', status: 'applied', reason: '' },
+    { edit_id: 'e2', status: 'failed', reason: 'No slot' },
+  ]);
+  await db.query("select public.set_dm_can_edit('codm', false)");
+  await expect(send(['e3'])).rejects.toThrow('The DM has turned off DM changes');
+  await db.query("select public.set_dm_can_edit('codm', true)");
+});

@@ -16,9 +16,18 @@ import type {
   SignInResult,
   SyncProvider,
   MemberRole,
+  DmEditGroup,
+  DmEditStatus,
+  RemoteDmEdit,
 } from './provider';
 
 const TABLE = 'sync_entities';
+/** Newest DM changes and results read per sync; older ones are long applied. */
+const DM_EDIT_LIMIT = 1000;
+
+/** True when PostgREST reports a table the server does not have yet. */
+const missingTable = (error: { code?: string } | null) =>
+  error?.code === 'PGRST205' || error?.code === '42P01';
 const COLUMNS = 'kind, entity_id, revision, deleted, changed_at, schema_version, payload';
 /** Shown when the server has not run the DM seat migration (M43). */
 const SEAT_UPDATE =
@@ -379,6 +388,81 @@ export class SupabaseProvider implements SyncProvider {
 
   async setDmCanEdit(campaignId: string, on: boolean) {
     await this.call('set_dm_can_edit', { p_campaign: campaignId, p_on: on });
+  }
+
+  async sendDmEdits(group: DmEditGroup) {
+    await this.call('send_dm_edits', {
+      p_campaign: group.campaignId,
+      p_character: group.characterId,
+      p_group: group.groupId,
+      p_note: group.note,
+      p_edits: group.edits,
+    });
+  }
+
+  async pullDmEdits(): Promise<RemoteDmEdit[]> {
+    type Row = {
+      id: string;
+      seq: number;
+      campaign_id: string;
+      character_id: string;
+      owner_id: string;
+      author_id: string;
+      group_id: string;
+      command: string;
+      payload: unknown;
+      force: boolean;
+      text: string;
+      note: string;
+      created_at: string;
+    };
+    const [edits, results] = await Promise.all([
+      this.client
+        .from('dm_edits')
+        .select('*')
+        .order('seq', { ascending: false })
+        .limit(DM_EDIT_LIMIT)
+        .returns<Row[]>(),
+      this.client
+        .from('dm_edit_results')
+        .select('edit_id, status, reason')
+        .order('created_at', { ascending: false })
+        .limit(DM_EDIT_LIMIT)
+        .returns<{ edit_id: string; status: DmEditStatus; reason: string }[]>(),
+    ]);
+    // A server without the M57 tables simply has no DM changes.
+    if (missingTable(edits.error) || missingTable(results.error)) return [];
+    if (edits.error) throw new Error(edits.error.message);
+    if (results.error) throw new Error(results.error.message);
+    const resultOf = new Map((results.data ?? []).map((row) => [row.edit_id, row]));
+    return (edits.data ?? []).reverse().map((row) => {
+      const result = resultOf.get(row.id);
+      return {
+        id: row.id,
+        seq: Number(row.seq),
+        campaignId: row.campaign_id,
+        characterId: row.character_id,
+        ownerId: row.owner_id,
+        authorId: row.author_id,
+        groupId: row.group_id,
+        command: row.command,
+        payload: row.payload,
+        force: row.force,
+        text: row.text,
+        note: row.note,
+        createdAt: isoTime(row.created_at),
+        ...(result ? { result: { status: result.status, reason: result.reason } } : {}),
+      };
+    });
+  }
+
+  async recordDmEditResult(editId: string, status: DmEditStatus, reason: string) {
+    const { error } = await this.client
+      .from('dm_edit_results')
+      .insert({ edit_id: editId, status, reason });
+    if (error?.code === '23505') return false;
+    if (error) throw new Error(error.message);
+    return true;
   }
 
   /** Names and pictures of visible profiles; a server without the avatar column gives names only. */

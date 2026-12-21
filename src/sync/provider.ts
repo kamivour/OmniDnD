@@ -108,6 +108,41 @@ export interface RemotePartyEntity {
   payload: unknown;
 }
 
+/** One engine command the DM or a co-DM ran on a member's character (D288). */
+export interface DmEditInput {
+  /** Also the log event id on the owner's side, so a change is never applied twice. */
+  id: string;
+  command: string;
+  payload: unknown;
+  /** The DM chose "Do anyway" on a warning. */
+  force: boolean;
+  text: string;
+}
+
+export interface DmEditGroup {
+  campaignId: string;
+  /** The owner's character id (the party entity id). */
+  characterId: string;
+  groupId: string;
+  note: string;
+  edits: DmEditInput[];
+}
+
+export type DmEditStatus = 'applied' | 'failed';
+
+export interface RemoteDmEdit extends DmEditInput {
+  /** Server order. */
+  seq: number;
+  campaignId: string;
+  characterId: string;
+  ownerId: string;
+  authorId: string;
+  groupId: string;
+  note: string;
+  createdAt: string;
+  result?: { status: DmEditStatus; reason: string };
+}
+
 /** Everything the signed-in account may see across its shared campaigns. */
 export interface PartySnapshot {
   campaigns: RemoteSharedCampaign[];
@@ -166,6 +201,12 @@ export interface PartyProvider {
   removeCoDm(campaignId: string, userId: string): Promise<void>;
   /** DM turns DM edits of members' characters on or off. */
   setDmCanEdit(campaignId: string, on: boolean): Promise<void>;
+  /** DM or co-DM sends one group of changes for a member's character. */
+  sendDmEdits(group: DmEditGroup): Promise<void>;
+  /** DM changes this account may read (its own characters, or campaigns it DMs), oldest first. */
+  pullDmEdits(): Promise<RemoteDmEdit[]>;
+  /** Owner records what happened to a change. False when another device already did. */
+  recordDmEditResult(editId: string, status: DmEditStatus, reason: string): Promise<boolean>;
   pullParty(): Promise<PartySnapshot>;
   /** Write the campaign record (DM, or owner while nobody is DM). */
   pushSharedCampaign(campaign: {

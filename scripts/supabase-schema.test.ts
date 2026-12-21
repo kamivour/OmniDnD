@@ -32,6 +32,8 @@ describe('Supabase schema', () => {
       'party_entities',
       'campaign_join_requests',
       'character_links',
+      'dm_edits',
+      'dm_edit_results',
     ]);
   });
 

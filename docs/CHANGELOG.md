@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:13 — Server keeps a locked record of DM changes
+
+- The server now keeps every change the DM or a co-DM sends to a member's character, in order, with an optional note.
+- Only the character's owner, the DM and co-DMs can read these records. Nobody can change or delete them, not even the DM.
+- Each change gets one result, applied or failed, so a player with two devices never gets it twice.
+- Checks pass. A Supabase project needs the new migration before DM changes work there.
+
 ## 2026-12-21 21:06 — Co-DMs and the DM changes switch
 
 - In a shared campaign's Party section, the DM can make a player a co-DM or remove them. A co-DM can step down on their own. Co-DMs see the DM overview but cannot manage the campaign.

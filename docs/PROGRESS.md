@@ -466,7 +466,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T1: Co-DMs
 - [x] T2: "DM can edit characters" switch and notice
 - [ ] T3: Edit as DM mode
-- [ ] T4: Change queue on the server
+- [x] T4: Change queue on the server
 - [ ] T5: Owner's app applies changes
 - [ ] T6: Player view: badge, From DM filter, Undo stops at DM changes
 - [ ] T7: DM history tab
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M57 T4: server tables for DM changes and their results, in server order; only the owner and DMs read them; nobody edits or deletes them.
 - 2026-12-21 — M57 T1–T2: DM appoints or removes co-DMs, co-DMs can step down; DM switch for DM changes (on by default); notices on Party and Bring a character.
 - 2026-12-21 — M56 T6: full browser run at phone and desktop widths passes; manual QA list for the backstory, wishlist and Inspiration count added.
 - 2026-12-21 — M56 T5: Inspiration becomes a count; campaign option Inspiration stacks with optional cap; Sheet shows a − / + counter; party overview shows the number.

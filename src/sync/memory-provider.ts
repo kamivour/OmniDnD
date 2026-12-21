@@ -12,6 +12,9 @@ import type {
   RemoteMember,
   RemotePartyEntity,
   RemoteSharedCampaign,
+  RemoteDmEdit,
+  DmEditGroup,
+  DmEditStatus,
   SignInResult,
   SyncProvider,
   MemberRole,
@@ -39,6 +42,8 @@ export class MemoryCloud {
   readonly party = new Map<string, RemotePartyEntity>();
   readonly partyListeners = new Set<() => void>();
   readonly joinRequests = new Map<string, JoinRequest>();
+  /** DM changes and their results (M57); nobody edits or deletes them. */
+  readonly dmEdits: RemoteDmEdit[] = [];
   private nextCode = 1;
 
   key(accountId: string, kind: string, entityId: string) {
@@ -421,6 +426,63 @@ export class MemoryProvider implements SyncProvider {
     if (shared) shared.dmCanEdit = on;
     this.cloud.notifyParty();
     return Promise.resolve();
+  }
+
+  sendDmEdits(group: DmEditGroup) {
+    const me = this.require().id;
+    const role = this.member(group.campaignId)?.role;
+    if (role !== 'dm' && role !== 'co_dm')
+      return Promise.reject(new Error('Only the DM and co-DMs can change characters'));
+    if (this.cloud.shared.get(group.campaignId)?.dmCanEdit === false)
+      return Promise.reject(new Error('The DM has turned off DM changes in this campaign'));
+    const entity = this.cloud.party.get(`${group.campaignId}|${group.characterId}`);
+    if (!entity || entity.deleted)
+      return Promise.reject(new Error('That character is not in this campaign'));
+    if (entity.ownerId === me)
+      return Promise.reject(new Error('Change your own character directly'));
+    if (group.edits.length < 1 || group.edits.length > 200)
+      return Promise.reject(new Error('Send between 1 and 200 changes at a time'));
+    if (group.edits.some((edit) => this.cloud.dmEdits.some((row) => row.id === edit.id)))
+      return Promise.reject(new Error('duplicate key value violates unique constraint'));
+    const createdAt = new Date().toISOString();
+    for (const edit of group.edits)
+      this.cloud.dmEdits.push(
+        structuredClone({
+          ...edit,
+          seq: this.cloud.dmEdits.length + 1,
+          campaignId: group.campaignId,
+          characterId: group.characterId,
+          ownerId: entity.ownerId,
+          authorId: me,
+          groupId: group.groupId,
+          note: group.note,
+          createdAt,
+        }),
+      );
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  pullDmEdits(): Promise<RemoteDmEdit[]> {
+    const me = this.require().id;
+    return Promise.resolve(
+      structuredClone(
+        this.cloud.dmEdits.filter((edit) => {
+          const role = this.member(edit.campaignId)?.role;
+          return edit.ownerId === me || role === 'dm' || role === 'co_dm';
+        }),
+      ),
+    );
+  }
+
+  recordDmEditResult(editId: string, status: DmEditStatus, reason: string) {
+    const edit = this.cloud.dmEdits.find((row) => row.id === editId);
+    if (!edit || edit.ownerId !== this.require().id)
+      return Promise.reject(new Error('Only the owner records results'));
+    if (edit.result) return Promise.resolve(false);
+    edit.result = { status, reason };
+    this.cloud.notifyParty();
+    return Promise.resolve(true);
   }
 
   pullParty(): Promise<PartySnapshot> {
