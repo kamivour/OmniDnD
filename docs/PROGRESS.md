@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M57 T8 partly: full browser run passes at both widths; manual QA added. The live three-account check still needs a throwaway Supabase project.
 - 2026-12-21 — M58 T1: server tables for undo requests, decisions and results; only the owner asks, only DMs decide once, nobody edits or deletes.
 - 2026-12-21 — M57 T7: DM and co-DMs get a DM history tab on each party character: groups with note, sender and waiting, applied or failed with the reason.
 - 2026-12-21 — M57 T6: Home shows "The DM changed N things" until Seen; the log gets a From DM filter with who, note and before → after; Undo stops at DM changes.

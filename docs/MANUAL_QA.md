@@ -408,6 +408,19 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 - [ ] Party privacy: are you comfortable that party members see your backstory, traits and Wishlist, while notes, quests and session notes stay private?
 - [ ] Inspiration stacks: with the house rule on, does the − / + counter read clearly, and does the 2014 checkbox return when it is off?
 
+## M57 — DM edits party characters
+
+Needs a throwaway Supabase project with the M57 migrations, and three accounts: DM, co-DM and player.
+
+- [ ] Co-DM: can the DM make a player a co-DM and remove them, and can a co-DM step down? Does the co-DM see the DM overview but no campaign settings?
+- [ ] Switch: with "DM and co-DMs can change members' characters" off, is Edit as DM gone and does sending fail?
+- [ ] Edit as DM: is the banner clear enough that you are changing someone else's character, at 375 px and on desktop?
+- [ ] Unsent changes: do they survive closing the app, and do Undo, Discard and Stop editing do what you expect?
+- [ ] Player: after the DM sends, does the player's app apply the changes, show "The DM changed N things" with who and the note, and keep it until Seen?
+- [ ] Failed change: when a change cannot apply (for example a spell slot already spent), is the reason clear in DM history?
+- [ ] Undo: does the player's Undo stop at a DM change with a clear message?
+- [ ] Record: can nobody, including the DM, change or delete the DM history?
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.
