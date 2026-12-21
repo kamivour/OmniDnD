@@ -74,6 +74,18 @@ export function campaignPlaces(campaignId: string): FindEntry[] {
         anchor: 'party',
       },
     },
+    {
+      id: 'go.undo-requests',
+      group: 'go',
+      title: 'Undo requests',
+      detail: "Party: accept or reject a player's request to undo DM changes",
+      synonyms: ['undo request', 'dm changes', 'review undo', 'player asks undo'],
+      target: {
+        kind: 'go',
+        path: `/campaigns/${encodeURIComponent(campaignId)}/party`,
+        anchor: 'undo-requests',
+      },
+    },
   ];
 }
 

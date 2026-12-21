@@ -476,7 +476,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 - [x] T1: Server tables and policies
 - [x] T2: Request an undo
-- [ ] T3: Review requests
+- [x] T3: Review requests
 - [ ] T4: Apply with overlap check
 - [ ] T5: Live check and both widths
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M58 T3: Party screen shows "N undo requests waiting" to the DM and co-DMs, with changes, reason, reply and Accept or Reject; Edit as DM hides for players who left.
 - 2026-12-21 — M58 T2: From DM log lets the player pick changes from one group, write a required reason and ask the DM to undo; each change shows its request state.
 - 2026-12-21 — M57 T8 partly: full browser run passes at both widths; manual QA added. The live three-account check still needs a throwaway Supabase project.
 - 2026-12-21 — M58 T1: server tables for undo requests, decisions and results; only the owner asks, only DMs decide once, nobody edits or deletes.

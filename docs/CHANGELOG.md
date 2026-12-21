@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:57 — The DM reviews undo requests
+
+- The DM and co-DMs see "N undo requests waiting" on the Party screen, with the changes, the player's reason and an optional reply.
+- Accept or Reject decides the request once; the player sees the decision and reply in the log after syncing.
+- Edit as DM no longer shows for a character whose player left the campaign.
+- Checks pass.
+
 ## 2026-12-21 21:53 — Ask the DM to undo a change
 
 - In the character log's From DM view, you can pick one or more changes from the same group, write a reason and tap Ask to undo.

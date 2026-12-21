@@ -626,6 +626,29 @@ test('the DM edits a member character, undoes, keeps unsent changes and sends th
   await expect(history).toContainText('Inspiration does not stack in this campaign');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('dm-history.png'), fullPage: true });
+
+  // The player asks to undo; the DM rejects with a reply on the Party screen.
+  server.undoRequests.push({
+    id: 'u1',
+    campaign_id: campaign.id,
+    owner_id: friend,
+    group_id: sent.p_group,
+    edit_ids: [sent.p_edits[0]!.id],
+    reason: 'I never found a coin',
+    created_at: now,
+  });
+  await page.goto('/campaigns/shared-test/party');
+  const review = page.getByRole('region', { name: '1 undo request waiting' });
+  await expect(review).toContainText('I never found a coin');
+  await expect(review).toContainText('Inspiration on');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('undo-review.png'), fullPage: true });
+  await review.getByLabel('Reply (optional)').fill('You did, in the crypt');
+  await review.getByRole('button', { name: 'Reject', exact: true }).click();
+  await expect(review).toHaveCount(0);
+  expect(server.undoDecisions).toMatchObject([
+    { request_id: 'u1', accepted: false, reply: 'You did, in the crypt' },
+  ]);
 });
 
 test('a player gets DM changes, sees who made them and cannot undo them', async ({ page }) => {

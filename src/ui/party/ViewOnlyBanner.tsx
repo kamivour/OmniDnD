@@ -12,12 +12,14 @@ export function ViewOnlyBanner({
   characterName,
   ownerName,
   campaignId,
+  ownerId,
 }: {
   characterId: string;
   characterName: string;
   ownerName: string;
   /** Set for party copies: the DM and co-DMs may edit them (M57). */
   campaignId?: string;
+  ownerId?: string;
 }) {
   const navigate = useNavigate();
   const party = usePartyState();
@@ -26,7 +28,9 @@ export function ViewOnlyBanner({
   const canEdit =
     campaignId !== undefined &&
     isCampaignDm(party.members, campaignId, account?.id) &&
-    dmEditsOn(party, campaignId);
+    dmEditsOn(party, campaignId) &&
+    // Characters whose owner left the campaign stay as they were.
+    party.members.some((m) => m.campaignId === campaignId && m.userId === ownerId);
   const { run, pending, confirmation } = useManagement();
   const copy = () => {
     const id = crypto.randomUUID();
