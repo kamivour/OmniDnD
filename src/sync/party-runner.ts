@@ -3,6 +3,7 @@ import { database, parseStoredRecord, storedRecord } from '../db/database';
 import { SyncRecordSchema } from '../db/sync-metadata';
 import { characterStore } from '../state/character-store';
 import { partyStore } from '../state/party-store';
+import { applyDmRebase, dmEditStore, loadDmEdits, withDmBases } from '../state/dm-edits';
 import { flushPersistence } from '../state/persistence';
 import { SCHEMA_VERSION } from '../engine/schema';
 import { planParty } from './party';
@@ -50,6 +51,7 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   const snapshot = await provider.pullParty();
   const requests = await provider.listJoinRequests();
   const saved = await readState();
+  await loadDmEdits();
   const before = characterStore.getState();
   const deleted = new Set(
     (await database.sync.toArray())
@@ -61,7 +63,8 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   const plan = planParty({
     me: account.id,
     campaigns: before.campaigns,
-    characters: before.characters,
+    // The DM's unsent previews (M57) are planned as their synced copies.
+    characters: withDmBases(before.characters, dmEditStore.getState().sessions),
     deletedCharacterIds: deleted,
     snapshot,
     synced: saved.synced,
@@ -76,6 +79,7 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
       payload: campaign.payload,
     });
   for (const entity of plan.pushEntities) await provider.pushPartyEntity(entity);
+  const characters = await applyDmRebase(plan.characters, plan.campaigns, before.characters);
 
   const after = characterStore.getState();
   const editedMeanwhile =
@@ -90,11 +94,11 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
     );
   };
   const changes =
-    differs(plan.campaigns, before.campaigns) || differs(plan.characters, before.characters);
+    differs(plan.campaigns, before.campaigns) || differs(characters, before.characters);
   // Edits during the sync win; the next run plans the downloads again.
   if (changes && editedMeanwhile) return { uploaded: 0, downloaded: 0 };
   if (changes) {
-    characterStore.setState({ campaigns: plan.campaigns, characters: plan.characters });
+    characterStore.setState({ campaigns: plan.campaigns, characters });
     await flushPersistence();
   }
   const members: RemoteMember[] = plan.members;

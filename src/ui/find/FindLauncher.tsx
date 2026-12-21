@@ -20,6 +20,7 @@ import { RestContext } from '../rest/rest-context';
 import { scrollToAnchor } from './anchor';
 import { TOOL_ENTRIES, characterEntries, ruleEntries } from './entries';
 import { PLACES, campaignPlaces, partyReaderPlaces } from './places';
+import { activeDmSession, useDmEdits } from '../../state/dm-edits';
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -65,7 +66,8 @@ export function FindLauncher({ withCharacter }: { withCharacter: boolean }) {
 
 function CharacterFind({ onClose }: { onClose: () => void }) {
   const { characterId, state, sheet } = useCharacter();
-  const reader = Boolean(state.build.partyOwner);
+  const dmEdit = activeDmSession(useDmEdits(), characterId);
+  const reader = Boolean(state.build.partyOwner) && !dmEdit;
   const base = useCharacterBase();
   const items = useMemo(
     () => [

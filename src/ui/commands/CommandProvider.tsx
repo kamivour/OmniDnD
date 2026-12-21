@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Command, RunResult } from '../../engine/commands';
 import { characterStore } from '../../state/character-store';
+import {
+  activeDmSession,
+  dmEditStore,
+  previewDmCommand,
+  undoDmPreview,
+} from '../../state/dm-edits';
 import { flushPersistence, storageStatusStore } from '../../state/persistence';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/toast-context';
@@ -32,8 +38,17 @@ export function CommandProvider({
   const canPublish = (sequence: number, eventId: string) =>
     mounted.current && feedbackSequence.current === sequence && events().at(-1)?.id === eventId;
 
+  const editingAsDm = () => activeDmSession(dmEditStore.getState(), characterId) !== undefined;
+
   const runUndo = async () => {
     const sequence = ++feedbackSequence.current;
+    // As DM, Undo takes back the last unsent change only (M57).
+    if (editingAsDm()) {
+      const taken = undoDmPreview(characterId);
+      if (taken.ok) setNotes([]);
+      toast({ text: taken.text });
+      return;
+    }
     const result = characterStore.getState().undo(characterId);
     if (result.result === 'ok') {
       setNotes([]);
@@ -67,7 +82,9 @@ export function CommandProvider({
       toast({ text: reasons[0]! });
       return { result: 'blocked', reasons };
     }
-    const result = characterStore.getState().dispatch(characterId, command, payload, { force });
+    const result = editingAsDm()
+      ? previewDmCommand(characterId, command, payload, force)
+      : characterStore.getState().dispatch(characterId, command, payload, { force });
     if (result.result === 'ok') {
       onApplied?.();
       setNotes(result.reasons);

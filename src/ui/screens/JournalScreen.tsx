@@ -24,6 +24,8 @@ import { Field, inputClass } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { cx } from '../cx';
 import { useCharacter } from '../hooks/useCharacter';
+import { PlayerOnly } from '../party/PlayerOnly';
+import { activeDmSession, useDmEdits } from '../../state/dm-edits';
 
 type Tab = 'general' | 'quests' | 'world' | 'notes';
 
@@ -43,6 +45,7 @@ const TABS: { id: Tab; label: string }[] = [
 export function JournalScreen() {
   const { state } = useCharacter();
   const [params, setParams] = useSearchParams();
+  const dmEdit = activeDmSession(useDmEdits(), state.build.id);
   // The tab lives in the URL so "See plans in Journal" and Find can open it.
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'general';
   const setTab = (next: Tab) => {
@@ -55,6 +58,7 @@ export function JournalScreen() {
   const journal = state.build.journal;
   // Plans moved to the Wishlist (D286); old links still arrive there.
   if (params.get('tab') === 'plans') return <Navigate to="../wishlist" relative="path" replace />;
+  if (dmEdit) return <PlayerOnly title="Journal" />;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">

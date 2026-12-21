@@ -11,6 +11,8 @@ import { Field, inputClass } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { cx } from '../cx';
 import { useCharacter } from '../hooks/useCharacter';
+import { PlayerOnly } from '../party/PlayerOnly';
+import { activeDmSession, useDmEdits } from '../../state/dm-edits';
 
 const TAG_LABELS: Record<WishTag, string> = { goal: 'Goal', item: 'Item', dm: 'For the DM' };
 
@@ -21,6 +23,7 @@ export function WishlistScreen() {
   const [text, setText] = useState('');
   const [tag, setTag] = useState<WishTag | ''>('');
   const [editing, setEditing] = useState<Wish>();
+  const dmEdit = activeDmSession(useDmEdits(), state.build.id);
   const lines = wishlistOf(state.build.journal);
   const compendium = `/characters/${encodeURIComponent(state.build.id)}/compendium`;
 
@@ -32,6 +35,13 @@ export function WishlistScreen() {
     });
     if (result.result !== 'blocked') setText('');
   };
+
+  if (dmEdit)
+    return (
+      <PlayerOnly title="Wishlist">
+        <WishlistView journal={state.build.journal} />
+      </PlayerOnly>
+    );
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5 p-4">

@@ -14,6 +14,8 @@ import { CharacterToolbar } from '../log/CharacterLog';
 import { DiceTray } from '../dice/DiceTray';
 import { useTourAutostart } from '../tutorial/useTour';
 import { PartyCharacterView } from '../party/PartyCharacterView';
+import { DmEditBanner } from '../party/DmEditBanner';
+import { activeDmSession, loadDmEdits, useDmEdits } from '../../state/dm-edits';
 
 /** Character screens: sidebar (≥ 640 px) or bottom nav (< 640 px), sticky HUD, screen in the middle. */
 export function AppFrame() {
@@ -29,6 +31,10 @@ export function AppFrame() {
   const frame = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLDivElement>(null);
   const characterExists = character !== undefined;
+  const dmEdit = activeDmSession(useDmEdits(), characterId);
+  useEffect(() => {
+    if (character?.build.partyOwner) void loadDmEdits();
+  }, [character?.build.partyOwner]);
   useLayoutEffect(() => {
     if (!frame.current || !header.current) return;
     const update = () =>
@@ -64,7 +70,7 @@ export function AppFrame() {
         </p>
       </main>
     );
-  if (character.build.partyOwner) return <PartyCharacterView />;
+  if (character.build.partyOwner && !dmEdit) return <PartyCharacterView />;
   return (
     <DetailProvider key={characterId}>
       <CommandProvider characterId={character.build.id}>
@@ -73,6 +79,7 @@ export function AppFrame() {
             <SideNav />
             <div ref={frame} className="flex min-w-0 flex-1 flex-col">
               <div ref={header} className="omni-bar sticky top-0 z-20 bg-bg">
+                {dmEdit && <DmEditBanner session={dmEdit} />}
                 <HudBar />
                 <ConcentrationSaveBanner />
                 <CharacterToolbar />

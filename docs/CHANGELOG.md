@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:23 — The DM can edit a member's character
+
+- On a member's character, the DM and co-DMs now see Edit as DM. The full screens open under a banner "Editing <name>'s character" with the count of unsent changes.
+- Nothing reaches the player until Send changes. Undo takes back unsent changes, Discard drops them all, and unsent changes survive closing the app. Sending needs a connection and takes an optional note.
+- Backstory, Wishlist and Journal stay read-only for the DM.
+- Checks pass. The player's app applying the changes comes next.
+
 ## 2026-12-21 21:13 — Server keeps a locked record of DM changes
 
 - The server now keeps every change the DM or a co-DM sends to a member's character, in order, with an optional note.

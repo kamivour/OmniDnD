@@ -60,6 +60,8 @@ export interface RunOptions {
   /** The user chose "Do anyway" on the warnings. */
   force?: boolean;
   automation?: Automation;
+  /** The DM previews a change on a party copy before sending it (M57). */
+  dmPreview?: boolean;
 }
 
 export type RunResult =
@@ -79,9 +81,9 @@ export function runCommand<Payload>(
   state: CharacterState,
   payload: Payload,
   registry: Registry,
-  { eventId, realTime, force = false, automation = 'assisted' }: RunOptions,
+  { eventId, realTime, force = false, automation = 'assisted', dmPreview = false }: RunOptions,
 ): RunResult {
-  if (state.build.partyOwner) return { result: 'blocked', reasons: [VIEW_ONLY] };
+  if (state.build.partyOwner && !dmPreview) return { result: 'blocked', reasons: [VIEW_ONLY] };
   const scoped = characterRegistry(registry, state.build);
   const ctx: CommandContext = { ...state, registry: scoped, sheet: computeSheet(state, scoped) };
   const checks = command.check?.(ctx, payload) ?? [];

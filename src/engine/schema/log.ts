@@ -23,6 +23,15 @@ export const LogEventSchema = z.strictObject({
   override: z.boolean().optional(),
   /** Set on an event that was undone: the id of the undo event. */
   undoneBy: z.string().optional(),
+  /** Set when the DM or a co-DM made this change (M57, D288). The event id is the change id. */
+  dm: z
+    .strictObject({
+      byId: z.string().min(1),
+      by: z.string(),
+      groupId: z.string().min(1),
+      note: z.string().optional(),
+    })
+    .optional(),
 });
 
 export type Patch = z.infer<typeof PatchSchema>;

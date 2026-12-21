@@ -59,6 +59,7 @@ export function PartyCharacterView() {
             characterId={build.id}
             characterName={build.name}
             ownerName={build.partyOwner?.name ?? ''}
+            campaignId={build.campaignId}
           />
           {!online && <p className="text-xs text-warn">Offline · cached copy</p>}
         </>

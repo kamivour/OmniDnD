@@ -6,6 +6,7 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D293 | 2026-12-21 | After Send, the DM sees the synced copy again until the owner's app applies the changes. A warning the DM overrode with Do anyway stays overridden for the owner; a warning that only appears on the owner's newer copy makes that change fail with the reason | The DM's screen never shows changes the owner may still reject, and the DM's rulings stay theirs (DM outcomes stay manual) |
 | D292 | 2026-12-21 | Party copies now carry the story, traits, appearance and Wishlist. Notes, quests, NPCs, places and session notes stay private, and public character links still carry no journal | D285 and D286 promise the party can read these; the rest of the journal was never meant for others |
 | D291 | 2026-12-21 | Players cannot undo a DM change with the normal Undo button; Undo stops there. They ask to undo it with a reason, and the DM or a co-DM accepts or rejects. An accepted undo is blocked if later changes touched the same values. Refines D170 | DM changes stay deliberate, and an undo never silently breaks a later change |
 | D290 | 2026-12-21 | DM changes are sent as commands that the owner's app applies, recorded in tables nobody can edit or delete, readable only by the owner and the DMs. A change the engine blocks is reported as failed, not forced | The record stays trustworthy, and the rules engine still checks every change |

@@ -27,6 +27,7 @@ async function backend(
   let friendRevision = 1;
   let published: ExportFile | null = null;
   const partyWrites: unknown[] = [];
+  const dmSends: Record<string, unknown>[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
   let friendRole = !host && dmTaken ? 'dm' : 'player';
   let dmCanEdit = true;
@@ -120,7 +121,11 @@ async function backend(
     } else if (path.endsWith('/rpc/remove_co_dm')) {
       friendRole = 'player';
       data = null;
-    } else if (path.endsWith('/rpc/set_dm_can_edit')) {
+    } else if (path.endsWith('/rpc/send_dm_edits')) {
+      dmSends.push(body as Record<string, unknown>);
+      data = null;
+    } else if (path.endsWith('/dm_edits') || path.endsWith('/dm_edit_results')) data = [];
+    else if (path.endsWith('/rpc/set_dm_can_edit')) {
       dmCanEdit = body?.p_on === true;
       data = null;
     } else if (path.endsWith('/rpc/release_dm')) {
@@ -226,6 +231,7 @@ async function backend(
     requests,
     decisions,
     partyWrites,
+    dmSends,
     updateWand: (charges?: number) => {
       friendWand = charges;
       friendRevision++;
@@ -510,6 +516,47 @@ test('the DM appoints a co-DM and turns DM changes off', async ({ page }) => {
   await expect(toggle).not.toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('co-dm.png'), fullPage: true });
+});
+
+test('the DM edits a member character, undoes, keeps unsent changes and sends them', async ({
+  page,
+}) => {
+  const server = await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/characters/friend-character');
+  await page.getByRole('button', { name: 'Edit as DM', exact: true }).click();
+  const banner = page.getByRole('region', { name: 'Editing as DM' });
+  await expect(banner).toContainText("Editing Friend's character");
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('0 unsent changes');
+  await page.goto('/characters/friend-character/sheet');
+  const inspiration = page.getByRole('checkbox', { name: 'Inspiration', exact: true });
+  await inspiration.check();
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('1 unsent change');
+  await page.getByRole('button', { name: 'Undo last command', exact: true }).first().click();
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('0 unsent changes');
+  await expect(inspiration).not.toBeChecked();
+  await inspiration.check();
+  await page.reload();
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('1 unsent change');
+  await expect(page.getByRole('checkbox', { name: 'Inspiration', exact: true })).toBeChecked();
+  await page.goto('/characters/friend-character/backstory');
+  await expect(page.getByRole('note')).toContainText('The DM can read it but not change it.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('dm-edit.png'), fullPage: true });
+  expect(server.dmSends).toEqual([]);
+  await banner.getByRole('button', { name: 'Send changes', exact: true }).click();
+  const send = page.getByRole('dialog', { name: 'Send changes' });
+  await send.getByLabel('Note (optional)').fill('Found a lucky coin');
+  await send.getByRole('button', { name: 'Send to Friend', exact: true }).click();
+  await expect(page.getByRole('note', { name: 'View only' })).toBeVisible();
+  expect(server.dmSends).toHaveLength(1);
+  expect(server.dmSends[0]).toMatchObject({
+    p_campaign: 'shared-test',
+    p_character: 'friend-character',
+    p_note: 'Found a lucky coin',
+    p_edits: [{ command: 'setInspiration', payload: { inspired: true }, force: false }],
+  });
 });
 
 test('an account without a display name must choose a free one', async ({ page }) => {

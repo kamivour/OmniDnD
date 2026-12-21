@@ -7,12 +7,21 @@ import { Markdown } from '../components/Markdown';
 import { Field, inputClass } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { useCharacter } from '../hooks/useCharacter';
+import { PlayerOnly } from '../party/PlayerOnly';
+import { activeDmSession, useDmEdits } from '../../state/dm-edits';
 
 /** The character's story: backstory, the four traits, relationships and appearance (D285). */
 export function BackstoryScreen() {
   const { state } = useCharacter();
   const journal = state.build.journal;
   const [editing, setEditing] = useState(false);
+  const dmEdit = activeDmSession(useDmEdits(), state.build.id);
+  if (dmEdit)
+    return (
+      <PlayerOnly title="Backstory">
+        <BackstoryView journal={journal} />
+      </PlayerOnly>
+    );
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">

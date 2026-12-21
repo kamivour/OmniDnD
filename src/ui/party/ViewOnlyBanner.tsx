@@ -1,19 +1,32 @@
-import { Copy, Eye } from 'lucide-react';
+import { Copy, Eye, PencilLine } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { duplicateCharacter } from '../../engine/commands/management';
 import { useManagement } from '../commands/useManagement';
+import { dmEditsOn, isCampaignDm, usePartyState } from '../../state/party-store';
+import { startDmEdit, useDmEdits } from '../../state/dm-edits';
+import { useAccountSession } from '../../sync/service';
 
 /** Shown on another player's character: nothing here changes it, but anyone can copy it. */
 export function ViewOnlyBanner({
   characterId,
   characterName,
   ownerName,
+  campaignId,
 }: {
   characterId: string;
   characterName: string;
   ownerName: string;
+  /** Set for party copies: the DM and co-DMs may edit them (M57). */
+  campaignId?: string;
 }) {
   const navigate = useNavigate();
+  const party = usePartyState();
+  const { account } = useAccountSession();
+  const unsent = useDmEdits().sessions[characterId]?.pending.length ?? 0;
+  const canEdit =
+    campaignId !== undefined &&
+    isCampaignDm(party.members, campaignId, account?.id) &&
+    dmEditsOn(party, campaignId);
   const { run, pending, confirmation } = useManagement();
   const copy = () => {
     const id = crypto.randomUUID();
@@ -41,6 +54,16 @@ export function ViewOnlyBanner({
       >
         <Copy size={16} aria-hidden /> Duplicate to play
       </button>
+      {canEdit && (
+        <button
+          type="button"
+          onClick={() => void startDmEdit(characterId)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-border px-3 text-xs hover:bg-surface-2"
+        >
+          <PencilLine size={16} aria-hidden />
+          {unsent > 0 ? `Continue DM changes (${unsent})` : 'Edit as DM'}
+        </button>
+      )}
       {confirmation}
     </div>
   );
