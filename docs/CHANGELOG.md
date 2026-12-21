@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 19:57 — Plan: backstory, wishlist, Inspiration count and DM edits
+
+- Planned only; nothing is built yet. The plan has three new milestones: M56, M57 and M58.
+- M56: an optional Story step when creating a character, a Backstory screen linked from the Sheet, a Wishlist for side notes, and Inspiration as a number when the campaign allows it.
+- M57 and M58: the DM and co-DMs can change party characters, and every change is recorded where nobody can edit it. Players can ask to undo a DM change with a reason.
+- Read the plan in PLAN.md before work starts.
+
 ## 2026-12-06 19:49 — Say where Tasha's fighting styles are
 
 - Blessed Warrior, Blind Fighting, Interception and the other Tasha's styles were already there, but only for campaigns with "Tasha's optional class features" turned on.

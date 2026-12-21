@@ -80,6 +80,9 @@ Build for multiple campaigns and characters, including friends' future character
 | M53 | Ambient mixer | 8 | todo | Later, after the user's go-ahead |
 | M54 | Scene board and TV view | 8 | todo | Later, after the user's go-ahead |
 | M55 | Phones join the map | 8 | todo | Later, after the user's go-ahead |
+| M56 | Backstory, Wishlist and Inspiration count | 5 | todo | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
+| M57 | DM edits party characters | 7 | todo | DM and co-DMs change party characters; every change is recorded and nobody can edit the record; see [PLAN.md](PLAN.md) |
+| M58 | Undo requests for DM changes | 7 | todo | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -449,6 +452,34 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4: Character Conditions and Effects on me open the same pages
 - [x] T5: Verify at both widths and across themes
 
+### M56 — Backstory, Wishlist and Inspiration count
+
+- [ ] T1: Backstory screen
+- [ ] T2: Optional Story step in creation
+- [ ] T3: Sheet link and print page
+- [ ] T4: Wishlist
+- [ ] T5: Inspiration count as a campaign house rule
+- [ ] T6: Verify at both widths
+
+### M57 — DM edits party characters
+
+- [ ] T1: Co-DMs
+- [ ] T2: "DM can edit characters" switch and notice
+- [ ] T3: Edit as DM mode
+- [ ] T4: Change queue on the server
+- [ ] T5: Owner's app applies changes
+- [ ] T6: Player view: badge, From DM filter, Undo stops at DM changes
+- [ ] T7: DM history tab
+- [ ] T8: Live check and both widths
+
+### M58 — Undo requests for DM changes
+
+- [ ] T1: Server tables and policies
+- [ ] T2: Request an undo
+- [ ] T3: Review requests
+- [ ] T4: Apply with overlap check
+- [ ] T5: Live check and both widths
+
 ### M52–M55 — DM tools (later)
 
 Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-ahead.
@@ -518,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — Planned M56–M58: Backstory screen and Story step, Wishlist, Inspiration count, DM and co-DM edits with a locked record, undo requests.
 - 2026-12-06 — Feedback fix: option picks name hidden Tasha's styles (e.g. Blessed Warrior) and link to Campaign settings to turn them on.
 - 2026-12-03 — Phone scroll lag: touch screens show generated photo backgrounds on one fixed layer instead of fixed vector scenes; desktop unchanged.
 - 2026-12-03 — Theme picker lag on phones: swatches use generated photo previews (npm run generate:previews) instead of full SVG scenes.

@@ -11,6 +11,9 @@ Proposed 2026-11-09. User answers to the open questions are recorded as D168–D
 | M26 | Friend-testing fixes | M25 | A new player on a phone creates a character without confusion, finds sign-up, and starts with no sample character |
 | M40 | Campaign sharing and join requests | M24 | Share links, review campaign-ID requests and read others' characters without editing them |
 | M47 | Party character viewer | M40 | Scan live resources and open spell, equipment, feature and companion details in a compact reader |
+| M56 | Backstory, Wishlist and Inspiration count | M43 | Write a backstory while creating or later, keep side notes in a Wishlist, and count Inspiration when the campaign allows more than one |
+| M57 | DM edits party characters | M56 | The DM and co-DMs change party characters; every change is recorded where only the owner and DMs read it, and nobody can rewrite that record |
+| M58 | Undo requests for DM changes | M57 | A player asks to undo a DM change with a reason; a DM accepts or rejects it, and an accepted undo never overwrites later changes |
 
 The tutorial comes before party play because friends are testing now, and it builds the tour system that M24 and M25 add their own steps to.
 
@@ -413,6 +416,75 @@ Use the [monster design](MONSTERS_PLAN.md). A local pipeline turns four monster 
 ## M51 — Conditions and effects
 
 Requested 2026-11-29. Use the [detailed plan](STATUS_EFFECTS_PLAN.md). A Conditions tab in the Compendium covers harmful and helpful effects: what each does, how it ends, and what removes or causes it. Effect names in spell, monster and Compendium text are underlined and open that page.
+
+## M56 — Backstory, Wishlist and Inspiration count
+
+Requested 2026-12-21; decisions D285–D287. Starts after M43. Device only: no server changes. Backstory, the four traits, appearance and relationships already exist in `journal`; this milestone gives them a home and a creation step.
+
+### Tasks and acceptance
+
+| Task | Deliverable | Check before closing |
+|---|---|---|
+| T1 — Backstory screen | New `/backstory` screen: Backstory (markdown with an Edit / Read toggle, using the existing safe renderer), Personality, Ideals, Bonds, Flaws, Appearance and Relationships. Journal keeps Quests, NPCs, Locations, Session notes and Notes. Phones reach it from the More menu beside Journal; desktop from the side nav. Find entry with synonyms such as story, lore, tiểu sử | Existing journal text shows unchanged (same fields, no migration); edits use the journal command, logged and undoable; the party reader shows it read-only |
+| T2 — Story step | Optional "Story" step just before Review in both creation modes: Backstory, with the four traits folded below it. Skip leaves everything blank. Prompts are in our own words; no PHB trait tables | Skipping creates the character with no journal text; entered text appears on the Backstory screen; draft text survives leaving and resuming creation |
+| T3 — Sheet link and print | A Backstory row in the Sheet identity card: two-line preview and "Read more" to `/backstory`, or "Add backstory" when empty. In the party reader the link opens read-only. Print adds a page with Backstory and traits | Link works at both widths and in the reader; print preview shows the page; the Wishlist is not printed |
+| T4 — Wishlist | New `/wishlist` screen for side notes. Each line: text, an optional tag (Goal, Item, Suggestion for DM), a done tick and delete. The Compendium "Plan" button adds a line linked to that entry. Existing `journal.plans` move into the Wishlist. A note says party members can read it. Find entry with synonyms such as notes, goals, ghi chú | New commands to add, change and remove a line, each logged and undoable; old plans appear once with working links; the DATA.md schema is updated; no auto-done and no level-up reminders |
+| T5 — Inspiration count | Campaign option "Inspiration stacks (house rule)", off by default, with an optional cap; in a shared campaign only the DM changes it. Off: a checkbox, as now. On: a − / + counter up to the cap. `live.inspiration` becomes a count; saved `true` / `false` load as 1 / 0. The party overview shows the number | Characters outside a campaign and campaigns with the option off behave exactly as 2014 rules; turning the option off never deletes stored points, and the checkbox shows on while any remain; Fool scenario unchanged |
+| T6 — Gate | Focused tests, both widths, at most ten human QA items | Creation with and without a story, Backstory, Wishlist and Inspiration pass at 375 px and 1440 px |
+
+## M57 — DM edits party characters
+
+Requested 2026-12-21; decisions D288–D291. Replaces D171 (one DM only) and D175 (only the owner changes a character). Server tasks get one migration each, with row-level security tests; `check:party` runs on a throwaway project only.
+
+### How it works
+
+- **Who:** the DM seat (D234) plus co-DMs that the DM appoints from the members, with no limit. Co-DMs edit characters, review undo requests (M58) and see the DM overview. They cannot change campaign settings, hand over the seat, remove members or approve join requests. A co-DM may still play their own character.
+- **Switch:** the campaign option "DM can edit characters" is on by default; the DM can turn it off. Bringing a character into a campaign with the option on shows: "The DM and co-DMs can change this character. Every change is recorded."
+- **What:** live state and build: HP, items, coin, Inspiration, effects, slots, level, abilities, class choices and spells. Never Backstory, Wishlist or Journal.
+- **Editing:** "Edit as DM" in the party reader opens the character in the full screens under a banner "Editing <name>'s character". Commands run on a local preview copy, and the DM can undo them freely until sending. "Send changes" groups the commands with an optional note. Editing works offline; sending needs a connection, and unsent groups survive closing the app. Characters marked "left" have no Edit button.
+- **Applying:** the owner's app applies each change in server order through the normal engine. The log entry shows "by <DM name>" and the note. A blocked command is skipped and reported as failed with the reason; the rest of the group still applies. A change is applied once, even when the owner has two devices open.
+- **Records:** DM changes and their results live in their own tables. Only the owner, the DM and co-DMs read them. Nobody can update or delete them, including the DM. They are deleted with the campaign, or when the owner takes the character out.
+- **Player side:** a Home badge "The DM changed N things" stays until the player taps Seen. The Log gets a "From DM" filter showing time, who, note and before → after values.
+- **DM side:** each party character gets a "DM history" tab listing each group and the state of every change: waiting, applied or failed (M58 adds undone).
+- **Undo:** the player's own changes keep normal Undo. Undo stops at a DM change with "The latest change was made by the DM"; M58 adds "Ask to undo".
+
+### Data changes
+
+- `campaign_members.role` gains `co_dm`. New functions `appoint_co_dm` and `remove_co_dm`, for the DM only. New helper `is_campaign_dm(campaign)`, true for the DM and co-DMs.
+- `shared_campaigns` gains `dm_can_edit boolean not null default true`.
+- `dm_edits`: id, campaign, character, author, group, server-assigned order, command payload, note, time. Insert by the DM or a co-DM, only while `dm_can_edit` is on.
+- `dm_edit_results`: one row per change, status applied or failed, and the reason. Insert by the character's owner only.
+- Neither table has an update or delete policy.
+
+### Tasks and acceptance
+
+| Task | Deliverable | Check before closing |
+|---|---|---|
+| T1 — Co-DMs | Role, functions and policies above; appoint and remove on the Party member list; co-DM badges in party lists | A co-DM sees the DM overview and is refused for settings, seat, members and join requests; RLS tests; Find entry for the co-DM controls |
+| T2 — Edit switch | Campaign option, default on; the notice when bringing a character; existing shared campaigns start with it on | Only the DM changes it; with it off, sending is refused by the server, not only hidden in the UI |
+| T3 — Edit as DM | Edit mode with banner, local preview, captured commands, local undo, unsent groups saved on the device, Send disabled offline; Backstory, Wishlist and Journal stay read-only | Works at both widths; nothing reaches the owner before Send; closing and reopening keeps unsent groups |
+| T4 — Change queue | Both tables, server order, policies and size limit; sending a group | Non-DMs, ordinary members and outsiders cannot insert or read; nobody can update or delete; RLS tests |
+| T5 — Applying | The owner's app applies waiting changes on sync, logs them as by the DM, and writes the results | Order kept; failed changes carry a reason; two devices on one account never apply the same change twice; engine and sync tests |
+| T6 — Player view | Home badge, Seen, the "From DM" Log filter with before → after values, and Undo stopping at DM changes | Badge clears only on Seen; a DM change cannot be undone with the normal Undo button |
+| T7 — DM history | "DM history" tab on each party character, with waiting, applied and failed states | States update after the owner syncs; failed changes show their reason |
+| T8 — Gate | Live check with three test accounts (DM, co-DM, player) on a throwaway project, both widths, at most ten human QA items | Full flow from edit to applied, failed and seen; no email shown; the player cannot change the record |
+
+## M58 — Undo requests for DM changes
+
+Requested 2026-12-21; decision D291. Needs M57.
+
+- **Request:** in the Log "From DM" filter, the player selects one or more changes from one group, writes a required reason and sends. Each change has at most one open request; after a rejection it can be sent again.
+- **Review:** the DM or any co-DM, including the one who made the change, accepts or rejects with an optional reply. The Party screen shows "N undo requests waiting" and a review list.
+- **Apply:** after acceptance, the owner's app runs "Undo DM change #N" with the original inverse patches, as a logged command. If a later command touched the same values, nothing is reversed. Both sides see "Could not undo: changed since", and the DM fixes it by hand.
+- **Records:** `dm_undo_requests` (insert by the owner) and `dm_undo_decisions` (insert by the DM or a co-DM). Neither table has an update or delete policy.
+
+| Task | Deliverable | Check before closing |
+|---|---|---|
+| T1 — Server | Both tables and policies | Only the owner requests; only the DM and co-DMs decide; nobody edits or deletes; RLS tests |
+| T2 — Request | Select changes, reason, send; request state shown on each change | A reason is required; a second open request on the same change is refused |
+| T3 — Review | Party badge, review list, accept or reject with reply | The player sees the decision and reply after sync |
+| T4 — Apply | Accepted undo runs on the owner's app with an overlap check | No later change is ever overwritten; blocked undos are reported to both sides |
+| T5 — Gate | Live check with two accounts on a throwaway project, both widths, at most ten human QA items | Request, accept, reject and a blocked undo all pass |
 
 ## M52–M55 — DM tools (later)
 
