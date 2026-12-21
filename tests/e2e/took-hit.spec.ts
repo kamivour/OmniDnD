@@ -58,7 +58,8 @@ test('a typed hit applies recorded resistance and undoes as one entry', async ({
   await sheet.getByRole('button', { name: 'Log hit', exact: true }).click();
   await saved(page);
   await expect(sheet).toBeHidden();
-  await expect(opener).toBeFocused();
+  // A sourced hit hands focus to its follow-up.
+  await expect(page.getByRole('region', { name: 'Hit follow-ups', exact: true })).toBeFocused();
   await expect(main(page)).toContainText(
     'Took 6 damage (HP 11 → 5); 9 fire → 4 (halved: Fire ward); 2 slashing; from Fire beetle',
   );
@@ -66,9 +67,52 @@ test('a typed hit applies recorded resistance and undoes as one entry', async ({
   await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
   await saved(page);
   await expect(main(page)).toContainText('Undo: Took 6 damage (HP 11 → 5)');
+  await expect(page.getByRole('region', { name: 'Hit follow-ups', exact: true })).toBeHidden();
+  await opener.click();
+  await hitSheet(page).getByLabel('Damage 1 amount').fill('1');
+  await hitSheet(page).getByRole('button', { name: 'Log hit', exact: true }).click();
+  await saved(page);
+  await expect(opener).toBeFocused();
   await page.goto('/characters/the-fool/combat');
   await saved(page);
   await expect(
     main(page).getByRole('button', { name: 'Took a hit', exact: true }).filter({ visible: true }),
   ).toHaveCount(1);
+});
+
+test('a hit with a source asks for its condition, even after reload', async ({ page }, info) => {
+  await page.goto('/characters/the-fool');
+  await saved(page);
+  await main(page).getByRole('button', { name: 'Took a hit', exact: true }).click();
+  const sheet = hitSheet(page);
+  await sheet.getByLabel('Damage 1 amount').fill('4');
+  await sheet.getByLabel('Damage 1 type').selectOption('piercing');
+  await sheet.getByLabel('Source or note').fill('Giant spider');
+  await sheet.getByRole('button', { name: 'Log hit', exact: true }).click();
+  await saved(page);
+  const followUps = page.getByRole('region', { name: 'Hit follow-ups', exact: true });
+  await expect(followUps).toBeFocused();
+  await expect(followUps).toContainText('After the hit from Giant spider');
+
+  await page.reload();
+  await saved(page);
+  await expect(followUps).toContainText('After the hit from Giant spider');
+  await expect(followUps.getByRole('button', { name: 'Record condition' })).toBeDisabled();
+  await followUps.getByLabel('Condition').selectOption('poisoned');
+  await noOverflow(page);
+  await page.screenshot({ path: info.outputPath('hit-follow-up.png') });
+  await followUps.getByRole('button', { name: 'Record condition' }).click();
+  await saved(page);
+  await expect(followUps).toBeHidden();
+  const conditions = main(page).getByRole('region', { name: 'Conditions', exact: true });
+  await expect(conditions).toContainText('poisoned');
+  await expect(conditions).toContainText('Effect: Giant spider');
+
+  await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
+  await saved(page);
+  await expect(followUps).toBeVisible();
+  await followUps.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await saved(page);
+  await expect(followUps).toBeHidden();
+  await expect(conditions).not.toContainText('poisoned');
 });

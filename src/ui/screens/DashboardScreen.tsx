@@ -54,6 +54,7 @@ export function DashboardScreen() {
         <DmChangesNotice />
         <TodoBanner />
         <GameClockControl />
+        <TookHitButton id="took-hit" className="self-start" />
         <div className="grid min-w-0 gap-6 @min-[680px]:grid-cols-2">
           <section aria-label="Resources" className="flex min-w-0 flex-col gap-4">
             {groups.map((group) => (
@@ -72,7 +73,6 @@ export function DashboardScreen() {
             ))}
           </section>
           <div className="flex min-w-0 flex-col gap-6">
-            <TookHitButton id="took-hit" className="self-start" />
             <LiveEffects />
             <section aria-label="Conditions" className="flex min-w-0 flex-col gap-2">
               <div className="flex items-center justify-between gap-2">

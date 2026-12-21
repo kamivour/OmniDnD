@@ -8,12 +8,15 @@ import { Field, inputClass } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { cx } from '../cx';
 import { useCharacter } from '../hooks/useCharacter';
+import { HIT_FOLLOW_UPS_ID } from './HitFollowUpBanner';
 import {
   defenseText,
   hitPreview,
   lineText,
   outcomeText,
   rowParts,
+  spellNamed,
+  spellNames,
   type HitRow,
 } from './took-hit-model';
 
@@ -24,6 +27,7 @@ export function TookHitButton({ className, id }: { className?: string; id?: stri
   const { state, sheet } = useCharacter();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const logged = useRef(false);
   const health = healthDetails({ live: state.live, sheet });
   return (
     <>
@@ -32,7 +36,10 @@ export function TookHitButton({ className, id }: { className?: string; id?: stri
         id={id}
         type="button"
         disabled={!health.canTakeDamage}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          logged.current = false;
+          setOpen(true);
+        }}
         className={cx(
           'hover-lift min-h-11 rounded-btn border border-danger bg-surface px-3 font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-40',
           className,
@@ -47,10 +54,22 @@ export function TookHitButton({ className, id }: { className?: string; id?: stri
         description="Enter the damage the table gave you. The app applies your recorded defenses."
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          opener.current?.focus();
+          // After logging, focus moves to what still needs an answer.
+          const next = logged.current
+            ? (document.getElementById(HIT_FOLLOW_UPS_ID) ??
+              document.querySelector<HTMLElement>('[aria-label="Concentration saves"]'))
+            : null;
+          (next ?? opener.current)?.focus();
         }}
       >
-        {open && <TookHitForm onLogged={() => setOpen(false)} />}
+        {open && (
+          <TookHitForm
+            onLogged={() => {
+              logged.current = true;
+              setOpen(false);
+            }}
+          />
+        )}
       </Sheet>
     </>
   );
@@ -78,10 +97,11 @@ export function TookHitForm({ onLogged }: { onLogged: () => void }) {
   const log = () => {
     setError(null);
     const text = source.trim();
+    const spell = spellNamed(registry, text);
     const payload: ApplyDamagePayload = {
       parts,
       ...(critical ? { critical } : {}),
-      ...(text ? { source: { text } } : {}),
+      ...(spell ? { source: { id: spell } } : text ? { source: { text } } : {}),
       ...(ignore.length > 0 ? { ignoreDefenses: ignore } : {}),
     };
     const result = run(applyDamage, payload, container.current ?? undefined, onLogged);
@@ -153,14 +173,24 @@ export function TookHitForm({ onLogged }: { onLogged: () => void }) {
         />
         Critical hit
       </label>
-      <Field label="Source or note" htmlFor={`${id}-source`} hint="Optional">
+      <Field
+        label="Source or note"
+        htmlFor={`${id}-source`}
+        hint="Optional. Pick a spell to log it by name, or type a creature or note."
+      >
         <input
           id={`${id}-source`}
           value={source}
           maxLength={120}
+          list={`${id}-spells`}
           onChange={(event) => setSource(event.target.value)}
           className={inputClass}
         />
+        <datalist id={`${id}-spells`}>
+          {spellNames(registry).map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
       </Field>
       <section aria-label="Before logging" className="flex min-w-0 flex-col gap-2">
         <h3 className="text-sm font-semibold text-text">Before logging</h3>

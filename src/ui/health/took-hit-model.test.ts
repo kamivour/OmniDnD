@@ -3,7 +3,15 @@ import { registry } from '../../data/registry';
 import { computeSheet } from '../../engine/calc/sheet';
 import { castSpell } from '../../engine/commands';
 import { freshState, Session, withLive } from '../../engine/commands/test-utils';
-import { defenseText, hitPreview, lineText, outcomeText, rowParts } from './took-hit-model';
+import {
+  defenseText,
+  hitPreview,
+  lineText,
+  outcomeText,
+  rowParts,
+  spellNamed,
+  spellNames,
+} from './took-hit-model';
 
 const ward = {
   id: 'effect.ward',
@@ -59,6 +67,12 @@ describe('took a hit', () => {
     );
     expect(lineText(preview.hit.lines[0]!)).toBe('9 fire');
     expect(defenseText(preview.hit.lines[0]!)).toBe('fire resistance (Ward)');
+  });
+
+  it('links a source that names a spell exactly', () => {
+    expect(spellNamed(registry, '  fire bolt ')).toBe('spell.fire-bolt');
+    expect(spellNamed(registry, 'Fire beetle')).toBeUndefined();
+    expect(spellNames(registry)).toContain('Fire Bolt');
   });
 
   it('describes the 0 HP results', () => {

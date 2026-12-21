@@ -92,3 +92,20 @@ export function outcomeText(outcome: DamageOutcome): string | undefined {
       return undefined;
   }
 }
+
+/** Spell names for the source field, sorted. */
+export function spellNames(registry: Registry): string[] {
+  return [...registry.entries.values()]
+    .flatMap((entry) => (entry.kind === 'spell' ? [entry.name] : []))
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/** The spell a typed source names exactly (any case), so the log can link it. */
+export function spellNamed(registry: Registry, text: string): string | undefined {
+  const wanted = text.trim().toLowerCase();
+  if (!wanted) return undefined;
+  for (const entry of registry.entries.values()) {
+    if (entry.kind === 'spell' && entry.name.toLowerCase() === wanted) return entry.id;
+  }
+  return undefined;
+}

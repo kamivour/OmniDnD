@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 23:57 — Follow-ups after a hit
+
+- A hit logged with a source (a creature, a note or a spell name) now asks, under the top bar, whether it left a condition. Pick one and tap Record condition, or Dismiss. Nothing is added until you confirm.
+- The question stays after a reload until you answer it. A spell source with a known effect suggests that effect.
+- The preview in Took a hit shows the concentration DC from damage after resistances, and what happens at 0 HP.
+- Checks pass.
+
 ## 2026-12-21 23:49 — Took a hit
 
 - New **Took a hit** button on Home and Combat. Enter one or more amounts with damage types, a critical flag and an optional source.

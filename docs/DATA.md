@@ -200,6 +200,7 @@ interface LiveState {
                    effectId?: string;              // effectId only when the spell targets you
                    pendingSaves?: { id: string; dc: number }[] };
   effects: ActiveEffect[]; conditions: string[]; exhaustion: number;
+  hitFollowUps?: { id: string; name: string; sourceId?: string }[]; // M46: sourced hits awaiting a confirmed condition
   items: Record<string, { qty: number; charges?: number; rechargePending?: true; equipped: boolean; attuned: boolean }>;
   currency: { cp: number; sp: number; ep: number; gp: number; pp: number };
   clock: { seconds: number };                      // game seconds since Day 1 00:00 (D46); 1 round = 6 s

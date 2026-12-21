@@ -5,6 +5,7 @@ import { characterStore } from '../../state/character-store';
 import { CommandNotes, CommandProvider } from '../commands/CommandProvider';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { ConcentrationSaveBanner } from '../health/ConcentrationSaveBanner';
+import { HitFollowUpBanner } from '../health/HitFollowUpBanner';
 import { RestProvider } from '../rest/RestProvider';
 import { BottomNav } from './BottomNav';
 import { HudBar } from './HudBar';
@@ -82,6 +83,7 @@ export function AppFrame() {
                 {dmEdit && <DmEditBanner session={dmEdit} />}
                 <HudBar />
                 <ConcentrationSaveBanner />
+                <HitFollowUpBanner />
                 <CharacterToolbar />
               </div>
               <div className="flex min-w-0 flex-1">

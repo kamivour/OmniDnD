@@ -1,6 +1,16 @@
 import { formatDuration } from '../clock';
 import { CONDITIONS, MAX_EXHAUSTION, type Condition } from '../rules2014';
-import type { ActiveEffect, EffectEndsOn, FeatureDefenses, LiveState, Modifier } from '../schema';
+import { z } from 'zod';
+import type { Registry } from '../registry';
+import {
+  ConditionSchema,
+  type ActiveEffect,
+  type EffectEndsOn,
+  type FeatureDefenses,
+  type HitFollowUp,
+  type LiveState,
+  type Modifier,
+} from '../schema';
 import type { Check, Command, CommandContext } from './runner';
 import {
   addCondition,
@@ -207,21 +217,78 @@ export const addEffect: Command<AddEffectPayload> = {
     checks.push(...concentrationEndsCheck(ctx, payload.conditions ?? []));
     return checks;
   },
+  apply: ({ live }, payload, { registry }) => pushEffect(live, payload, registry),
+};
+
+function pushEffect(live: LiveState, payload: AddEffectPayload, registry: Registry): string {
+  const name = payload.name.trim();
+  const effect: ActiveEffect = {
+    id: uniqueEffectId(live, `effect.${slug(name)}`),
+    name,
+    concentration: payload.concentration ?? false,
+    conditions: [],
+    modifiers: [],
+  };
+  if (payload.sourceId !== undefined) effect.sourceId = payload.sourceId;
+  writeFields(live, effect, payload);
+  live.effects.push(effect);
+  return withNotes(`Effect added: ${name}${lengthLabel(payload)}`, [
+    breakConcentrationIfIncapacitated(live, registry),
+  ]);
+}
+
+const ResolveHitFollowUpSchema = z.discriminatedUnion('outcome', [
+  z.strictObject({ id: z.string().min(1), outcome: z.literal('dismiss') }),
+  z.strictObject({
+    id: z.string().min(1),
+    outcome: z.literal('record'),
+    /** Conditions the table confirmed, added to any the source spell gives. */
+    conditions: z.array(ConditionSchema).max(CONDITIONS.length),
+  }),
+]);
+export type ResolveHitFollowUpPayload = z.infer<typeof ResolveHitFollowUpSchema>;
+
+/** What recording a hit's follow-up adds: the source spell's effect plus confirmed conditions. */
+export function hitFollowUpEffect(
+  registry: Registry,
+  followUp: HitFollowUp,
+  conditions: readonly Condition[] = [],
+): AddEffectPayload {
+  const template = followUp.sourceId ? registry.get('spell', followUp.sourceId).effect : undefined;
+  return {
+    name: followUp.name,
+    ...(followUp.sourceId ? { sourceId: followUp.sourceId } : {}),
+    conditions: [...new Set([...(template?.conditions ?? []), ...conditions])],
+    modifiers: template?.modifiers ?? [],
+    ...(template?.note ? { note: template.note } : {}),
+  };
+}
+
+/** Record what a logged hit left on you, or dismiss it. Nothing is recorded without a tap. */
+export const resolveHitFollowUp: Command<ResolveHitFollowUpPayload> = {
+  name: 'resolveHitFollowUp',
+  check: (ctx, payload) => {
+    const parsed = ResolveHitFollowUpSchema.safeParse(payload);
+    if (!parsed.success) return [block('Follow-up details are invalid')];
+    const followUp = ctx.live.hitFollowUps?.find(({ id }) => id === parsed.data.id);
+    if (!followUp) return [block('That follow-up is no longer waiting')];
+    if (parsed.data.outcome === 'dismiss') return [];
+    const fields = hitFollowUpEffect(ctx.registry, followUp, parsed.data.conditions);
+    if (!fields.conditions?.length && !fields.modifiers?.length && !fields.note) {
+      return [block('Pick a condition to record')];
+    }
+    return [
+      ...effectFieldChecks(ctx, fields),
+      ...concentrationEndsCheck(ctx, fields.conditions ?? []),
+    ];
+  },
   apply: ({ live }, payload, { registry }) => {
-    const name = payload.name.trim();
-    const effect: ActiveEffect = {
-      id: uniqueEffectId(live, `effect.${slug(name)}`),
-      name,
-      concentration: payload.concentration ?? false,
-      conditions: [],
-      modifiers: [],
-    };
-    if (payload.sourceId !== undefined) effect.sourceId = payload.sourceId;
-    writeFields(live, effect, payload);
-    live.effects.push(effect);
-    return withNotes(`Effect added: ${name}${lengthLabel(payload)}`, [
-      breakConcentrationIfIncapacitated(live, registry),
-    ]);
+    const parsed = ResolveHitFollowUpSchema.parse(payload);
+    const followUp = live.hitFollowUps!.find(({ id }) => id === parsed.id)!;
+    live.hitFollowUps = live.hitFollowUps!.filter(({ id }) => id !== parsed.id);
+    if (live.hitFollowUps.length === 0) delete live.hitFollowUps;
+    if (parsed.outcome === 'dismiss') return `Follow-up dismissed: ${followUp.name}`;
+    return pushEffect(live, hitFollowUpEffect(registry, followUp, parsed.conditions), registry);
   },
 };
 

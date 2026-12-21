@@ -366,6 +366,15 @@ export const PendingConcentrationSaveSchema = z.strictObject({
   dc: z.int().min(10),
 });
 
+/** A logged hit whose source may have left an effect; the player records or dismisses it. */
+export const HitFollowUpSchema = z.strictObject({
+  /** The damage command's unique event id. */
+  id: z.string().min(1),
+  /** The source as logged: a spell name or the player's note. */
+  name: z.string().min(1).max(120),
+  sourceId: refId('spell').optional(),
+});
+
 export const LiveStateSchema = z
   .strictObject({
     characterId: z.string().min(1),
@@ -402,6 +411,8 @@ export const LiveStateSchema = z
       .optional(),
     /** Only effects whose target is this character (D41). */
     effects: z.array(ActiveEffectSchema),
+    /** Optional in older saves (M46). */
+    hitFollowUps: z.array(HitFollowUpSchema).max(50).optional(),
     conditions: z.array(ConditionSchema),
     exhaustion: z.int().min(0).max(6),
     /** Artificer applications, oldest first; absent in older saves. */
@@ -531,6 +542,7 @@ export type Campaign = z.infer<typeof CampaignSchema>;
 export type CharacterBuild = z.infer<typeof CharacterBuildSchema>;
 export type HpEntry = z.infer<typeof HpEntrySchema>;
 export type ActiveEffect = z.infer<typeof ActiveEffectSchema>;
+export type HitFollowUp = z.infer<typeof HitFollowUpSchema>;
 export type EffectEndsOn = z.infer<typeof EffectEndsOnSchema>;
 export type Economy = z.infer<typeof EconomySchema>;
 export type PendingConcentrationSave = z.infer<typeof PendingConcentrationSaveSchema>;

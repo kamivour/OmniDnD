@@ -150,10 +150,14 @@ function hitNotes(hit: HitResult, source: HitSource | undefined, registry: Regis
         return changed ? `${label} → ${line.amount} (${changed})${ignored}` : label + ignored;
       })
     : [];
-  const from = [source?.id ? refName(registry, source.id) : undefined, source?.text].filter(
-    Boolean,
-  );
-  return [...lines, ...(from.length > 0 ? [`from ${from.join(': ')}`] : [])];
+  const from = hitSourceName(source, registry);
+  return [...lines, ...(from ? [`from ${from}`] : [])];
+}
+
+function hitSourceName(source: HitSource | undefined, registry: Registry): string | undefined {
+  const parts = [source?.id ? refName(registry, source.id) : undefined, source?.text];
+  const name = parts.filter(Boolean).join(': ');
+  return name ? name.slice(0, 120) : undefined;
 }
 
 function refName(registry: Registry, id: string): string {
@@ -210,6 +214,15 @@ export const applyDamage: Command<ApplyDamagePayload> = {
     // HP-zero imports may omit unconscious; they still cannot keep concentration after damage.
     if (live.hp === 0 && live.concentration)
       notes.push(`concentration on ${dropConcentration(live, ctx.registry)} ended (0 HP)`);
+    const sourceName = hitSourceName(parsed.source, ctx.registry);
+    if (sourceName && ctx.automation === 'assisted' && !isDead(live)) {
+      live.hitFollowUps ??= [];
+      live.hitFollowUps.push({
+        id: ctx.eventId,
+        name: sourceName,
+        ...(parsed.source?.id?.startsWith('spell.') ? { sourceId: parsed.source.id } : {}),
+      });
+    }
     if (amount > 0 && ctx.automation === 'assisted' && live.concentration) {
       live.concentration.pendingSaves ??= [];
       live.concentration.pendingSaves.push({ id: ctx.eventId, dc: concentrationSaveDc(amount) });
