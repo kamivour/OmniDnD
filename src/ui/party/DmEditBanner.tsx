@@ -137,7 +137,7 @@ export function DmEditBanner({ session }: { session: DmEditSession }) {
             <p className="text-warn">Offline. Changes stay on this device until you send them.</p>
           )}
           {error && (
-            <p role="alert" className="text-hp">
+            <p role="alert" className="text-warn">
               {error}
             </p>
           )}

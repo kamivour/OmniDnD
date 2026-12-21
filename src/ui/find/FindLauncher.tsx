@@ -21,6 +21,8 @@ import { scrollToAnchor } from './anchor';
 import { TOOL_ENTRIES, characterEntries, ruleEntries } from './entries';
 import { PLACES, campaignPlaces, partyReaderPlaces } from './places';
 import { activeDmSession, useDmEdits } from '../../state/dm-edits';
+import { isCampaignDm, usePartyState } from '../../state/party-store';
+import { useAccountSession } from '../../sync/service';
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -68,13 +70,16 @@ function CharacterFind({ onClose }: { onClose: () => void }) {
   const { characterId, state, sheet } = useCharacter();
   const dmEdit = activeDmSession(useDmEdits(), characterId);
   const reader = Boolean(state.build.partyOwner) && !dmEdit;
+  const party = usePartyState();
+  const { account } = useAccountSession();
+  const dmReader = isCampaignDm(party.members, state.build.campaignId, account?.id);
   const base = useCharacterBase();
   const items = useMemo(
     () => [
-      ...(reader ? partyReaderPlaces(characterId) : characterEntries(state.build, sheet)),
+      ...(reader ? partyReaderPlaces(characterId, dmReader) : characterEntries(state.build, sheet)),
       ...(state.campaign.shared ? campaignPlaces(state.build.campaignId) : []),
     ],
-    [characterId, reader, state.build, state.campaign.shared, sheet],
+    [characterId, reader, dmReader, state.build, state.campaign.shared, sheet],
   );
   const books = useStore(
     characterStore,

@@ -564,6 +564,37 @@ test('the DM edits a member character, undoes, keeps unsent changes and sends th
     p_note: 'Found a lucky coin',
     p_edits: [{ command: 'setInspiration', payload: { inspired: true }, force: false }],
   });
+  // The owner's app reports back; the DM history shows the result and its reason.
+  const sent = server.dmSends[0] as {
+    p_group: string;
+    p_note: string;
+    p_edits: { id: string; command: string; payload: unknown; force: boolean; text: string }[];
+  };
+  server.dmQueue.push(
+    ...sent.p_edits.map((edit, index) => ({
+      ...edit,
+      seq: index + 1,
+      campaign_id: campaign.id,
+      character_id: 'friend-character',
+      owner_id: friend,
+      author_id: me,
+      group_id: sent.p_group,
+      note: sent.p_note,
+      created_at: now,
+    })),
+  );
+  server.dmResults.push({
+    edit_id: sent.p_edits[0]!.id,
+    status: 'failed',
+    reason: 'Inspiration does not stack in this campaign',
+  });
+  await page.goto('/characters/friend-character?view=dm-history');
+  const history = page.locator('#party-reader-dm-history');
+  await expect(history).toContainText('Found a lucky coin');
+  await expect(history).toContainText('Failed');
+  await expect(history).toContainText('Inspiration does not stack in this campaign');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('dm-history.png'), fullPage: true });
 });
 
 test('a player gets DM changes, sees who made them and cannot undo them', async ({ page }) => {

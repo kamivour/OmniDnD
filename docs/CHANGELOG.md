@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:38 — DM history on each party character
+
+- The DM and co-DMs see a DM history tab on each party character. It lists every group of changes they sent, newest first, with the note and who sent it.
+- Each change shows Waiting, Applied or Failed; failed ones show the reason. States update after the player's app syncs.
+- Find lists DM history for the DM.
+- Checks pass.
+
 ## 2026-12-21 21:32 — Players see what the DM changed
 
 - Home shows "The DM changed N things" with who made each change, their note and the values before and after. It stays until you tap Seen.

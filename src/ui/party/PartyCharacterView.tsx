@@ -8,7 +8,10 @@ import { useCharacter } from '../hooks/useCharacter';
 import { CharacterPortrait } from '../components/CharacterPortrait';
 import { HpBar } from '../components/HpBar';
 import { FindLauncher } from '../find/FindLauncher';
-import { PARTY_READER_SECTIONS } from '../find/places';
+import { DM_HISTORY_SECTION, PARTY_READER_SECTIONS } from '../find/places';
+import { isCampaignDm, usePartyState } from '../../state/party-store';
+import { useAccountSession } from '../../sync/service';
+import { DmHistory } from './DmHistory';
 import { ViewOnlyBanner } from './ViewOnlyBanner';
 import { PartyReaderSheet } from './PartyReaderSheet';
 import { PartyReaderSpells } from './PartyReaderSpells';
@@ -35,6 +38,9 @@ export function PartyCharacterView() {
   const online = useSyncExternalStore(subscribeOnline, isOnline);
   const { build } = state;
   const { pathname } = useLocation();
+  const party = usePartyState();
+  const { account } = useAccountSession();
+  const dm = isCampaignDm(party.members, build.campaignId, account?.id);
   return (
     <CharacterReader
       state={state}
@@ -52,7 +58,7 @@ export function PartyCharacterView() {
           <FindLauncher withCharacter />
         </>
       }
-      sections={PARTY_READER_SECTIONS}
+      sections={dm ? [...PARTY_READER_SECTIONS, DM_HISTORY_SECTION] : PARTY_READER_SECTIONS}
       access={
         <>
           <ViewOnlyBanner
@@ -68,7 +74,7 @@ export function PartyCharacterView() {
   );
 }
 
-type ReaderSectionDef = (typeof PARTY_READER_SECTIONS)[number];
+type ReaderSectionDef = (typeof PARTY_READER_SECTIONS)[number] | typeof DM_HISTORY_SECTION;
 // Character links publish no journal, so they skip the story and Wishlist sections.
 const SHARED_LINK_SECTIONS = PARTY_READER_SECTIONS.filter(
   ({ id }) => id !== 'wishlist' && id !== 'backstory',
@@ -200,6 +206,14 @@ export function CharacterReader({
         <ReaderSection key={build.id} id="backstory" label="Backstory">
           {() => <BackstoryView journal={build.journal} />}
         </ReaderSection>
+      )}
+      {section.id === 'dm-history' && build.partyOwner && (
+        <DmHistory
+          key={build.id}
+          characterId={build.id}
+          campaignId={build.campaignId}
+          ownerId={build.partyOwner.userId}
+        />
       )}
       {section.id === 'wishlist' && (
         <ReaderSection key={build.id} id="wishlist" label="Wishlist">

@@ -11,19 +11,28 @@ export const PARTY_READER_SECTIONS = [
   { id: 'wishlist', label: 'Wishlist', synonyms: ['plans', 'goals', 'wish list'] },
 ] as const;
 
-export function partyReaderPlaces(characterId: string): FindEntry[] {
-  return PARTY_READER_SECTIONS.map(({ id, label, synonyms }) => ({
-    id: `go.party-reader-${id}`,
-    group: 'go',
-    title: label,
-    detail: 'Shared character',
-    synonyms: [...synonyms],
-    target: {
-      kind: 'go',
-      path: `/characters/${encodeURIComponent(characterId)}?view=${id}`,
-      anchor: `party-reader-${id}`,
-    },
-  }));
+/** Only the DM and co-DMs see this reader section (M57 T7). */
+export const DM_HISTORY_SECTION = {
+  id: 'dm-history',
+  label: 'DM history',
+  synonyms: ['dm changes', 'sent changes', 'edits'],
+} as const;
+
+export function partyReaderPlaces(characterId: string, dm = false): FindEntry[] {
+  return [...PARTY_READER_SECTIONS, ...(dm ? [DM_HISTORY_SECTION] : [])].map(
+    ({ id, label, synonyms }) => ({
+      id: `go.party-reader-${id}`,
+      group: 'go',
+      title: label,
+      detail: 'Shared character',
+      synonyms: [...synonyms],
+      target: {
+        kind: 'go',
+        path: `/characters/${encodeURIComponent(characterId)}?view=${id}`,
+        anchor: `party-reader-${id}`,
+      },
+    }),
+  );
 }
 
 /** Campaign sections need the actual campaign route, independent of the character base. */
