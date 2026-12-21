@@ -7,7 +7,7 @@ import { applyDmRebase, dmEditStore, loadDmEdits, withDmBases } from '../state/d
 import { flushPersistence } from '../state/persistence';
 import { SCHEMA_VERSION } from '../engine/schema';
 import { planParty } from './party';
-import { applyDmEdits } from './dm-apply';
+import { applyDmEdits, applyDmUndos } from './dm-apply';
 import type { RemoteMember, SyncProvider } from './provider';
 
 const SETTING = 'partySync';
@@ -111,7 +111,13 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
     const nameOf = (userId: string) =>
       members.find((member) => member.userId === userId)?.name || 'The DM';
     dmEdits = await applyDmEdits(provider, account.id, await provider.pullDmEdits(), nameOf);
-    dmUndos = await provider.pullDmUndos();
+    dmUndos = await applyDmUndos(
+      provider,
+      account.id,
+      await provider.pullDmUndos(),
+      dmEdits,
+      nameOf,
+    );
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause);
   }

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 22:03 — Accepted undos apply on the player's app
+
+- When the DM accepts an undo request, the player's app reverses those changes on its next sync, as one log entry with the DM's reply.
+- If anything changed the same values afterwards, nothing is reversed. The player and the DM both see "Could not undo: changed since", and the DM fixes it by hand.
+- DM history shows each change's undo state too.
+- Checks pass.
+
 ## 2026-12-21 21:57 — The DM reviews undo requests
 
 - The DM and co-DMs see "N undo requests waiting" on the Party screen, with the changes, the player's reason and an optional reply.

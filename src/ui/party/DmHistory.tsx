@@ -1,6 +1,7 @@
 import { entityIdOf, useDmEdits } from '../../state/dm-edits';
 import { usePartyState } from '../../state/party-store';
 import { groupDmEdits } from './dm-history';
+import { undoStateOf, undoStateText } from '../log/dm-undo';
 
 const STATUS = {
   waiting: { label: 'Waiting', className: 'text-text-muted' },
@@ -63,6 +64,14 @@ export function DmHistory({
                         <span className={`text-xs font-semibold ${STATUS[state].className}`}>
                           {STATUS[state].label}
                         </span>
+                        {(() => {
+                          const undo = undoStateText(undoStateOf(edit.id, party.dmUndos));
+                          return undo ? (
+                            <span className="basis-full text-xs text-text-muted wrap-anywhere">
+                              {undo}
+                            </span>
+                          ) : null;
+                        })()}
                         {edit.result?.reason && (
                           <span className="basis-full text-xs text-warn wrap-anywhere">
                             {edit.result.reason}

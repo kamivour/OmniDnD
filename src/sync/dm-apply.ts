@@ -1,10 +1,10 @@
 import { registry } from '../data/registry';
-import { runDmEdit, type DmEditRun } from '../engine/commands/dm-edits';
+import { runDmEdit, undoDmChanges, type DmEditRun } from '../engine/commands/dm-edits';
 import { appendEvent } from '../engine/commands/runner';
 import { characterState, characterStore, type CharacterStore } from '../state/character-store';
 import { flushPersistence } from '../state/persistence';
 import { recordActivity } from '../state/activity-order';
-import type { PartyProvider, RemoteDmEdit } from './provider';
+import type { PartyProvider, RemoteDmEdit, RemoteUndoRequest } from './provider';
 
 export const CHARACTER_GONE = 'The character is no longer in this campaign.';
 
@@ -78,6 +78,73 @@ export async function applyDmEdits(
       activityOrder: recordActivity(
         { ...now, characters },
         { scope: 'character', characterId: edit.characterId, eventId: result.event.id },
+      ),
+    });
+    applied = true;
+  }
+  if (applied && store === characterStore) await flushPersistence();
+  return out;
+}
+
+/**
+ * The owner's app carries out accepted undo requests (M58 T4), claiming each result before
+ * keeping it. A change that something later touched is never reversed: it reports blocked.
+ */
+export async function applyDmUndos(
+  provider: Pick<PartyProvider, 'recordDmUndoResult'>,
+  me: string,
+  requests: readonly RemoteUndoRequest[],
+  edits: readonly RemoteDmEdit[],
+  nameOf: (userId: string) => string,
+  store: CharacterStore = characterStore,
+): Promise<RemoteUndoRequest[]> {
+  const out = requests.map((request) => ({ ...request }));
+  let applied = false;
+  for (const request of out) {
+    if (request.ownerId !== me || !request.decision?.accepted || request.result) continue;
+    const characterId = edits.find((edit) => edit.id === request.editIds[0])?.characterId;
+    const eventId = `undo:${request.id}`;
+    const options = {
+      eventId,
+      realTime: request.decision.at || new Date().toISOString(),
+      dm: {
+        byId: request.decision.by,
+        by: nameOf(request.decision.by),
+        groupId: request.groupId,
+        ...(request.decision.reply ? { note: request.decision.reply } : {}),
+      },
+    };
+    const before = store.getState();
+    const record = characterId ? before.characters[characterId] : undefined;
+    if (record?.events.some((event) => event.id === eventId)) {
+      request.result = { status: 'undone', reason: '' };
+      await provider.recordDmUndoResult(request.id, 'undone', '').catch(() => false);
+      continue;
+    }
+    const state = characterId ? characterState(before, characterId) : undefined;
+    const preview =
+      state && record && !record.build.partyOwner
+        ? undoDmChanges(state, record.events, request.editIds, options)
+        : ({ result: 'blocked', reasons: [CHARACTER_GONE] } as const);
+    const status = preview.result === 'ok' ? 'undone' : 'blocked';
+    const reason = preview.result === 'ok' ? '' : preview.reasons.join(' · ');
+    if (!(await provider.recordDmUndoResult(request.id, status, reason))) continue;
+    request.result = { status, reason };
+    if (status !== 'undone' || !characterId) continue;
+    const now = store.getState();
+    const current = characterState(now, characterId);
+    const events = now.characters[characterId]?.events ?? [];
+    const result = current ? undoDmChanges(current, events, request.editIds, options) : preview;
+    if (result.result !== 'ok') continue;
+    const characters = {
+      ...now.characters,
+      [characterId]: { build: result.next.build, live: result.next.live, events: result.events },
+    };
+    store.setState({
+      characters,
+      activityOrder: recordActivity(
+        { ...now, characters },
+        { scope: 'character', characterId, eventId },
       ),
     });
     applied = true;

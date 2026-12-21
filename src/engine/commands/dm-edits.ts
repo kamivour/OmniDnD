@@ -3,7 +3,15 @@ import type { Registry } from '../registry';
 import type { LogEvent } from '../schema';
 import * as everything from './index';
 import * as journal from './journal';
-import { runCommand, type Command, type RunResult } from './runner';
+import { applyPatches } from 'immer';
+import {
+  appendEvent,
+  assertValid,
+  runCommand,
+  type Command,
+  type RunResult,
+  type UndoResult,
+} from './runner';
 
 /**
  * DM changes (M57, D288) travel as a command name and payload, so the owner's app runs them
@@ -79,4 +87,60 @@ export function runDmEdit(
   if (result.result === 'warn') return { result: 'blocked', reasons: result.reasons };
   if (result.result === 'ok' && edit.dm) result.event.dm = edit.dm;
   return result;
+}
+
+export const UNDO_CHANGED_SINCE = 'changed since';
+export const UNDO_TOO_OLD = 'the change is no longer in the log';
+export const UNDO_ALREADY = 'already undone';
+
+const overlaps = (a: readonly (string | number)[], b: readonly (string | number)[]) => {
+  const length = Math.min(a.length, b.length);
+  for (let index = 0; index < length; index += 1) if (a[index] !== b[index]) return false;
+  return true;
+};
+
+/**
+ * Reverses accepted DM changes (M58 T4, D291) with their original inverse patches, as one
+ * logged event. When any later change touched the same values, nothing is reversed.
+ */
+export function undoDmChanges(
+  state: CharacterState,
+  events: readonly LogEvent[],
+  editIds: readonly string[],
+  { eventId, realTime, dm }: { eventId: string; realTime: string; dm: NonNullable<LogEvent['dm']> },
+): UndoResult {
+  const wanted = new Set(editIds);
+  const targets = events.filter((event) => wanted.has(event.id) && event.dm);
+  if (targets.length !== wanted.size) return { result: 'blocked', reasons: [UNDO_TOO_OLD] };
+  if (targets.some((event) => event.undoneBy))
+    return { result: 'blocked', reasons: [UNDO_ALREADY] };
+  const first = events.findIndex((event) => wanted.has(event.id));
+  const touched = targets.flatMap((event) => event.patches.map((patch) => patch.path));
+  const later = events
+    .slice(first + 1)
+    .filter((event) => !wanted.has(event.id) && !event.undoneBy && event.command !== 'undo');
+  const changedSince = later.some((event) =>
+    event.patches.some((patch) => touched.some((path) => overlaps(path, patch.path))),
+  );
+  if (changedSince) return { result: 'blocked', reasons: [UNDO_CHANGED_SINCE] };
+
+  const inverse = targets.toReversed().flatMap((event) => event.inversePatches);
+  const forward = targets.flatMap((event) => event.patches);
+  const next = applyPatches({ build: state.build, live: state.live }, inverse);
+  assertValid('undoDmChange', next);
+  const event: LogEvent = {
+    id: eventId,
+    characterId: state.live.characterId,
+    realTime,
+    gameSeconds: state.live.clock.seconds,
+    command: 'undoDmChange',
+    text: `Undo DM change: ${targets.map((target) => target.text).join(' · ')}`,
+    patches: inverse,
+    inversePatches: forward,
+    dm,
+  };
+  const marked = events.map((entry) =>
+    wanted.has(entry.id) ? { ...entry, undoneBy: eventId } : entry,
+  );
+  return { result: 'ok', next: { ...state, ...next }, event, events: appendEvent(marked, event) };
 }

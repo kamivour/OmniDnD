@@ -707,6 +707,17 @@ test('a player gets DM changes, sees who made them and cannot undo them', async 
   await expect(
     log.getByRole('checkbox', { name: 'Pick Inspiration on', exact: true }),
   ).toBeDisabled();
+  // The DM accepts; the player's app undoes the change on its next sync.
+  server.undoDecisions.push({
+    request_id: server.undoRequests[0]!.id,
+    decided_by: friend,
+    accepted: true,
+    reply: 'Fair enough',
+    created_at: now,
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(log).toContainText('Undone after a request');
+  expect(server.undoResults).toMatchObject([{ status: 'undone', reason: '' }]);
   await page.keyboard.press('Escape');
   await notice.getByRole('button', { name: 'Seen', exact: true }).click();
   await expect(notice).toHaveCount(0);

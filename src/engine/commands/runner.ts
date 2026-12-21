@@ -209,7 +209,7 @@ export function appendEvent(
 }
 
 /** A command that leaves an invalid character is a bug in the command, not a user error. */
-function assertValid(name: string, { build, live }: CharacterData) {
+export function assertValid(name: string, { build, live }: CharacterData) {
   for (const [part, result] of [
     ['build', CharacterBuildSchema.safeParse(build)],
     ['live', LiveStateSchema.safeParse(live)],

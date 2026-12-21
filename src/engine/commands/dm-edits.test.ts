@@ -5,6 +5,8 @@ import {
   DM_JOURNAL_BLOCKED,
   JOURNAL_COMMANDS,
   runDmEdit,
+  undoDmChanges,
+  UNDO_CHANGED_SINCE,
   UNKNOWN_CHANGE,
 } from './dm-edits';
 import { DM_CHANGE_LAST, undo, VIEW_ONLY } from './runner';
@@ -63,5 +65,68 @@ describe('DM changes', () => {
     });
     expect(run('summonDragon', {})).toEqual({ result: 'blocked', reasons: [UNKNOWN_CHANGE] });
     expect(run('heal', { amount: 'lots' }).result).toBe('blocked');
+  });
+});
+
+describe('undoing accepted DM changes', () => {
+  const healed = () => {
+    const state = withLive(freshState, { hp: 5 });
+    const result = runDmEdit(
+      state,
+      { id: 'e1', command: 'heal', payload: { amount: 3 }, force: false, realTime, dm },
+      registry,
+    );
+    if (result.result !== 'ok') throw new Error('heal failed');
+    return { state: result.next, events: [result.event] };
+  };
+  const options = { eventId: 'undo-r1', realTime, dm: { ...dm, note: 'Fair' } };
+
+  it('reverses the change as one DM-tagged event and marks it undone', () => {
+    const { state, events } = healed();
+    const result = undoDmChanges(state, events, ['e1'], options);
+    expect(result.result).toBe('ok');
+    if (result.result !== 'ok') return;
+    expect(result.next.live.hp).toBe(5);
+    expect(result.event.dm?.note).toBe('Fair');
+    expect(result.events[0]?.undoneBy).toBe('undo-r1');
+    expect(undo(result.next, result.events, { eventId: 'u', realTime }).result).toBe('blocked');
+  });
+
+  it('refuses when a later change touched the same values, but not for other values', () => {
+    const { state, events } = healed();
+    const damage = runDmEdit(
+      state,
+      {
+        id: 'own-1',
+        command: 'applyDamage',
+        payload: { amount: 1 },
+        force: true,
+        realTime,
+      },
+      registry,
+    );
+    if (damage.result === 'ok') {
+      const after = [...events, damage.event];
+      expect(undoDmChanges(damage.next, after, ['e1'], options)).toEqual({
+        result: 'blocked',
+        reasons: [UNDO_CHANGED_SINCE],
+      });
+    } else throw new Error(damage.reasons.join());
+    const inspired = runDmEdit(
+      state,
+      {
+        id: 'own-2',
+        command: 'setInspiration',
+        payload: { inspired: true },
+        force: false,
+        realTime,
+      },
+      registry,
+    );
+    if (inspired.result !== 'ok') throw new Error('inspiration failed');
+    const result = undoDmChanges(inspired.next, [...events, inspired.event], ['e1'], options);
+    expect(result.result === 'ok' && [result.next.live.hp, result.next.live.inspiration]).toEqual([
+      5, 1,
+    ]);
   });
 });

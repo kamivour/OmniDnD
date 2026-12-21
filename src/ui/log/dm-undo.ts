@@ -36,7 +36,7 @@ export function undoStateText(state: UndoState): string | undefined {
     case 'rejected':
       return `Undo rejected${state.reply ? `: ${state.reply}` : ''}`;
     case 'undone':
-      return 'Undone at your request';
+      return 'Undone after a request';
     case 'blocked':
       return `Could not undo: ${state.reason}`;
   }
