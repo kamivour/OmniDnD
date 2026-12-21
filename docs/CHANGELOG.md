@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 00:21 — Combat around "I got hit" is done
+
+- M46 is finished: Took a hit, follow-ups, what effects change, and combat starting from a hit or initiative.
+- Please try the eight M46 items in the manual QA list, especially the resistance numbers and the 0 HP preview.
+- Checks pass.
+
 ## 2026-12-22 00:09 — Combat starts from a hit or initiative
 
 - Logging a hit outside combat now starts combat too. Untick **This starts a fight** for a trap or a fall.

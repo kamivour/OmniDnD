@@ -378,7 +378,7 @@ The [Compendium redesign](COMPENDIUM_REDESIGN.md) covers equipment facts, artwor
 
 ## M46 — Combat around "I got hit"
 
-Requested 2026-11-19. The [detailed design and mockups](COMBAT_HIT_DESIGN.md) are ready for owner review before implementation.
+Requested 2026-11-19. The owner approved the [design and mockups](COMBAT_HIT_DESIGN.md) on 2026-12-21; built 2026-12-22.
 
 Today Combat centers on a Start combat button, and damage is a bare number: `applyDamage` takes an amount and a critical flag, with no damage type. The new direction starts from what happened to the character, and the app works out what follows.
 

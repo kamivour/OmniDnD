@@ -432,6 +432,17 @@ Needs the same throwaway Supabase project with the M58 migration.
 - [ ] Blocked undo: after the player changes the same value again, do both sides see "Could not undo: changed since"?
 - [ ] Record: does nobody get a way to edit or delete requests, decisions or results?
 
+## M46 — Combat around "I got hit"
+
+- [ ] Took a hit at 375 px: is entering two damage types with a source quick, and is the preview easy to read before logging?
+- [ ] Rules: with fire resistance, do 5 + 6 fire log as 5 (added first, then halved)? Does immunity log 0 and leave HP alone?
+- [ ] Unticking a defense for one hit (a magic weapon against a nonmagical resistance): is it clear what changed?
+- [ ] At 0 HP, do a critical hit and massive damage show the right death save result before logging?
+- [ ] After a sourced hit, does the "After the hit from …" question feel helpful, not naggy? Is Dismiss easy to find?
+- [ ] Effects on you: are the "what it changes" lines short and correct for Bless-like bonuses and conditions?
+- [ ] Combat start: does a hit outside combat starting combat feel right, and is "This starts a fight" easy to untick for a trap?
+- [ ] Entering an initiative d20 on Combat: is the total right, and is leaving it blank obvious?
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.

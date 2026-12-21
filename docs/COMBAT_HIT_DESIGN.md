@@ -1,6 +1,6 @@
 # M46 combat design
 
-Open the [interactive mockup](mockups/combat-hit.html) or compare the [375 px preview](mockups/combat-hit-phone.png) and the [1440 px preview](mockups/combat-hit-desktop.png). M46 waits for owner review. The mockup uses a sample character and stores changes only until you close or reload it.
+Open the [interactive mockup](mockups/combat-hit.html) or compare the [375 px preview](mockups/combat-hit-phone.png) and the [1440 px preview](mockups/combat-hit-desktop.png). The owner approved this design on 2026-12-21. The mockup uses a sample character and stores changes only until you close or reload it.
 
 ## Log a hit
 

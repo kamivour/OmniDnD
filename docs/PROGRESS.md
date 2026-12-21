@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M46 Combat around "I got hit". M51 Conditions and effects is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** M46 T3 follow-ups, then Effects on me and Combat start. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** None open. M46 Combat around "I got hit" is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -70,7 +70,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M44 | Phone navigation and screen cleanup | 7 | done | Sheet in the phone bar, grouped More menu, hidden Game Clock, no empty Details button, compact spell filters, weightless magic containers; see [PLAN.md](PLAN.md) |
 | M42 | Recognizable icons and creation cards | 10 | done | Class, subclass, race and background use selection cards. Portraits, draft choices and campaign filters are preserved. |
 | M45 | Compendium | 5 | done | Browse and read spells, classes, subclasses, races, backgrounds and feats to plan characters; see [PLAN.md](PLAN.md) |
-| M46 | Combat around "I got hit" | 6 | doing | Log a hit with damage types; the app applies resistances and suggests saves and effects to confirm; design review first; see [PLAN.md](PLAN.md) |
+| M46 | Combat around "I got hit" | 6 | done | Log a hit with damage types; the app applies resistances and suggests saves and effects to confirm; design review first; see [PLAN.md](PLAN.md) |
 | M47 | Party character viewer | 5 | done | Inspect slots, gear, spells, features and companions in a compact read-only layout. Live account check pending. |
 | M48 | Verify character | 1 | done | Review saved stats, choices, spells and tracked resources on the Sheet. |
 | M49 | Character viewing links | 1 | done | Share an owned character from its Sheet or the Bench. Live migration pending. |
@@ -413,7 +413,7 @@ Follow [PLAN.md](PLAN.md#m46--combat-around-i-got-hit) after M45. Owner reviews 
 - [x] T3: Follow-up suggestions to confirm or dismiss
 - [x] T4: Effects on me with impact and end condition
 - [x] T5: Combat starts from a logged hit or initiative
-- [ ] T6: Verify at both widths
+- [x] T6: Verify at both widths
 
 ### M47 — Party character viewer
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M46 T6: full browser run at 375 and 1440 px; eight manual QA items for hits, follow-ups, effects and combat start.
 - 2026-12-22 — M46 T5: Took a hit outside combat starts combat (untick for traps); entering an initiative d20 on Combat or the HUD starts combat and shows the total.
 - 2026-12-22 — M46 T4: Effects on you lists what each effect changes (conditions with summaries, bonuses, defenses) next to how it ends; End and Undo update Home, Combat and Sheet.
 - 2026-12-21 — M46 T3: sourced hits queue a follow-up that survives reload; record a confirmed condition or dismiss it; focus moves there after logging.
