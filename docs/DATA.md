@@ -214,6 +214,7 @@ interface LiveState {
   combat?: {
     round: number;                                 // Start Turn advances it; the tracker's Next turn does when one runs
     turnActive: boolean;                           // between Start Turn and End Turn
+    initiative?: number;                           // M46: your rolled total, reference only
     economy: { actionUsed: boolean; bonusUsed: boolean; reactionUsed: boolean;
                movementUsed: number; objectInteractionUsed: boolean;
                dashCount?: number;                // extra movement allowances, removed at End Turn

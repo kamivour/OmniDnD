@@ -493,6 +493,8 @@ export const LiveStateSchema = z
         /** True between Start Turn and End Turn. */
         turnActive: z.boolean(),
         economy: EconomySchema,
+        /** Your initiative total, for reference; the app keeps no turn order (D42, M46). */
+        initiative: z.int().optional(),
       })
       .optional(),
     /** The ally/enemy tracker, present while one is running (D141). */

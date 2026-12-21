@@ -15,6 +15,7 @@ import {
   breakConcentrationIfIncapacitated,
   deadCheck,
   dropConcentration,
+  freshEconomy,
   info,
   isDead,
   minCheck,
@@ -44,6 +45,8 @@ export interface ApplyDamagePayload {
   source?: HitSource;
   /** Damage types whose defenses do not apply to this hit (a table ruling). */
   ignoreDefenses?: DamageType[];
+  /** The hit opens a fight: start combat in the same logged step (M46). */
+  startCombat?: boolean;
 }
 
 const AmountPayloadSchema = z.strictObject({ amount: z.number().max(Number.MAX_SAFE_INTEGER) });
@@ -70,6 +73,7 @@ const DamagePayloadSchema = z
       .refine((source) => source.id !== undefined || source.text !== undefined)
       .optional(),
     ignoreDefenses: z.array(DamageTypeSchema).optional(),
+    startCombat: z.boolean().optional(),
   })
   .refine((payload) => (payload.amount === undefined) !== (payload.parts === undefined));
 const DeathSavePayloadSchema = z.strictObject({
@@ -214,6 +218,10 @@ export const applyDamage: Command<ApplyDamagePayload> = {
     // HP-zero imports may omit unconscious; they still cannot keep concentration after damage.
     if (live.hp === 0 && live.concentration)
       notes.push(`concentration on ${dropConcentration(live, ctx.registry)} ended (0 HP)`);
+    if (parsed.startCombat && !live.combat && !isDead(live)) {
+      live.combat = { round: 0, turnActive: false, economy: freshEconomy() };
+      notes.push('combat started');
+    }
     const sourceName = hitSourceName(parsed.source, ctx.registry);
     if (sourceName && ctx.automation === 'assisted' && !isDead(live)) {
       live.hitFollowUps ??= [];

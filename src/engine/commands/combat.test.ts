@@ -6,6 +6,7 @@ import { applyDamage } from './hp';
 import { castSpell } from './spells';
 import { advanceTime } from './time';
 import { freshState, Session, withLive } from './test-utils';
+import { LiveStateSchema } from '../schema';
 
 const CUTTING_WORDS = 'feature.bard.cutting-words';
 const start = freshState.live.clock.seconds;
@@ -15,6 +16,44 @@ function inCombat() {
   session.run(startCombat, null);
   return session;
 }
+
+describe('starting combat from initiative or a hit (M46)', () => {
+  it('records your initiative total when you enter the d20', () => {
+    const session = new Session();
+    const bonus = session.sheet.initiative.value;
+    expect(session.run(startCombat, { roll: 15 })).toBe(
+      `Combat started; initiative ${15 + bonus} (rolled 15 +${bonus})`,
+    );
+    expect(session.live.combat).toMatchObject({ round: 0, initiative: 15 + bonus });
+    expect(LiveStateSchema.safeParse(session.live).success).toBe(true);
+    expect(session.run(startTurn, null)).toBe('Round 1: your turn');
+    session.undo();
+    session.undo();
+    expect(session.live.combat).toBeUndefined();
+    expect(session.run(startCombat, {})).toBe('Combat started');
+  });
+
+  it.each([{ roll: 0 }, { roll: 21 }, { roll: 2.5 }, { roll: 3, extra: 1 }, 'go'])(
+    'blocks a bad roll (%j)',
+    (payload) => {
+      expect(new Session().preview(startCombat, payload as never).result).toBe('blocked');
+    },
+  );
+
+  it('a logged hit can open combat in the same undoable step', () => {
+    const session = new Session();
+    expect(
+      session.run(applyDamage, { parts: [{ amount: 3, type: 'slashing' }], startCombat: true }),
+    ).toBe('Took 3 damage (HP 19 → 16); 3 slashing; combat started');
+    expect(session.live.combat).toMatchObject({ round: 0, turnActive: false });
+    session.undo();
+    expect(session.live.combat).toBeUndefined();
+    const fighting = inCombat();
+    fighting.run(startTurn, null);
+    fighting.run(applyDamage, { amount: 1, startCombat: true });
+    expect(fighting.live.combat).toMatchObject({ round: 1, turnActive: true });
+  });
+});
 
 describe('combat rounds', () => {
   it('round 0 until your first turn; each later turn moves the clock 6 s', () => {

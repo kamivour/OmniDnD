@@ -14,6 +14,7 @@ import { CONDITIONS } from '../../engine/rules2014';
 import { overridePath } from '../../engine/calc/value-overrides';
 import { HpAdjustmentBody, type HpKind } from '../components/HpControl';
 import { DeathSaveTracker } from '../health/DeathSaveTracker';
+import { CombatStart } from '../combat/CombatStart';
 import { StatBreakdown } from '../components/StatBreakdown';
 import { PipStepper } from '../components/PipStepper';
 import { OverrideMarker } from '../components/StatChip';
@@ -238,6 +239,14 @@ export function HudAdjustments({
           <p className="mt-3 text-xs text-text-muted">
             Edit noted overrides from Character Sheet Edit mode.
           </p>
+          {selection === 'initiative' && !live.combat && (
+            <CombatStart className="mt-4" returnFocusTo={anchor ?? undefined} onStarted={onClose} />
+          )}
+          {selection === 'initiative' && live.combat?.initiative !== undefined && (
+            <p className="mt-3 text-sm text-text">
+              This fight: initiative {live.combat.initiative}
+            </p>
+          )}
         </>
       )}
       {selection === 'status' && (

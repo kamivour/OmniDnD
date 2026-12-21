@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 00:09 — Combat starts from a hit or initiative
+
+- Logging a hit outside combat now starts combat too. Untick **This starts a fight** for a trap or a fall.
+- Combat and the desktop Initiative popup take your d20 roll. The app adds your bonus, starts combat and shows your initiative for the fight. The roll is optional.
+- Turn controls work as before, and Undo takes back the start.
+- Checks pass.
+
 ## 2026-12-22 00:02 — Effects show what they change
 
 - Each effect under **Effects on you** now lists what it changes: conditions with a short summary, bonuses such as +2 AC, and damage defenses.

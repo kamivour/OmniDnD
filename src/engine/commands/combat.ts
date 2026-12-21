@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { formatDuration } from '../clock';
 import { SECONDS_PER_ROUND } from '../rules2014';
 import type { LiveState } from '../schema';
@@ -58,12 +59,27 @@ export function finishTurn(live: Live, round: number): string[] {
  * No initiative or turn order (D42) unless the ally/enemy tracker runs the fight (D141). Round 0 means combat started but your first turn has not.
  * Each Start Turn after the first moves the clock one round; End Combat adds the last round.
  */
-export const startCombat: Command<null> = {
+const StartCombatSchema = z.union([
+  z.null(),
+  z.strictObject({ roll: z.int().min(1).max(20).optional() }),
+]);
+/** null, or the natural d20 you rolled for initiative (M46); the app adds your bonus. */
+export type StartCombatPayload = z.infer<typeof StartCombatSchema>;
+
+export const startCombat: Command<StartCombatPayload> = {
   name: 'startCombat',
-  check: ({ live }) => (live.combat ? [block('Already in combat')] : []),
-  apply: ({ live }) => {
+  check: ({ live }, payload) => {
+    if (!StartCombatSchema.safeParse(payload).success) return [block('Initiative roll is 1–20')];
+    return live.combat ? [block('Already in combat')] : [];
+  },
+  apply: ({ live }, payload, ctx) => {
+    const roll = StartCombatSchema.parse(payload)?.roll;
     live.combat = { round: 0, turnActive: false, economy: freshEconomy() };
-    return 'Combat started';
+    if (roll === undefined) return 'Combat started';
+    const bonus = ctx.sheet.initiative.value;
+    live.combat.initiative = roll + bonus;
+    const sign = bonus < 0 ? '−' : '+';
+    return `Combat started; initiative ${roll + bonus} (rolled ${roll} ${sign}${Math.abs(bonus)})`;
   },
 };
 

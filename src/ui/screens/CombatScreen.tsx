@@ -9,7 +9,6 @@ import {
   nextTurn,
   healthDetails,
   STANDARD_ACTIONS,
-  startCombat,
   startTurn,
   takeCombatAction,
   useEconomy,
@@ -34,6 +33,7 @@ import { OverrideMarker } from '../components/StatChip';
 import { CostBadge } from '../components/CostBadge';
 import { EconomyBar } from '../components/EconomyBar';
 import { HpButtons, HpPanel } from '../components/HpControl';
+import { CombatStart } from '../combat/CombatStart';
 import { PipRow } from '../components/PipRow';
 import { Preview } from '../components/Preview';
 import { SectionLabel } from '../components/SectionLabel';
@@ -313,8 +313,14 @@ export function CombatScreen() {
               <p className="font-display text-base text-text">No active combat</p>
             )}
             <p className="text-xs text-text-muted">
-              Initiative {signed(sheet.initiative.value)} · reference
-              <OverrideMarker override={sheet.initiative.override} />
+              {liveCombat?.initiative !== undefined ? (
+                <>Initiative {liveCombat.initiative} this fight</>
+              ) : (
+                <>
+                  Initiative {signed(sheet.initiative.value)} · reference
+                  <OverrideMarker override={sheet.initiative.override} />
+                </>
+              )}
             </p>
           </div>
           {liveCombat && state.live.encounter ? (
@@ -340,17 +346,12 @@ export function CombatScreen() {
               {liveCombat.turnActive ? 'End Turn' : 'Start Turn'}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() =>
-                run(startCombat, null, combatStatus.current ?? undefined, () => {
-                  restoreStatusFocus.current = true;
-                })
-              }
-              className="min-h-11 rounded-btn bg-accent px-4 font-semibold text-bg"
-            >
-              Start combat
-            </button>
+            <CombatStart
+              returnFocusTo={() => combatStatus.current}
+              onStarted={() => {
+                restoreStatusFocus.current = true;
+              }}
+            />
           )}
           {liveCombat && (
             <button

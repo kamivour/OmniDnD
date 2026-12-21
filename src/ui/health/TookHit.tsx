@@ -83,6 +83,7 @@ export function TookHitForm({ onLogged }: { onLogged: () => void }) {
   const nextKey = useRef(1);
   const [rows, setRows] = useState<HitRow[]>([{ key: 0, amount: '', type: '' }]);
   const [critical, setCritical] = useState(false);
+  const [fight, setFight] = useState(true);
   const [source, setSource] = useState('');
   const [ignore, setIgnore] = useState<DamageType[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +104,7 @@ export function TookHitForm({ onLogged }: { onLogged: () => void }) {
       ...(critical ? { critical } : {}),
       ...(spell ? { source: { id: spell } } : text ? { source: { text } } : {}),
       ...(ignore.length > 0 ? { ignoreDefenses: ignore } : {}),
+      ...(fight && !state.live.combat ? { startCombat: true } : {}),
     };
     const result = run(applyDamage, payload, container.current ?? undefined, onLogged);
     if (result.result === 'blocked') setError(result.reasons.join(' · '));
@@ -173,6 +175,17 @@ export function TookHitForm({ onLogged }: { onLogged: () => void }) {
         />
         Critical hit
       </label>
+      {!state.live.combat && (
+        <label className="flex min-h-11 items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            checked={fight}
+            onChange={(event) => setFight(event.target.checked)}
+            className="size-4 accent-(--omni-accent)"
+          />
+          This starts a fight (start combat)
+        </label>
+      )}
       <Field
         label="Source or note"
         htmlFor={`${id}-source`}

@@ -73,11 +73,38 @@ test('a typed hit applies recorded resistance and undoes as one entry', async ({
   await hitSheet(page).getByRole('button', { name: 'Log hit', exact: true }).click();
   await saved(page);
   await expect(opener).toBeFocused();
+  await expect(main(page)).toContainText('Took 1 damage (HP 11 → 10); combat started');
   await page.goto('/characters/the-fool/combat');
   await saved(page);
   await expect(
     main(page).getByRole('button', { name: 'Took a hit', exact: true }).filter({ visible: true }),
   ).toHaveCount(1);
+  // The hit opened the fight: the usual turn controls are ready.
+  await expect(page.getByRole('status', { name: 'Combat status' })).toContainText(
+    'Before your first turn',
+  );
+  await expect(main(page).getByRole('button', { name: 'Start Turn', exact: true })).toBeVisible();
+});
+
+test('entering an initiative roll starts combat with the total', async ({ page }) => {
+  await page.goto('/characters/the-fool/combat');
+  await saved(page);
+  const start = main(page).getByRole('form', { name: 'Start combat' });
+  await expect(start).toContainText('(+3 added)');
+  await start.getByLabel(/^Initiative d20/).fill('25');
+  await start.getByRole('button', { name: 'Start combat', exact: true }).click();
+  await expect(start.getByRole('alert')).toContainText('Initiative roll is 1–20');
+  await start.getByLabel(/^Initiative d20/).fill('14');
+  await start.getByRole('button', { name: 'Start combat', exact: true }).click();
+  await saved(page);
+  const status = page.getByRole('status', { name: 'Combat status' });
+  await expect(status).toContainText('Initiative 17 this fight');
+  await expect(status).toBeFocused();
+  await expect(main(page).getByRole('button', { name: 'Start Turn', exact: true })).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
+  await saved(page);
+  await expect(status).toContainText('No active combat');
 });
 
 test('a hit with a source asks for its condition, even after reload', async ({ page }, info) => {
