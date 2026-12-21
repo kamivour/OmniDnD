@@ -15,6 +15,7 @@ import type {
   RemoteEntity,
   SignInResult,
   SyncProvider,
+  MemberRole,
 } from './provider';
 
 const TABLE = 'sync_entities';
@@ -368,6 +369,18 @@ export class SupabaseProvider implements SyncProvider {
     await this.call('set_dm', { p_campaign: campaignId, p_user: userId });
   }
 
+  async appointCoDm(campaignId: string, userId: string) {
+    await this.call('appoint_co_dm', { p_campaign: campaignId, p_user: userId });
+  }
+
+  async removeCoDm(campaignId: string, userId: string) {
+    await this.call('remove_co_dm', { p_campaign: campaignId, p_user: userId });
+  }
+
+  async setDmCanEdit(campaignId: string, on: boolean) {
+    await this.call('set_dm_can_edit', { p_campaign: campaignId, p_on: on });
+  }
+
   /** Names and pictures of visible profiles; a server without the avatar column gives names only. */
   private async memberProfiles() {
     type Profile = { user_id: string; display_name: string; avatar?: string | null };
@@ -383,7 +396,8 @@ export class SupabaseProvider implements SyncProvider {
     const [campaigns, members, entities, names] = await Promise.all([
       this.client
         .from('shared_campaigns')
-        .select('id, owner_id, revision, changed_at, schema_version, payload')
+        // '*' so a server without dm_can_edit still answers.
+        .select('*')
         .returns<
           {
             id: string;
@@ -392,12 +406,13 @@ export class SupabaseProvider implements SyncProvider {
             changed_at: string;
             schema_version: number;
             payload: unknown;
+            dm_can_edit?: boolean | null;
           }[]
         >(),
       this.client
         .from('campaign_members')
         .select('campaign_id, user_id, role')
-        .returns<{ campaign_id: string; user_id: string; role: 'dm' | 'player' }[]>(),
+        .returns<{ campaign_id: string; user_id: string; role: MemberRole }[]>(),
       this.client
         .from('party_entities')
         .select(
@@ -429,6 +444,7 @@ export class SupabaseProvider implements SyncProvider {
         changedAt: isoTime(row.changed_at),
         schemaVersion: row.schema_version,
         payload: row.payload,
+        dmCanEdit: row.dm_can_edit ?? true,
       })),
       members: (members.data ?? []).map((row) => {
         const avatar = avatarOf.get(row.user_id);

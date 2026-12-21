@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { LogOut, UserMinus, Crown } from 'lucide-react';
+import { LogOut, UserMinus, Crown, Shield, ShieldOff } from 'lucide-react';
 import type { Campaign } from '../../engine/schema';
-import { membersOf, usePartyState } from '../../state/party-store';
+import { dmEditsOn, membersOf, usePartyState } from '../../state/party-store';
 import { autoSync, useAccountSession } from '../../sync/service';
 import { DmSeat } from './DmSeat';
 import { Avatar } from '../components/Avatar';
+
+const SEAT_LABELS = { dm: 'DM', co_dm: 'Co-DM', player: 'Player' } as const;
 
 const button =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-border px-3 text-sm hover:bg-surface-2 disabled:opacity-40';
@@ -17,6 +19,8 @@ export function PartySection({ campaign }: { campaign: Campaign }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState('');
+  // Shows the new DM-edits choice at once while the server call and sync run.
+  const [editsChoice, setEditsChoice] = useState<boolean | null>(null);
   const members = membersOf(party.members, campaign.id);
   const me = members.find((member) => member.userId === account?.id);
   const isDm = me?.role === 'dm';
@@ -67,6 +71,34 @@ export function PartySection({ campaign }: { campaign: Campaign }) {
             Players can ask to join with this ID. Invite links are under Share on the campaign card.
           </p>
           <DmSeat campaignId={campaign.id} />
+          <p className="text-xs text-text-muted">
+            Co-DMs can view the DM overview and change party characters. Only the DM manages
+            settings, members and join requests.
+          </p>
+          {isDm ? (
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={editsChoice ?? dmEditsOn(party, campaign.id)}
+                disabled={busy}
+                onChange={(event) => {
+                  const on = event.target.checked;
+                  setEditsChoice(on);
+                  void act(async () => provider?.setDmCanEdit(campaign.id, on)).finally(() =>
+                    setEditsChoice(null),
+                  );
+                }}
+              />
+              DM and co-DMs can change members&apos; characters
+            </label>
+          ) : (
+            <p className="text-xs text-text-muted">
+              {dmEditsOn(party, campaign.id)
+                ? 'The DM and co-DMs can change your character here. Every change is recorded.'
+                : 'The DM has turned off DM changes to characters.'}
+            </p>
+          )}
           <ul className="flex flex-col gap-2" aria-label="Members">
             {members.map((member) => {
               const self = member.userId === account?.id;
@@ -84,8 +116,47 @@ export function PartySection({ campaign }: { campaign: Campaign }) {
                     </span>
                   </span>
                   <span className="rounded-btn bg-surface-2 px-2 py-0.5 text-xs text-text-muted">
-                    {member.role === 'dm' ? 'DM' : 'Player'}
+                    {SEAT_LABELS[member.role]}
                   </span>
+                  {isDm && !self && member.role !== 'dm' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className={button}
+                      aria-label={
+                        member.role === 'co_dm'
+                          ? `Remove ${label} as co-DM`
+                          : `Make ${label} a co-DM`
+                      }
+                      onClick={() =>
+                        act(async () =>
+                          member.role === 'co_dm'
+                            ? provider?.removeCoDm(campaign.id, member.userId)
+                            : provider?.appointCoDm(campaign.id, member.userId),
+                        )
+                      }
+                    >
+                      {member.role === 'co_dm' ? (
+                        <ShieldOff size={16} aria-hidden />
+                      ) : (
+                        <Shield size={16} aria-hidden />
+                      )}
+                      {member.role === 'co_dm' ? 'Remove co-DM' : 'Make co-DM'}
+                    </button>
+                  )}
+                  {self && member.role === 'co_dm' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className={button}
+                      onClick={() =>
+                        act(async () => provider?.removeCoDm(campaign.id, member.userId))
+                      }
+                    >
+                      <ShieldOff size={16} aria-hidden />
+                      Step down as co-DM
+                    </button>
+                  )}
                   {manages && !self && member.role !== 'dm' && (
                     <button
                       type="button"

@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { characterStore } from '../../state/character-store';
 import { copyToCampaign, moveToCampaign } from '../../engine/commands/party';
 import { useManagement } from '../commands/useManagement';
+import { dmEditsOn, usePartyState } from '../../state/party-store';
 
 const button =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-border px-4 text-sm hover:bg-surface-2 disabled:opacity-40';
@@ -22,6 +23,7 @@ export function BringCharacter({
   onDone?: () => void;
 }) {
   const navigate = useNavigate();
+  const party = usePartyState();
   const state = useStore(characterStore);
   const { run, pending, confirmation } = useManagement();
   const campaign = state.campaigns[campaignId]!;
@@ -54,6 +56,11 @@ export function BringCharacter({
         Copy leaves your original where it is. Move takes the character, with its history, out of
         its current campaign.{campaign.shared ? ' Members see only what you bring.' : ''}
       </p>
+      {campaign.shared && dmEditsOn(party, campaignId) && (
+        <p className="text-text-muted">
+          The DM and co-DMs can change this character. Every change is recorded.
+        </p>
+      )}
       {already.length > 0 && (
         <p className="text-text-muted">
           Already here: {already.map((r) => r.build.name).join(', ')}.

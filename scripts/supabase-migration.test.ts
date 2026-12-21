@@ -351,3 +351,78 @@ it('publishes detached character links and restricts lookup, updates and revocat
   await expect(read(initial.token)).resolves.toBeNull();
   expect((await publish()).token).not.toBe(initial.token);
 });
+
+it('lets the DM appoint co-DMs who edit characters but never manage the campaign', async () => {
+  await asUser(owner);
+  await db.query("select public.share_campaign('codm', 'dm', 1, now(), $1::jsonb)", [
+    JSON.stringify({ name: 'Co-DM table' }),
+  ]);
+  const code = (await db.query<{ code: string }>("select public.create_invite('codm') as code"))
+    .rows[0]!.code;
+  await asUser(player);
+  await db.query('select public.join_campaign($1, $2)', [code, 'player']);
+  const role = async (user: string) =>
+    (
+      await db.query<{ role: string }>(
+        "select role from public.campaign_members where campaign_id = 'codm' and user_id = $1",
+        [user],
+      )
+    ).rows[0]?.role;
+  const flag = async (fn: string) =>
+    (await db.query<{ v: boolean }>(`select public.${fn}('codm') as v`)).rows[0]!.v;
+
+  await expect(db.query("select public.appoint_co_dm('codm', $1)", [player])).rejects.toThrow(
+    'Only the DM can appoint co-DMs',
+  );
+  expect(await flag('is_campaign_dm')).toBe(false);
+
+  await asUser(owner);
+  await expect(db.query("select public.appoint_co_dm('codm', $1)", [declined])).rejects.toThrow(
+    'not a player in this campaign',
+  );
+  await db.query("select public.appoint_co_dm('codm', $1)", [player]);
+  expect(await role(player)).toBe('co_dm');
+
+  await asUser(player);
+  expect(await flag('is_campaign_dm')).toBe(true);
+  expect(await flag('can_edit_campaign')).toBe(false);
+  await expect(db.query("select public.remove_member('codm', $1)", [owner])).rejects.toThrow(
+    'Only the owner or the DM',
+  );
+  await expect(db.query("select public.set_dm('codm', $1)", [player])).rejects.toThrow(
+    'Only the owner or the DM',
+  );
+  await expect(db.query("select public.create_invite('codm')")).rejects.toThrow();
+  // A co-DM steps down on their own.
+  await db.query("select public.remove_co_dm('codm', $1)", [player]);
+  expect(await role(player)).toBe('player');
+
+  await asUser(owner);
+  await db.query("select public.appoint_co_dm('codm', $1)", [player]);
+  await db.query("select public.remove_co_dm('codm', $1)", [player]);
+  expect(await role(player)).toBe('player');
+  await asUser(player);
+  await expect(db.query("select public.remove_co_dm('codm', $1)", [owner])).rejects.toThrow(
+    'Only the DM can remove a co-DM',
+  );
+});
+
+it('starts with DM edits on, and only the DM turns them off', async () => {
+  const value = async () =>
+    (
+      await db.query<{ v: boolean }>(
+        "select dm_can_edit as v from public.shared_campaigns where id = 'codm'",
+      )
+    ).rows[0]!.v;
+  await asUser(owner);
+  expect(await value()).toBe(true);
+  await asUser(player);
+  await expect(db.query("select public.set_dm_can_edit('codm', false)")).rejects.toThrow(
+    'Only the DM',
+  );
+  await asUser(owner);
+  await db.query("select public.set_dm_can_edit('codm', false)");
+  expect(await value()).toBe(false);
+  await db.query("select public.set_dm_can_edit('codm', true)");
+  expect(await value()).toBe(true);
+});

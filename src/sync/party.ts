@@ -111,7 +111,8 @@ export function planParty(input: PartyInput): PartyPlan {
     const canEdit = mine.role === 'dm' || (remote.ownerId === me && !hasDm);
     let local = campaigns[remote.id];
     const remoteFp = fingerprint(remote.payload);
-    const own = { role: mine.role, shared: true } as const;
+    // A co-DM keeps a player's campaign record; their extra rights come from the member list.
+    const own = { role: mine.role === 'dm' ? 'dm' : 'player', shared: true } as const;
 
     // Starter IDs repeat across devices. Joining must not publish an unrelated private table.
     if (local && !local.shared && remote.ownerId !== me) {

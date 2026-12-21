@@ -14,6 +14,7 @@ import type {
   RemoteSharedCampaign,
   SignInResult,
   SyncProvider,
+  MemberRole,
 } from './provider';
 
 /**
@@ -33,7 +34,7 @@ export class MemoryCloud {
 
   /** Shared campaigns, members, invites and party characters (M24), with the same rules as the SQL. */
   readonly shared = new Map<string, RemoteSharedCampaign>();
-  readonly members: { campaignId: string; userId: string; role: 'dm' | 'player' }[] = [];
+  readonly members: { campaignId: string; userId: string; role: MemberRole }[] = [];
   readonly invites: { code: string; campaignId: string; expired: boolean; revoked: boolean }[] = [];
   readonly party = new Map<string, RemotePartyEntity>();
   readonly partyListeners = new Set<() => void>();
@@ -209,6 +210,7 @@ export class MemoryProvider implements SyncProvider {
       changedAt: campaign.changedAt,
       schemaVersion: campaign.schemaVersion,
       payload: structuredClone(campaign.payload),
+      dmCanEdit: true,
     });
     this.cloud.members.push({ campaignId: campaign.id, userId: me, role: campaign.role });
     this.cloud.notifyParty();
@@ -388,6 +390,35 @@ export class MemoryProvider implements SyncProvider {
     for (const m of this.cloud.members)
       if (m.campaignId === campaignId && m.role === 'dm') m.role = 'player';
     target.role = 'dm';
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  appointCoDm(campaignId: string, userId: string) {
+    if (this.member(campaignId)?.role !== 'dm')
+      return Promise.reject(new Error('Only the DM can appoint co-DMs'));
+    const target = this.member(campaignId, userId);
+    if (target?.role !== 'player')
+      return Promise.reject(new Error('That person is not a player in this campaign'));
+    target.role = 'co_dm';
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  removeCoDm(campaignId: string, userId: string) {
+    if (userId !== this.require().id && this.member(campaignId)?.role !== 'dm')
+      return Promise.reject(new Error('Only the DM can remove a co-DM'));
+    const target = this.member(campaignId, userId);
+    if (target?.role === 'co_dm') target.role = 'player';
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  setDmCanEdit(campaignId: string, on: boolean) {
+    if (this.member(campaignId)?.role !== 'dm')
+      return Promise.reject(new Error('Only the DM can change who edits characters'));
+    const shared = this.cloud.shared.get(campaignId);
+    if (shared) shared.dmCanEdit = on;
     this.cloud.notifyParty();
     return Promise.resolve();
   }

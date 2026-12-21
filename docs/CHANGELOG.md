@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:06 — Co-DMs and the DM changes switch
+
+- In a shared campaign's Party section, the DM can make a player a co-DM or remove them. A co-DM can step down on their own. Co-DMs see the DM overview but cannot manage the campaign.
+- A new switch, on by default, lets the DM decide whether the DM and co-DMs may change members' characters. Players see a short notice about it on the Party section and when bringing a character.
+- Changing characters as the DM comes next.
+- Checks pass. The live check with real accounts still needs a throwaway Supabase project.
+
 ## 2026-12-21 20:59 — Backstory, Wishlist and Inspiration count finished
 
 - Backstory, Wishlist and the Inspiration count are checked on phone and desktop widths.

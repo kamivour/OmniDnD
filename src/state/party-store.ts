@@ -9,6 +9,8 @@ export interface PartyState {
   error: string;
   requests: JoinRequest[];
   owners: Record<string, string>;
+  /** Campaign id to whether the DM and co-DMs may change members' characters. */
+  dmCanEdit: Record<string, boolean>;
 }
 
 export const partyStore = createStore<PartyState>(() => ({
@@ -16,16 +18,38 @@ export const partyStore = createStore<PartyState>(() => ({
   error: '',
   requests: [],
   owners: {},
+  dmCanEdit: {},
 }));
 
 export const usePartyState = (): PartyState =>
   useSyncExternalStore(partyStore.subscribe, partyStore.getState);
 
-/** Members of one campaign, DM first. */
+const SEAT_ORDER = { dm: 0, co_dm: 1, player: 2 } as const;
+
+/** Members of one campaign: DM, then co-DMs, then players. */
 export function membersOf(members: readonly RemoteMember[], campaignId: string): RemoteMember[] {
   return members
     .filter((member) => member.campaignId === campaignId)
-    .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'dm' ? -1 : 1));
+    .sort((a, b) => SEAT_ORDER[a.role] - SEAT_ORDER[b.role] || a.name.localeCompare(b.name));
+}
+
+/** True for the DM and co-DMs of a campaign (D289). */
+export function isCampaignDm(
+  members: readonly RemoteMember[],
+  campaignId: string,
+  userId: string | undefined,
+): boolean {
+  return members.some(
+    (member) =>
+      member.campaignId === campaignId &&
+      member.userId === userId &&
+      (member.role === 'dm' || member.role === 'co_dm'),
+  );
+}
+
+/** DM edits are on unless the DM turned them off (D288). */
+export function dmEditsOn(state: Pick<PartyState, 'dmCanEdit'>, campaignId: string): boolean {
+  return state.dmCanEdit[campaignId] ?? true;
 }
 
 /** "DM: name" or "DM seat: empty" for a shared campaign; undefined before members load. */

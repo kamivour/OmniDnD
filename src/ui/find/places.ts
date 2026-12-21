@@ -53,6 +53,18 @@ export function campaignPlaces(campaignId: string): FindEntry[] {
         anchor: 'dm-seat',
       },
     },
+    {
+      id: 'go.co-dm',
+      group: 'go',
+      title: 'Co-DMs',
+      detail: 'Campaign settings → Party: make or remove a co-DM',
+      synonyms: ['co dm', 'assistant dm', 'second dm', 'step down as co-dm', 'dm helper'],
+      target: {
+        kind: 'go',
+        path: `/campaigns/${encodeURIComponent(campaignId)}/settings`,
+        anchor: 'party',
+      },
+    },
   ];
 }
 

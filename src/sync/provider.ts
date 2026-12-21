@@ -79,12 +79,17 @@ export interface RemoteSharedCampaign {
   changedAt: string;
   schemaVersion: number;
   payload: unknown;
+  /** DM and co-DMs may change members' characters (D288). Missing on older servers: treat as on. */
+  dmCanEdit?: boolean;
 }
+
+/** A seat in a shared campaign. Co-DMs edit characters but never manage the campaign (D289). */
+export type MemberRole = 'dm' | 'co_dm' | 'player';
 
 export interface RemoteMember {
   campaignId: string;
   userId: string;
-  role: 'dm' | 'player';
+  role: MemberRole;
   /** Display name; empty when the member has not chosen one. */
   name: string;
   /** Small JPEG data URL; missing when the member has no picture. */
@@ -155,6 +160,12 @@ export interface PartyProvider {
   leaveCampaign(campaignId: string): Promise<void>;
   removeMember(campaignId: string, userId: string): Promise<void>;
   setDm(campaignId: string, userId: string): Promise<void>;
+  /** DM only: make a player a co-DM. */
+  appointCoDm(campaignId: string, userId: string): Promise<void>;
+  /** DM removes a co-DM, or a co-DM steps down; they become a player. */
+  removeCoDm(campaignId: string, userId: string): Promise<void>;
+  /** DM turns DM edits of members' characters on or off. */
+  setDmCanEdit(campaignId: string, on: boolean): Promise<void>;
   pullParty(): Promise<PartySnapshot>;
   /** Write the campaign record (DM, or owner while nobody is DM). */
   pushSharedCampaign(campaign: {

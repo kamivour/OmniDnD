@@ -16,7 +16,7 @@ const StateSchema = z.object({
     z.object({
       campaignId: z.string(),
       userId: z.string(),
-      role: z.enum(['dm', 'player']),
+      role: z.enum(['dm', 'co_dm', 'player']),
       name: z.string(),
       avatar: z.string().optional(),
     }),
@@ -104,6 +104,7 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
     error: '',
     requests,
     owners: Object.fromEntries(snapshot.campaigns.map((c) => [c.id, c.ownerId])),
+    dmCanEdit: Object.fromEntries(snapshot.campaigns.map((c) => [c.id, c.dmCanEdit ?? true])),
   });
   return {
     uploaded: plan.pushEntities.length + plan.pushCampaigns.length,

@@ -28,7 +28,8 @@ async function backend(
   let published: ExportFile | null = null;
   const partyWrites: unknown[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
-  const friendRole = !host && dmTaken ? 'dm' : 'player';
+  let friendRole = !host && dmTaken ? 'dm' : 'player';
+  let dmCanEdit = true;
   const decisions: { user: string; approve: boolean }[] = [];
   const requests = host
     ? [owner, friend].map((user, index) => ({
@@ -113,6 +114,15 @@ async function backend(
     } else if (path.endsWith('/rpc/claim_dm')) {
       myRole = 'dm';
       data = null;
+    } else if (path.endsWith('/rpc/appoint_co_dm')) {
+      friendRole = 'co_dm';
+      data = null;
+    } else if (path.endsWith('/rpc/remove_co_dm')) {
+      friendRole = 'player';
+      data = null;
+    } else if (path.endsWith('/rpc/set_dm_can_edit')) {
+      dmCanEdit = body?.p_on === true;
+      data = null;
     } else if (path.endsWith('/rpc/release_dm')) {
       myRole = 'player';
       data = null;
@@ -126,6 +136,7 @@ async function backend(
               changed_at: now,
               schema_version: 1,
               payload: campaign,
+              dm_can_edit: dmCanEdit,
             },
           ]
         : [];
@@ -479,6 +490,26 @@ test('a member joins into an empty DM seat, steps down and takes it back', async
   await page.screenshot({ path: test.info().outputPath('dm-seat.png'), fullPage: true });
   await seat.getByRole('button', { name: 'Take DM seat', exact: true }).click();
   await expect(seat).toContainText('DM: Me Player (you)');
+});
+
+test('the DM appoints a co-DM and turns DM changes off', async ({ page }) => {
+  await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/campaigns/shared-test/settings');
+  const members = page.getByRole('list', { name: 'Members', exact: true });
+  await members.getByRole('button', { name: 'Make Friend a co-DM', exact: true }).click();
+  await expect(
+    members.getByRole('button', { name: 'Remove Friend as co-DM', exact: true }),
+  ).toBeVisible();
+  const toggle = page.getByRole('checkbox', {
+    name: "DM and co-DMs can change members' characters",
+  });
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(toggle).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('co-dm.png'), fullPage: true });
 });
 
 test('an account without a display name must choose a free one', async ({ page }) => {

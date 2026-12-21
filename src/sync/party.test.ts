@@ -299,6 +299,39 @@ describe('party rules in the memory cloud', () => {
     await expect(ana.provider.setDm(CAMPAIGN, ana.account.id)).rejects.toThrow();
   });
 
+  it('a co-DM keeps a player record, cannot manage the campaign, and can step down', async () => {
+    const { cloud, dm, ana } = await party();
+    await expect(ana.provider.appointCoDm(CAMPAIGN, ana.account.id)).rejects.toThrow(
+      'Only the DM can appoint co-DMs',
+    );
+    await dm.provider.appointCoDm(CAMPAIGN, ana.account.id);
+    expect(cloud.members.find((m) => m.userId === ana.account.id)?.role).toBe('co_dm');
+    await ana.sync();
+    expect(ana.state.campaigns[CAMPAIGN]?.role).toBe('player');
+    ana.state.campaigns[CAMPAIGN] = { ...ana.state.campaigns[CAMPAIGN]!, name: 'Co-DM rename' };
+    expect((await ana.sync()).pushCampaigns).toEqual([]);
+    await expect(ana.provider.createInvite(CAMPAIGN)).rejects.toThrow();
+    await expect(ana.provider.removeMember(CAMPAIGN, dm.account.id)).rejects.toThrow();
+    await expect(ana.provider.setDm(CAMPAIGN, ana.account.id)).rejects.toThrow();
+    await ana.provider.removeCoDm(CAMPAIGN, ana.account.id);
+    expect(cloud.members.find((m) => m.userId === ana.account.id)?.role).toBe('player');
+    await dm.provider.appointCoDm(CAMPAIGN, ana.account.id);
+    await dm.provider.removeCoDm(CAMPAIGN, ana.account.id);
+    expect(cloud.members.find((m) => m.userId === ana.account.id)?.role).toBe('player');
+  });
+
+  it('starts with DM edits on, and only the DM turns them off', async () => {
+    const { dm, ana } = await party();
+    const flag = async () =>
+      (await ana.provider.pullParty()).campaigns.find((c) => c.id === CAMPAIGN)?.dmCanEdit;
+    expect(await flag()).toBe(true);
+    await expect(ana.provider.setDmCanEdit(CAMPAIGN, false)).rejects.toThrow(
+      'Only the DM can change who edits characters',
+    );
+    await dm.provider.setDmCanEdit(CAMPAIGN, false);
+    expect(await flag()).toBe(false);
+  });
+
   it('keeps exactly one DM after a handover', async () => {
     const { cloud, dm, ana } = await party();
     await dm.provider.setDm(CAMPAIGN, ana.account.id);

@@ -5,7 +5,8 @@ import { useStore } from 'zustand';
 import { registry } from '../../data/registry';
 import { computeSheet } from '../../engine/calc/sheet';
 import { characterState, characterStore, type CharacterRecord } from '../../state/character-store';
-import { membersOf, usePartyState } from '../../state/party-store';
+import { isCampaignDm, membersOf, usePartyState } from '../../state/party-store';
+import { useAccountSession } from '../../sync/service';
 import { CharacterPortrait } from '../components/CharacterPortrait';
 import { HpBar } from '../components/HpBar';
 import { useCampaign } from '../hooks/useCampaign';
@@ -19,10 +20,13 @@ import { DmSeat } from './DmSeat';
 /** One card per party character: the numbers a table asks for. Read only. */
 export function PartyScreen() {
   const campaign = useCampaign();
-  const isDm = campaign?.role === 'dm';
+  const { account } = useAccountSession();
+  const { members } = usePartyState();
+  // Co-DMs see the DM overview too (D289).
+  const isDm =
+    campaign?.role === 'dm' || (!!campaign && isCampaignDm(members, campaign.id, account?.id));
   useTourAutostart(isDm ? 'party-dm' : 'party', !!campaign);
   const state = useStore(characterStore);
-  const { members } = usePartyState();
   const [adding, setAdding] = useState(false);
   if (!campaign) return <PlaceholderScreen title="Campaign not found" />;
   const here = membersOf(members, campaign.id);
