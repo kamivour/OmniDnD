@@ -399,6 +399,15 @@ Use two test accounts on a phone and a desktop, after running the three new migr
 - [ ] Open a monster stat block. Judge whether the underlined effects feel right and not too many.
 - [ ] Inside a campaign with books filtered, check effects still show and link.
 
+## M56 — Backstory, Wishlist and Inspiration count
+
+- [ ] Story step: on a phone, does the optional Story step feel quick to skip, and do the prompts help when you do want to write?
+- [ ] Backstory screen: does a long backstory with headings and lists read comfortably at 375 px and on desktop?
+- [ ] Sheet: does the two-line backstory preview in the Identity card look tidy, and is Read more easy to find?
+- [ ] Wishlist: is adding a note, tagging it and ticking it off fast enough to do mid-session?
+- [ ] Party privacy: are you comfortable that party members see your backstory, traits and Wishlist, while notes, quests and session notes stay private?
+- [ ] Inspiration stacks: with the house rule on, does the − / + counter read clearly, and does the 2014 checkbox return when it is off?
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.

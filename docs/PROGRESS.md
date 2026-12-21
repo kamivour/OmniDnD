@@ -80,7 +80,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M53 | Ambient mixer | 8 | todo | Later, after the user's go-ahead |
 | M54 | Scene board and TV view | 8 | todo | Later, after the user's go-ahead |
 | M55 | Phones join the map | 8 | todo | Later, after the user's go-ahead |
-| M56 | Backstory, Wishlist and Inspiration count | 5 | todo | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
+| M56 | Backstory, Wishlist and Inspiration count | 5 | done | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
 | M57 | DM edits party characters | 7 | todo | DM and co-DMs change party characters; every change is recorded and nobody can edit the record; see [PLAN.md](PLAN.md) |
 | M58 | Undo requests for DM changes | 7 | todo | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
@@ -459,7 +459,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T3: Sheet link and print page
 - [x] T4: Wishlist
 - [x] T5: Inspiration count as a campaign house rule
-- [ ] T6: Verify at both widths
+- [x] T6: Verify at both widths
 
 ### M57 — DM edits party characters
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M56 T6: full browser run at phone and desktop widths passes; manual QA list for the backstory, wishlist and Inspiration count added.
 - 2026-12-21 — M56 T5: Inspiration becomes a count; campaign option Inspiration stacks with optional cap; Sheet shows a − / + counter; party overview shows the number.
 - 2026-12-21 — M56 T4: Wishlist screen (text, tag, done, edit, remove); Plan this adds linked lines; old plans move over; party copies share story and wishlist only.
 - 2026-12-21 — M56 T3: Sheet identity card previews the backstory with Read more or Add backstory; party reader links to it; print adds an optional Backstory page.

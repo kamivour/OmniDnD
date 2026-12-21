@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:59 — Backstory, Wishlist and Inspiration count finished
+
+- Backstory, Wishlist and the Inspiration count are checked on phone and desktop widths.
+- Manual QA has six M56 items to try by hand: the Story step, the Sheet preview, the Wishlist and a stacking campaign.
+- Next: the DM and co-DMs can change party characters (M57).
+- Checks pass.
+
 ## 2026-12-21 20:42 — Inspiration can stack as a house rule
 
 - Campaign settings has a new optional rule, Inspiration stacks, with an optional cap. It is off by default, which keeps the 2014 rule: you have Inspiration or you do not.
