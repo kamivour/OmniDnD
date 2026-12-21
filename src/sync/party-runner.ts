@@ -105,12 +105,13 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   const members: RemoteMember[] = plan.members;
   await database.settings.put(storedRecord(SETTING, { synced: plan.synced, members }));
   // DM changes (M57): the owner's app applies waiting ones; everyone keeps the history.
-  let dmEdits = partyStore.getState().dmEdits;
+  let { dmEdits, dmUndos } = partyStore.getState();
   let error = '';
   try {
     const nameOf = (userId: string) =>
       members.find((member) => member.userId === userId)?.name || 'The DM';
     dmEdits = await applyDmEdits(provider, account.id, await provider.pullDmEdits(), nameOf);
+    dmUndos = await provider.pullDmUndos();
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause);
   }
@@ -118,6 +119,7 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
     members,
     error,
     dmEdits,
+    dmUndos,
     requests,
     owners: Object.fromEntries(snapshot.campaigns.map((c) => [c.id, c.ownerId])),
     dmCanEdit: Object.fromEntries(snapshot.campaigns.map((c) => [c.id, c.dmCanEdit ?? true])),

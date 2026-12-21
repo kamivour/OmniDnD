@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createStore } from 'zustand/vanilla';
-import type { RemoteMember, JoinRequest, RemoteDmEdit } from '../sync/provider';
+import type { RemoteMember, JoinRequest, RemoteDmEdit, RemoteUndoRequest } from '../sync/provider';
 
 /** Members of the shared campaigns this device knows, kept from the last party sync. */
 export interface PartyState {
@@ -13,6 +13,8 @@ export interface PartyState {
   dmCanEdit: Record<string, boolean>;
   /** DM changes this account may read, oldest first, with their results (M57). */
   dmEdits: RemoteDmEdit[];
+  /** Undo requests for DM changes, oldest first (M58). */
+  dmUndos: RemoteUndoRequest[];
 }
 
 export const partyStore = createStore<PartyState>(() => ({
@@ -22,6 +24,7 @@ export const partyStore = createStore<PartyState>(() => ({
   owners: {},
   dmCanEdit: {},
   dmEdits: [],
+  dmUndos: [],
 }));
 
 export const usePartyState = (): PartyState =>

@@ -30,6 +30,9 @@ async function backend(
   const dmSends: Record<string, unknown>[] = [];
   const dmQueue: Record<string, unknown>[] = [];
   const dmResults: Record<string, unknown>[] = [];
+  const undoRequests: Record<string, unknown>[] = [];
+  const undoDecisions: Record<string, unknown>[] = [];
+  const undoResults: Record<string, unknown>[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
   let friendRole = !host && dmTaken ? 'dm' : 'player';
   let dmCanEdit = true;
@@ -126,6 +129,31 @@ async function backend(
     } else if (path.endsWith('/rpc/send_dm_edits')) {
       dmSends.push(body as Record<string, unknown>);
       data = null;
+    } else if (path.endsWith('/rpc/request_dm_undo')) {
+      undoRequests.push({
+        id: body?.p_id,
+        campaign_id: body?.p_campaign,
+        owner_id: me,
+        group_id: 'g1',
+        edit_ids: body?.p_edits,
+        reason: body?.p_reason,
+        created_at: now,
+      });
+      data = null;
+    } else if (path.endsWith('/rpc/decide_dm_undo')) {
+      undoDecisions.push({
+        request_id: body?.p_request,
+        decided_by: me,
+        accepted: body?.p_accept,
+        reply: body?.p_reply,
+        created_at: now,
+      });
+      data = null;
+    } else if (path.endsWith('/dm_undo_requests')) data = undoRequests;
+    else if (path.endsWith('/dm_undo_decisions')) data = undoDecisions;
+    else if (path.endsWith('/dm_undo_results')) {
+      if (request.method() === 'POST') undoResults.push(...(Array.isArray(body) ? body : [body]));
+      data = request.method() === 'POST' ? null : undoResults;
     } else if (path.endsWith('/dm_edits')) data = dmQueue;
     else if (path.endsWith('/dm_edit_results')) {
       if (request.method() === 'POST') dmResults.push(...(Array.isArray(body) ? body : [body]));
@@ -239,6 +267,9 @@ async function backend(
     dmSends,
     dmQueue,
     dmResults,
+    undoRequests,
+    undoDecisions,
+    undoResults,
     updateWand: (charges?: number) => {
       friendWand = charges;
       friendRevision++;
@@ -643,6 +674,16 @@ test('a player gets DM changes, sees who made them and cannot undo them', async 
   const log = page.getByRole('dialog', { name: 'Character log', exact: true });
   await log.getByRole('button', { name: 'From DM (1)', exact: true }).click();
   await expect(log.getByRole('list', { name: 'Changes from the DM' })).toContainText('By Friend');
+  await log.getByRole('checkbox', { name: 'Pick Inspiration on', exact: true }).check();
+  await log.getByLabel('Reason for the DM').fill('I already used it last session');
+  await log.getByRole('button', { name: 'Ask to undo (1)', exact: true }).click();
+  await expect(log).toContainText('Undo requested');
+  expect(server.undoRequests).toMatchObject([
+    { edit_ids: ['dm-1'], reason: 'I already used it last session' },
+  ]);
+  await expect(
+    log.getByRole('checkbox', { name: 'Pick Inspiration on', exact: true }),
+  ).toBeDisabled();
   await page.keyboard.press('Escape');
   await notice.getByRole('button', { name: 'Seen', exact: true }).click();
   await expect(notice).toHaveCount(0);

@@ -14,6 +14,7 @@ import { useRest } from '../rest/rest-context';
 import { StorageStatus } from '../storage/StorageStatus';
 import { characterLogEntries, dmLogEntries } from './log-model';
 import { useCharacterHistory } from './useCharacterHistory';
+import { DmChangeList } from './DmChangeList';
 
 /** One persistent row owns status, history and Undo on every character route. */
 export function CharacterToolbar() {
@@ -24,7 +25,7 @@ export function CharacterToolbar() {
   const base = useCharacterBase();
   const { openShortRest, openLongRest } = useRest();
   const [open, setOpen] = useState(false);
-  const { events } = useCharacter();
+  const { events, state } = useCharacter();
   const dmEntries = dmLogEntries(events);
   const [fromDm, setFromDm] = useState(false);
   const showDm = fromDm && dmEntries.length > 0;
@@ -160,7 +161,7 @@ export function CharacterToolbar() {
             {undoButton(true)}
           </div>
           {showDm ? (
-            <LogList entries={dmEntries} label="Changes from the DM" />
+            <DmChangeList events={events} campaignId={state.build.campaignId} />
           ) : (
             <LogList entries={entries} label="Command history" />
           )}

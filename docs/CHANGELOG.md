@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:53 — Ask the DM to undo a change
+
+- In the character log's From DM view, you can pick one or more changes from the same group, write a reason and tap Ask to undo.
+- Each DM change shows where its request stands: requested, accepted, rejected with the DM's reply, undone, or could not undo.
+- A change with an open request cannot be picked again; after a rejection you may ask again.
+- Checks pass.
+
 ## 2026-12-21 21:45 — Server keeps undo requests for DM changes
 
 - The server can now hold a player's request to undo DM changes, with a required reason.
