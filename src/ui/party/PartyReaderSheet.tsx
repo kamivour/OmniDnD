@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { RuleCard } from '../components/cards';
 import { CharacterVerification } from '../sheet/CharacterVerification';
 import { ReaderRow, ReaderSection } from './ReaderSection';
+import { BackstoryLink } from '../sheet/BackstoryLink';
 
 const titleCase = (value: string) =>
   value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -99,6 +100,7 @@ export function PartyReaderSheet({
           <div className="flex justify-end">
             <CharacterVerification state={state} sheet={sheet} readOnly />
           </div>
+          <BackstoryLink backstory={state.build.journal.backstory} to="?view=backstory" readOnly />
           <dl className="grid grid-cols-3 gap-2 text-sm">
             {[
               ['Speed', `${sheet.speed.value} ft`],

@@ -1,4 +1,5 @@
 import { alignmentLabel } from '../fixtures/new-character';
+import { BackstoryLink } from '../sheet/BackstoryLink';
 import { Link } from 'react-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { registry, registryFor } from '../../data/registry';
@@ -329,6 +330,10 @@ export function CharacterSheetScreen() {
                   </div>
                 )}
               </dl>
+              <BackstoryLink
+                backstory={build.journal.backstory}
+                to={`/characters/${encodeURIComponent(build.id)}/backstory`}
+              />
               <div className="flex flex-wrap gap-2">
                 <StatChip label="Level" value={sheet.level} stat={breakdowns.level} />
                 <StatChip

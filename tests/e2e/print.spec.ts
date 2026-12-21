@@ -48,3 +48,21 @@ test('print view of a missing character says so instead of crashing', async ({ p
   await expect(page.getByRole('heading', { name: 'Character not found' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'All campaigns' })).toBeVisible();
 });
+
+test('the Sheet previews the backstory, links to it, and print adds a backstory page', async ({
+  page,
+}) => {
+  await page.goto('/characters/the-fool/sheet');
+  const identity = page.getByRole('main');
+  await expect(identity.getByText(/False Identity: Veyne Lobien/).first()).toBeVisible();
+  await identity.getByRole('link', { name: 'Read more', exact: true }).click();
+  await expect(page).toHaveURL(/\/characters\/the-fool\/backstory$/);
+  await expect(page.getByRole('heading', { name: 'Backstory', level: 1 })).toBeVisible();
+
+  await page.goto('/characters/the-fool/print');
+  const story = page.getByRole('region', { name: 'Backstory', exact: true });
+  await expect(story).toContainText('Veyne Lobien');
+  await expect(story).toContainText('Ideals');
+  await page.getByLabel('Backstory page').uncheck();
+  await expect(story).toHaveCount(0);
+});

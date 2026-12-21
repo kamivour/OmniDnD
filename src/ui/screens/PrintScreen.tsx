@@ -8,6 +8,7 @@ import { spellListsWithGrants } from '../../engine/calc/granted-spells';
 import { SKILLS, SKILL_ABILITY } from '../../engine/rules2014';
 import { signed, skillName } from '../format';
 import { PlaceholderScreen } from './PlaceholderScreen';
+import { Markdown } from '../components/Markdown';
 import { useCharacter } from '../hooks/useCharacter';
 
 const titleCase = (value: string) =>
@@ -54,6 +55,7 @@ function PrintSheet() {
   const { characterId, state, sheet } = useCharacter();
   const [withFeatures, setWithFeatures] = useState(true);
   const [withSpells, setWithSpells] = useState(true);
+  const [withStory, setWithStory] = useState(true);
   const { build, live } = state;
   const reg = registryFor(build);
   const race = registry.get('race', build.raceId);
@@ -76,6 +78,17 @@ function PrintSheet() {
     .filter(({ level, max }) => level > 0 && max > 0);
   const coins = Object.entries(live.currency).filter(([, amount]) => amount > 0);
   const hasSpells = spellLists.some((list) => list.spells.length > 0);
+  const { journal } = build;
+  const story = (
+    [
+      ['Backstory', journal.backstory],
+      ['Personality Traits', journal.personality],
+      ['Ideals', journal.ideals],
+      ['Bonds', journal.bonds],
+      ['Flaws', journal.flaws],
+      ['Relationships', journal.relationships],
+    ] satisfies [string, string | undefined][]
+  ).flatMap(([label, text]) => (text?.trim() ? [[label, text] as const] : []));
   // The browser suggests the tab title as the PDF file name.
   useEffect(() => {
     const before = document.title;
@@ -112,6 +125,16 @@ function PrintSheet() {
                   onChange={(event) => setWithSpells(event.target.checked)}
                 />
                 Spells page
+              </label>
+            )}
+            {story.length > 0 && (
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={withStory}
+                  onChange={(event) => setWithStory(event.target.checked)}
+                />
+                Backstory page
               </label>
             )}
           </div>
@@ -321,6 +344,22 @@ function PrintSheet() {
                 </ul>
               </div>
             ))}
+          </section>
+        )}
+
+        {withStory && story.length > 0 && (
+          <section aria-label="Backstory" className="break-before-page">
+            <h2 className="mb-2 text-sm font-bold tracking-wide text-accent uppercase">
+              Backstory and traits
+            </h2>
+            <div className="flex flex-col gap-2">
+              {story.map(([label, text]) => (
+                <div key={label} className="break-inside-avoid border border-border p-2 text-xs">
+                  <h3 className="text-sm font-semibold">{label}</h3>
+                  <Markdown text={text} className="text-text" />
+                </div>
+              ))}
+            </div>
           </section>
         )}
       </div>

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:26 — Backstory on the Sheet and on paper
+
+- The Sheet's Identity card shows the first lines of your backstory with a Read more link, or Add backstory when it is empty.
+- The party viewer's Sheet links to a character's Backstory tab.
+- Printing adds a Backstory and traits page; untick Backstory page to leave it out.
+- Checks pass.
+
 ## 2026-12-21 20:22 — Write a backstory while creating a character
 
 - New characters get an optional Story step just before Review: a backstory box, plus personality, ideals, bonds and flaws folded below.
