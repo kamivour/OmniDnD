@@ -19,6 +19,8 @@ describe('DM changes', () => {
   it('finds commands by name and keeps journal commands out', () => {
     expect(commandNamed('heal')?.name).toBe('heal');
     expect(commandNamed('applyDamage')?.name).toBe('applyDamage');
+    for (const name of ['useCannon', 'infuseItem', 'endInfusion'])
+      expect(commandNamed(name)?.name).toBe(name);
     for (const name of ['addWish', 'updateJournalNarrative', 'addQuest', 'addSessionNote'])
       expect(JOURNAL_COMMANDS.has(name)).toBe(true);
     expect(JOURNAL_COMMANDS.has('heal')).toBe(false);

@@ -3,6 +3,9 @@ import type { Registry } from '../registry';
 import type { LogEvent } from '../schema';
 import * as everything from './index';
 import * as journal from './journal';
+// Character commands that live outside the index.
+import * as cannons from './cannons';
+import * as infusions from './infusions';
 import { applyPatches } from 'immer';
 import {
   appendEvent,
@@ -25,7 +28,7 @@ const isCommand = (value: unknown): value is Command<unknown> =>
   typeof (value as { apply?: unknown }).apply === 'function';
 
 const COMMANDS: ReadonlyMap<string, Command<unknown>> = new Map(
-  Object.values(everything)
+  [...Object.values(everything), ...Object.values(cannons), ...Object.values(infusions)]
     .filter(isCommand)
     .map((command) => [command.name, command]),
 );
