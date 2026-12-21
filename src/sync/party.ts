@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { registry } from '../data/registry';
+import { wishlistOf } from '../engine/commands/journal';
 import { validateManagementData } from '../engine/commands/management';
 import { fingerprint } from '../db/sync-metadata';
 import {
@@ -9,6 +10,7 @@ import {
   LogEventSchema,
   SCHEMA_VERSION,
   type Campaign,
+  type Journal,
 } from '../engine/schema';
 import type { CharacterRecord } from '../state/character-store';
 import type { PartyPush, PartySnapshot, RemoteMember } from './provider';
@@ -50,9 +52,30 @@ export function sharedPayload(campaign: Campaign): Omit<Campaign, 'role' | 'shar
   return rest;
 }
 
-/** Public build and live state; journals and Undo patches stay with the owner. */
+/**
+ * The part of a journal the party reads: story, traits, appearance and the Wishlist (D285, D286).
+ * Notes, quests, NPCs, places and session notes stay with the owner.
+ */
+export function publicJournal(journal: Journal): Journal {
+  const { backstory, personality, ideals, bonds, flaws, relationships, appearance } = journal;
+  const wishlist = wishlistOf(journal);
+  return Object.fromEntries(
+    Object.entries({
+      backstory,
+      personality,
+      ideals,
+      bonds,
+      flaws,
+      relationships,
+      appearance,
+      ...(wishlist.length > 0 ? { wishlist } : {}),
+    }).filter(([, value]) => value !== undefined),
+  );
+}
+
+/** Public build and live state; private journal parts and Undo patches stay with the owner. */
 export const partyContent = (record: CharacterRecord) => ({
-  build: { ...record.build, journal: {} },
+  build: { ...record.build, journal: publicJournal(record.build.journal) },
   live: record.live,
   // Inverse patches can contain old journal text too. Other members have no Undo rights.
   events: [],
@@ -180,7 +203,7 @@ export function planParty(input: PartyInput): PartyPlan {
       build: {
         ...parsed.data.build,
         id: cacheId,
-        journal: {},
+        journal: publicJournal(parsed.data.build.journal),
         campaignId: entity.campaignId,
         partyOwner: { userId: entity.ownerId, name },
       },

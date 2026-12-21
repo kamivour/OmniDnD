@@ -15,6 +15,10 @@ import {
   planEntry,
   removeSessionNote,
   unplanEntry,
+  addWish,
+  editWish,
+  removeWish,
+  wishlistOf,
   updateJournalNarrative,
 } from './journal';
 import { freshState, Session } from './test-utils';
@@ -335,18 +339,19 @@ describe('journal commands', () => {
 });
 
 describe('compendium plans', () => {
-  it('plans an entry, survives export and Undo removes it', () => {
+  it('plans an entry as a wishlist line, survives export and Undo removes it', () => {
     const session = new Session(freshState);
     const before = structuredClone(session.state);
     expect(session.run(planEntry, { entryId: 'spell.fireball' })).toBe('Plan: Fireball');
-    expect(session.state.build.journal.plans).toEqual([{ entryId: 'spell.fireball' }]);
+    const line = { id: 'plan:spell.fireball', text: '', entryId: 'spell.fireball' };
+    expect(session.state.build.journal.wishlist).toEqual([line]);
     // Planning learns nothing.
     expect(session.state.build).toEqual({
       ...before.build,
-      journal: { ...before.build.journal, plans: [{ entryId: 'spell.fireball' }] },
+      journal: { ...before.build.journal, wishlist: [line] },
     });
     reload(session);
-    expect(session.state.build.journal.plans).toHaveLength(1);
+    expect(session.state.build.journal.wishlist).toHaveLength(1);
     session.undo();
     expect(session.state.build.journal).toEqual(before.build.journal);
   });
@@ -360,8 +365,70 @@ describe('compendium plans', () => {
     expect(session.run(unplanEntry, { entryId: 'class.fighter' })).toBe(
       'Remove from plans: Fighter',
     );
-    expect(session.state.build.journal.plans).toEqual([]);
+    expect(session.state.build.journal.wishlist).toEqual([]);
     session.undo();
-    expect(session.state.build.journal.plans).toEqual([{ entryId: 'class.fighter' }]);
+    expect(session.state.build.journal.wishlist).toHaveLength(1);
+  });
+});
+
+describe('wishlist', () => {
+  const wish = (id: string, text: string) => ({ wish: { id, text } });
+
+  it('adds, edits, ticks and removes lines, each undoable', () => {
+    const session = new Session(freshState);
+    const before = structuredClone(session.state.build.journal);
+    expect(session.run(addWish, { wish: { id: 'w1', text: 'A flying carpet', tag: 'item' } })).toBe(
+      'Wishlist: add A flying carpet',
+    );
+    session.run(editWish, { id: 'w1', text: 'A flying broom', tag: 'dm' });
+    expect(session.state.build.journal.wishlist).toEqual([
+      { id: 'w1', text: 'A flying broom', tag: 'dm' },
+    ]);
+    expect(session.run(editWish, { id: 'w1', done: true })).toBe('Wishlist: done: A flying broom');
+    session.run(editWish, { id: 'w1', tag: null });
+    expect(session.state.build.journal.wishlist).toEqual([
+      { id: 'w1', text: 'A flying broom', done: true },
+    ]);
+    expect(session.run(removeWish, { id: 'w1' })).toBe('Wishlist: remove A flying broom');
+    expect(session.state.build.journal.wishlist).toEqual([]);
+    for (let i = 0; i < 5; i++) session.undo();
+    expect(session.state.build.journal).toEqual(before);
+  });
+
+  it('refuses empty text, duplicate ids and missing lines', () => {
+    const session = new Session(freshState);
+    expect(session.preview(addWish, wish('w1', '   ')).result).toBe('blocked');
+    session.run(addWish, wish('w1', 'Learn to sail'));
+    expect(session.preview(addWish, wish('w1', 'Again')).result).toBe('blocked');
+    expect(session.preview(editWish, { id: 'w1', text: ' ' }).result).toBe('blocked');
+    expect(session.preview(editWish, { id: 'nope', done: true }).result).toBe('blocked');
+    expect(session.preview(removeWish, { id: 'nope' }).result).toBe('blocked');
+  });
+
+  it('shows plans from older saves and moves them over on the first change', () => {
+    const session = new Session(freshState);
+    session.state.build.journal.plans = [
+      { entryId: 'spell.fireball' },
+      { entryId: 'class.fighter' },
+    ];
+    const before = structuredClone(session.state.build.journal);
+    expect(wishlistOf(session.state.build.journal).map((line) => line.id)).toEqual([
+      'plan:spell.fireball',
+      'plan:class.fighter',
+    ]);
+    expect(session.preview(planEntry, { entryId: 'spell.fireball' }).result).toBe('blocked');
+    session.run(editWish, { id: 'plan:class.fighter', text: 'Multiclass at 5', done: true });
+    expect(session.state.build.journal.plans).toBeUndefined();
+    expect(session.state.build.journal.wishlist).toEqual([
+      { id: 'plan:spell.fireball', text: '', entryId: 'spell.fireball' },
+      {
+        id: 'plan:class.fighter',
+        text: 'Multiclass at 5',
+        entryId: 'class.fighter',
+        done: true,
+      },
+    ]);
+    session.undo();
+    expect(session.state.build.journal).toEqual(before);
   });
 });

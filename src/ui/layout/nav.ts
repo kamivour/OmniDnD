@@ -5,6 +5,7 @@ import {
   Feather,
   House,
   Library,
+  NotebookPen,
   PawPrint,
   ScrollText,
   Settings,
@@ -23,7 +24,7 @@ export interface NavItem {
   /** Milestone that builds the real screen. Undefined = built (key frame). */
   milestone?: string;
   phase?: 2 | 3 | 4;
-  /** Journal, Backstory, Reference and Settings sit below the divider (M44, M56). */
+  /** Journal, Backstory, Wishlist, Reference and Settings sit below the divider (M44, M56). */
   secondary?: true;
 }
 
@@ -58,6 +59,13 @@ export const NAV: NavItem[] = [
     label: 'Backstory',
     short: 'Backstory',
     icon: Feather,
+    secondary: true,
+  },
+  {
+    to: 'wishlist',
+    label: 'Wishlist',
+    short: 'Wishlist',
+    icon: NotebookPen,
     secondary: true,
   },
   {

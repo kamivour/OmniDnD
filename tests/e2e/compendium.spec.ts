@@ -228,7 +228,7 @@ test('equipment finds Rhythm-Maker’s Drum when pasted with a curly apostrophe'
   await noOverflow(page);
 });
 
-test('compendium: Plan this adds to the Journal plans and Undo removes it', async ({
+test('compendium: Plan this adds to the Wishlist and Undo removes it', async ({
   page,
   isMobile,
 }) => {
@@ -242,15 +242,15 @@ test('compendium: Plan this adds to the Journal plans and Undo removes it', asyn
     'aria-pressed',
     'true',
   );
-  await panel.getByRole('link', { name: 'See plans in Journal', exact: true }).click();
-  await expect(page).toHaveURL(`/characters/${ID}/journal?tab=plans`);
-  const plans = page.getByRole('region', { name: 'Plans', exact: true });
-  await expect(plans.getByRole('link', { name: 'Grappler', exact: true })).toBeVisible();
+  await panel.getByRole('link', { name: 'See Wishlist', exact: true }).click();
+  await expect(page).toHaveURL(`/characters/${ID}/wishlist`);
+  const wishlist = page.getByRole('list', { name: 'Wishlist', exact: true });
+  await expect(wishlist.getByRole('link', { name: 'Grappler', exact: true })).toBeVisible();
   await noOverflow(page);
 
   await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
   await saved(page);
-  await expect(plans.getByText('No plans yet.')).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Nothing here yet/)).toBeVisible();
 
   // The standalone compendium has no character to plan for.
   await page.goto('/compendium?kind=feats&entry=feature.feat.grappler');

@@ -16,6 +16,7 @@ import { PartyReaderInventory } from './PartyReaderInventory';
 import { PartyReaderFeatures } from './PartyReaderFeatures';
 import { PartyReaderCompanions } from './PartyReaderCompanions';
 import { BackstoryView } from '../screens/BackstoryScreen';
+import { WishlistView } from '../screens/WishlistScreen';
 import { ReaderSection } from './ReaderSection';
 
 function subscribeOnline(onChange: () => void) {
@@ -51,6 +52,7 @@ export function PartyCharacterView() {
           <FindLauncher withCharacter />
         </>
       }
+      sections={PARTY_READER_SECTIONS}
       access={
         <>
           <ViewOnlyBanner
@@ -65,6 +67,12 @@ export function PartyCharacterView() {
   );
 }
 
+type ReaderSectionDef = (typeof PARTY_READER_SECTIONS)[number];
+// Character links publish no journal, so they skip the story and Wishlist sections.
+const SHARED_LINK_SECTIONS = PARTY_READER_SECTIONS.filter(
+  ({ id }) => id !== 'wishlist' && id !== 'backstory',
+);
+
 export function CharacterReader({
   state,
   sheet,
@@ -72,6 +80,7 @@ export function CharacterReader({
   initialSection,
   header,
   access,
+  sections = SHARED_LINK_SECTIONS,
 }: {
   state: CharacterState;
   sheet: Sheet;
@@ -79,6 +88,8 @@ export function CharacterReader({
   initialSection?: string;
   header: ReactNode;
   access: ReactNode;
+  /** Party members also see Backstory and Wishlist; public character links do not (D285, D286). */
+  sections?: readonly ReaderSectionDef[];
 }) {
   const [params] = useSearchParams();
   const { hash } = useLocation();
@@ -86,7 +97,7 @@ export function CharacterReader({
   const { build, live } = state;
   const references = characterRegistry(registry, build);
   const route = params.get('view') ?? initialSection;
-  const section = PARTY_READER_SECTIONS.find(({ id }) => id === route) ?? PARTY_READER_SECTIONS[0];
+  const section = sections.find(({ id }) => id === route) ?? sections[0]!;
   const statuses = [
     ...sheet.conditions,
     ...(live.exhaustion > 0 ? [`Exhaustion ${live.exhaustion}`] : []),
@@ -157,7 +168,7 @@ export function CharacterReader({
         aria-label="Character viewing sections"
         className="flex min-w-0 gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1"
       >
-        {PARTY_READER_SECTIONS.map(({ id, label }) => (
+        {sections.map(({ id, label }) => (
           <Link
             key={id}
             ref={section.id === id ? link : undefined}
@@ -187,6 +198,11 @@ export function CharacterReader({
       {section.id === 'backstory' && (
         <ReaderSection key={build.id} id="backstory" label="Backstory">
           {() => <BackstoryView journal={build.journal} />}
+        </ReaderSection>
+      )}
+      {section.id === 'wishlist' && (
+        <ReaderSection key={build.id} id="wishlist" label="Wishlist">
+          {() => <WishlistView journal={build.journal} />}
         </ReaderSection>
       )}
     </main>

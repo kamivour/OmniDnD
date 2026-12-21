@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOTTOM_NAV, NAV, navGroup } from './nav';
 
 describe('navigation groups', () => {
-  it('lists main screens before Journal, Backstory, Reference and Settings', () => {
+  it('lists main screens before Journal, Backstory, Wishlist, Reference and Settings', () => {
     expect(navGroup(NAV, false).map((n) => n.label)).toEqual([
       'Home',
       'Sheet',
@@ -16,6 +16,7 @@ describe('navigation groups', () => {
     expect(navGroup(NAV, true).map((n) => n.label)).toEqual([
       'Journal',
       'Backstory',
+      'Wishlist',
       'Reference',
       'Settings',
     ]);

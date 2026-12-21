@@ -50,6 +50,7 @@ const InventoryScreen = screen(() => import('./ui/screens/InventoryScreen'), 'In
 const CompanionsScreen = screen(() => import('./ui/screens/CompanionsScreen'), 'CompanionsScreen');
 const JournalScreen = screen(() => import('./ui/screens/JournalScreen'), 'JournalScreen');
 const BackstoryScreen = screen(() => import('./ui/screens/BackstoryScreen'), 'BackstoryScreen');
+const WishlistScreen = screen(() => import('./ui/screens/WishlistScreen'), 'WishlistScreen');
 const NewCharacterScreen = screen(
   () => import('./ui/screens/NewCharacterScreen'),
   'NewCharacterScreen',
@@ -84,6 +85,7 @@ const BUILT = new Set([
   'features',
   'journal',
   'backstory',
+  'wishlist',
   'companions',
   'reference',
   'settings',
@@ -157,6 +159,7 @@ export function App() {
                 <Route path="features" element={<FeaturesScreen />} />
                 <Route path="journal" element={<JournalScreen />} />
                 <Route path="backstory" element={<BackstoryScreen />} />
+                <Route path="wishlist" element={<WishlistScreen />} />
                 <Route path="todo" element={<TodoScreen />} />
                 <Route path="companions" element={<CompanionsScreen />} />
                 <Route path="reference" element={<ReferenceScreen />} />

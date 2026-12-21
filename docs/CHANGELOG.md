@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:35 — Wishlist for side notes
+
+- A new Wishlist screen (More menu on phones) holds quick notes: goals, items you want, ideas for the DM. Tag a line, tick it done, edit or remove it.
+- Plan this in the Compendium now adds to the Wishlist; plans you saved before show up there too, and the Journal no longer has a Plans tab.
+- Party members can now read your backstory, traits and Wishlist. Your notes, quests, NPCs, places and session notes stay private.
+- Checks pass.
+
 ## 2026-12-21 20:26 — Backstory on the Sheet and on paper
 
 - The Sheet's Identity card shows the first lines of your backstory with a Read more link, or Add backstory when it is empty.

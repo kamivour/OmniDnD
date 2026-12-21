@@ -1,6 +1,16 @@
 import { z } from 'zod';
 import { entryKind } from '../catalog';
-import { LocationEntrySchema, NpcSchema, QuestSchema, SessionNoteSchema } from '../schema';
+import {
+  LocationEntrySchema,
+  NpcSchema,
+  QuestSchema,
+  SessionNoteSchema,
+  WishSchema,
+  WishTagSchema,
+  type CharacterBuild,
+  type Journal,
+  type Wish,
+} from '../schema';
 import type { Command } from './runner';
 import { block } from './shared';
 
@@ -309,12 +319,108 @@ export const removeSessionNote: Command<RemoveSessionNotePayload> = {
   },
 };
 
+/** Wishlist lines, including plans from older saves that were never moved over (D286). */
+export function wishlistOf(journal: Journal): Wish[] {
+  const lines = journal.wishlist ?? [];
+  const legacy = (journal.plans ?? [])
+    .filter((plan) => !lines.some((line) => line.entryId === plan.entryId))
+    .map((plan): Wish => ({ id: `plan:${plan.entryId}`, text: '', entryId: plan.entryId }));
+  return [...lines, ...legacy];
+}
+
+/** Moves older plans into the wishlist; every wishlist command does this first. */
+function settleWishlist(build: CharacterBuild) {
+  if (build.journal.plans === undefined) return;
+  build.journal.wishlist = wishlistOf(build.journal);
+  delete build.journal.plans;
+}
+
+const findWish = (build: CharacterBuild, id: string) =>
+  wishlistOf(build.journal).find((line) => line.id === id);
+
+const AddWishPayloadSchema = z.strictObject({ wish: WishSchema });
+export type AddWishPayload = z.infer<typeof AddWishPayloadSchema>;
+
+export const addWish: Command<AddWishPayload> = {
+  name: 'addWish',
+  check: ({ build }, input) => {
+    const parsed = AddWishPayloadSchema.safeParse(input);
+    if (!parsed.success) return [block('Wishlist line is empty or invalid')];
+    if (findWish(build, parsed.data.wish.id)) return [block('This wishlist line already exists')];
+    return [];
+  },
+  apply: (draft, { wish }) => {
+    settleWishlist(draft.build);
+    (draft.build.journal.wishlist ??= []).push(wish);
+    return `Wishlist: add ${wish.text.trim() || wish.entryId}`;
+  },
+};
+
+const EditWishPayloadSchema = z.strictObject({
+  id: z.string().min(1),
+  text: z.string().optional(),
+  tag: WishTagSchema.nullable().optional(),
+  done: z.boolean().optional(),
+});
+export type EditWishPayload = z.infer<typeof EditWishPayloadSchema>;
+
+/** Changes a line's text, tag (null clears it) or done tick. */
+export const editWish: Command<EditWishPayload> = {
+  name: 'editWish',
+  check: ({ build }, input) => {
+    const parsed = EditWishPayloadSchema.safeParse(input);
+    if (!parsed.success) return [block('Wishlist change is invalid')];
+    const wish = findWish(build, parsed.data.id);
+    if (!wish) return [block('This wishlist line no longer exists')];
+    const text = parsed.data.text ?? wish.text;
+    if (text.trim() === '' && wish.entryId === undefined)
+      return [block('A wishlist line needs some text')];
+    return [];
+  },
+  apply: (draft, { id, text, tag, done }) => {
+    settleWishlist(draft.build);
+    const wish = draft.build.journal.wishlist!.find((line) => line.id === id)!;
+    if (text !== undefined) wish.text = text;
+    if (tag === null) delete wish.tag;
+    else if (tag !== undefined) wish.tag = tag;
+    if (done === true) wish.done = true;
+    else if (done === false) delete wish.done;
+    const name = wish.text.trim() || wish.entryId;
+    if (done !== undefined && text === undefined && tag === undefined)
+      return `Wishlist: ${done ? 'done' : 'not done'}: ${name}`;
+    return `Wishlist: edit ${name}`;
+  },
+};
+
+const RemoveWishPayloadSchema = z.strictObject({ id: z.string().min(1) });
+export type RemoveWishPayload = z.infer<typeof RemoveWishPayloadSchema>;
+
+export const removeWish: Command<RemoveWishPayload> = {
+  name: 'removeWish',
+  check: ({ build }, input) => {
+    const parsed = RemoveWishPayloadSchema.safeParse(input);
+    if (!parsed.success) return [block('Wishlist line is invalid')];
+    if (!findWish(build, parsed.data.id)) return [block('This wishlist line no longer exists')];
+    return [];
+  },
+  apply: (draft, { id }, { build, registry }) => {
+    const wish = findWish(build, id)!;
+    settleWishlist(draft.build);
+    draft.build.journal.wishlist = draft.build.journal.wishlist!.filter((line) => line.id !== id);
+    const name = wish.text.trim() || registry.entries.get(wish.entryId ?? '')?.name || wish.entryId;
+    return `Wishlist: remove ${name}`;
+  },
+};
+
 const PlanPayloadSchema = z.strictObject({
   entryId: z.string().min(1),
 });
 export type PlanPayload = z.infer<typeof PlanPayloadSchema>;
 
-/** Adds a compendium entry to the character's plans. A wish list only: nothing is learned. */
+const plannedLine = (build: CharacterBuild, entryId: string) =>
+  wishlistOf(build.journal).find((line) => line.entryId === entryId);
+
+/** Plan this in the Compendium: adds a Wishlist line linked to the entry. Nothing is learned. */
 export const planEntry: Command<PlanPayload> = {
   name: 'planEntry',
   check: ({ build, registry }, input) => {
@@ -322,13 +428,12 @@ export const planEntry: Command<PlanPayload> = {
     if (!parsed.success) return [block('Plan entry id is invalid')];
     const entry = registry.entries.get(parsed.data.entryId);
     if (!entry || !entryKind(entry)) return [block('This entry is not in the compendium')];
-    if (build.journal.plans?.some((p) => p.entryId === entry.id))
-      return [block(`${entry.name} is already in your plans`)];
+    if (plannedLine(build, entry.id)) return [block(`${entry.name} is already in your wishlist`)];
     return [];
   },
   apply: (draft, { entryId }, { registry }) => {
-    draft.build.journal.plans ??= [];
-    draft.build.journal.plans.push({ entryId });
+    settleWishlist(draft.build);
+    (draft.build.journal.wishlist ??= []).push({ id: `plan:${entryId}`, text: '', entryId });
     return `Plan: ${registry.entries.get(entryId)?.name ?? entryId}`;
   },
 };
@@ -338,13 +443,14 @@ export const unplanEntry: Command<PlanPayload> = {
   check: ({ build }, input) => {
     const parsed = PlanPayloadSchema.safeParse(input);
     if (!parsed.success) return [block('Plan entry id is invalid')];
-    if (!build.journal.plans?.some((p) => p.entryId === parsed.data.entryId))
-      return [block('This entry is not in your plans')];
+    if (!plannedLine(build, parsed.data.entryId))
+      return [block('This entry is not in your wishlist')];
     return [];
   },
   apply: (draft, { entryId }, { registry }) => {
-    draft.build.journal.plans = (draft.build.journal.plans ?? []).filter(
-      (p) => p.entryId !== entryId,
+    settleWishlist(draft.build);
+    draft.build.journal.wishlist = draft.build.journal.wishlist!.filter(
+      (line) => line.entryId !== entryId,
     );
     return `Remove from plans: ${registry.entries.get(entryId)?.name ?? entryId}`;
   },

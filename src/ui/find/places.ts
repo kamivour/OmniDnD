@@ -8,6 +8,7 @@ export const PARTY_READER_SECTIONS = [
   { id: 'features', label: 'Features', synonyms: ['traits', 'class abilities'] },
   { id: 'companions', label: 'Companions', synonyms: ['familiar', 'pet', 'summon'] },
   { id: 'backstory', label: 'Backstory', synonyms: ['story', 'lore', 'personality', 'bonds'] },
+  { id: 'wishlist', label: 'Wishlist', synonyms: ['plans', 'goals', 'wish list'] },
 ] as const;
 
 export function partyReaderPlaces(characterId: string): FindEntry[] {
@@ -328,19 +329,23 @@ export const PLACES: readonly FindEntry[] = [
     needsCharacter: true,
   },
   {
-    id: 'go.journal-plans',
+    id: 'go.wishlist',
     group: 'go',
-    title: 'Plans',
-    detail: 'Journal: entries you want later',
+    title: 'Wishlist',
+    detail: 'Goals, wanted items, ideas for the DM',
     synonyms: [
-      'wishlist',
+      'plans',
       'wish list',
+      'notes',
+      'goals',
+      'ghi chú',
+      'suggest to dm',
       'plan this',
       'planned spells',
       'future feats',
       'build plan',
     ],
-    target: { kind: 'go', path: 'journal?tab=plans' },
+    target: { kind: 'go', path: 'wishlist' },
     needsCharacter: true,
   },
   {

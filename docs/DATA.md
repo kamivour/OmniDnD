@@ -179,7 +179,9 @@ interface CharacterBuild {
              quests?: { id: string; title: string; status: 'open' | 'done'; notes?: string }[];
              npcs?: { id: string; name: string; location?: string; relationship?: string; notes?: string }[];
              locations?: { id: string; name: string; notes?: string }[];
-             sessionNotes?: { id: string; date: string; title?: string; text: string }[] }; // M12; lists absent in older saves
+             sessionNotes?: { id: string; date: string; title?: string; text: string }[];
+             wishlist?: { id: string; text: string; tag?: 'goal' | 'item' | 'dm'; done?: true; entryId?: string }[];
+             plans?: { entryId: string }[] }; // M12; lists absent in older saves; plans: older saves, moved to wishlist on first change (D286)
   overrides: { path: string; value: unknown; note: string }[];
   campaignId: string;
 }
@@ -418,7 +420,7 @@ Dashboard and Exploration share the Game Clock, which converts chosen durations 
 - **Sync metadata (MA, D121):** `sync` holds one `{ kind: 'campaign' | 'character', entityId, changedAt, deleted, fingerprint }` row per entity, id `kind:entityId`. Saves stamp only entities whose content fingerprint changed; removed entities keep a deletion marker. Loading back-fills rows for older saves. After a sync each row also stores `baseRevision` (cloud revision it matches) and `syncedFingerprint` (content at that revision).
 - **Cloud rows (MA):** `sync_entities` stores `{ kind, entity_id, revision, deleted, changed_at, schema_version, payload }` per account; the payload is the campaign, or `{ build, live, events }` for a character. A write succeeds only if the cloud still has the revision this device last saw; rows from another schema version are left alone.
 - **Join requests (M40):** `campaign_join_requests` stores `{ campaign_id, user_id, character_id, character_name, requester_name, status, created_at }`, keyed by campaign and requester; status is `pending`, `approved` or `declined`. Only the requester and campaign owner or DM can read it; approval adds player membership in one transaction.
-- **Shared characters (M40):** `party_entities` contains public build and live state with an empty journal and event list; private account rows retain both. Local view-only copies carry `partyOwner`; colliding IDs use a separate cache ID, and a colliding private campaign gets a fresh local ID before the shared campaign is imported.
+- **Shared characters (M40):** `party_entities` contains public build and live state, the public journal part (story, traits, appearance, wishlist; D285, D286) and an empty event list; private account rows retain both. Local view-only copies carry `partyOwner`; colliding IDs use a separate cache ID, and a colliding private campaign gets a fresh local ID before the shared campaign is imported.
 - **Bring a character (M40):** after membership syncs, `copyToCampaign` creates an owned copy under the destination campaign's rules and keeps the original untouched. Creation is logged in management history and Undo removes only the copy.
 - **Character links (M49):** `character_links` stores one detached, view-only snapshot per account and character. The publish step strips the journal, private notes, history, coin totals and campaign identity, and the reader uses the exact link token.
 - **Offline app:** production builds cache app code, reference data, fonts and icons after an online visit; character data and history remain in Dexie. Updates wait for all open app windows to close (D106).

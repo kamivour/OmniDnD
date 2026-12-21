@@ -103,11 +103,31 @@ export const SessionNoteSchema = z.strictObject({
 });
 export type SessionNote = z.infer<typeof SessionNoteSchema>;
 
-/** A compendium entry the player wants to take later. Nothing is learned automatically. */
+/** Older saves: a compendium entry the player wants later. New ones go to the wishlist (D286). */
 export const PlanSchema = z.strictObject({
   entryId: z.string().min(1),
 });
 export type Plan = z.infer<typeof PlanSchema>;
+
+export const WISH_TAGS = ['goal', 'item', 'dm'] as const;
+export const WishTagSchema = z.enum(WISH_TAGS);
+export type WishTag = z.infer<typeof WishTagSchema>;
+
+/** A Wishlist line (D286): a side note, optionally tagged or linked to a compendium entry. */
+export const WishSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    text: z.string(),
+    tag: WishTagSchema.optional(),
+    done: z.boolean().optional(),
+    /** Set by Plan this in the Compendium; the line then shows the entry's name. */
+    entryId: z.string().min(1).optional(),
+  })
+  .refine((wish) => wish.text.trim() !== '' || wish.entryId !== undefined, {
+    message: 'A wishlist line needs text or a compendium entry',
+    path: ['text'],
+  });
+export type Wish = z.infer<typeof WishSchema>;
 
 export const JournalSchema = z.strictObject({
   personality: z.string().optional(),
@@ -123,6 +143,7 @@ export const JournalSchema = z.strictObject({
   locations: z.array(LocationEntrySchema).optional(),
   sessionNotes: z.array(SessionNoteSchema).optional(),
   plans: z.array(PlanSchema).optional(),
+  wishlist: z.array(WishSchema).optional(),
 });
 export type Journal = z.infer<typeof JournalSchema>;
 

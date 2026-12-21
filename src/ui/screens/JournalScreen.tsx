@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { Check, MapPin, Plus, User, Calendar, Edit2, Trash2 } from 'lucide-react';
-import { registry } from '../../data/registry';
-import { entryKind, type CatalogEntry } from '../../engine/catalog';
 import {
   addLocation,
   addNpc,
@@ -16,11 +14,9 @@ import {
   removeNpc,
   removeQuest,
   removeSessionNote,
-  unplanEntry,
   updateJournalNarrative,
 } from '../../engine/commands/journal';
-import type { LocationEntry, Npc, Plan, Quest, SessionNote } from '../../engine/schema';
-import { KIND_NAMES, rowMeta } from '../compendium/compendium-model';
+import type { LocationEntry, Npc, Quest, SessionNote } from '../../engine/schema';
 import { useCommand } from '../commands/command-context';
 import { Markdown } from '../components/Markdown';
 import { TraitCard } from './BackstoryScreen';
@@ -29,7 +25,7 @@ import { Sheet } from '../components/Sheet';
 import { cx } from '../cx';
 import { useCharacter } from '../hooks/useCharacter';
 
-type Tab = 'general' | 'quests' | 'world' | 'notes' | 'plans';
+type Tab = 'general' | 'quests' | 'world' | 'notes';
 
 /** Today's date in the player's own time zone, as YYYY-MM-DD. */
 function localDate(now = new Date()): string {
@@ -42,7 +38,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'quests', label: 'Quests' },
   { id: 'world', label: 'NPCs & Locations' },
   { id: 'notes', label: 'Session Log' },
-  { id: 'plans', label: 'Plans' },
 ];
 
 export function JournalScreen() {
@@ -58,6 +53,8 @@ export function JournalScreen() {
   };
 
   const journal = state.build.journal;
+  // Plans moved to the Wishlist (D286); old links still arrive there.
+  if (params.get('tab') === 'plans') return <Navigate to="../wishlist" relative="path" replace />;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">
@@ -95,7 +92,6 @@ export function JournalScreen() {
         <WorldTab npcs={journal.npcs ?? []} locations={journal.locations ?? []} />
       )}
       {tab === 'notes' && <SessionNotesTab notes={journal.sessionNotes ?? []} />}
-      {tab === 'plans' && <PlansTab characterId={state.build.id} plans={journal.plans ?? []} />}
     </div>
   );
 }
@@ -962,80 +958,5 @@ function SessionNotesTab({ notes }: { notes: SessionNote[] }) {
         </form>
       </Sheet>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Plans Tab
-// ---------------------------------------------------------------------------
-
-/** Compendium entries the player wants later. A reminder only: nothing here is learned. */
-function PlansTab({ characterId, plans }: { characterId: string; plans: Plan[] }) {
-  const { run } = useCommand();
-  const base = `/characters/${encodeURIComponent(characterId)}/compendium`;
-  const className = (id: string) => registry.entries.get(id)?.name ?? id;
-  const rows = plans.map((plan) => {
-    const entry = registry.entries.get(plan.entryId);
-    const kind = entry && entryKind(entry);
-    return { plan, entry: kind ? (entry as CatalogEntry) : undefined, kind };
-  });
-
-  return (
-    <section aria-labelledby="plans-heading" className="flex flex-col gap-3">
-      <div>
-        <h2 id="plans-heading" className="text-sm font-semibold text-text">
-          Plans
-        </h2>
-        <p className="text-xs text-text-muted">
-          Spells, feats, items and more you want later. Add them with Plan this in the Compendium.
-          Nothing is learned until you pick it yourself.
-        </p>
-      </div>
-      {rows.length === 0 ? (
-        <p className="rounded-card bg-surface p-4 text-sm text-text-muted">
-          No plans yet.{' '}
-          <Link to={base} className="text-accent underline">
-            Open the Compendium
-          </Link>
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {rows.map(({ plan, entry, kind }) => (
-            <li
-              key={plan.entryId}
-              className="flex items-center gap-3 rounded-card bg-surface p-3 text-sm"
-            >
-              <div className="min-w-0 flex-1">
-                {entry && kind ? (
-                  <Link
-                    to={`${base}?kind=${kind}&entry=${encodeURIComponent(entry.id)}&books=all`}
-                    className="font-semibold text-accent underline wrap-anywhere"
-                  >
-                    {entry.name}
-                  </Link>
-                ) : (
-                  <span className="font-semibold wrap-anywhere">{plan.entryId}</span>
-                )}
-                <p className="text-xs text-text-muted">
-                  {entry && kind
-                    ? [KIND_NAMES[kind], kind === 'feats' ? '' : rowMeta(entry, className)]
-                        .filter(Boolean)
-                        .join(' · ')
-                    : 'No longer in the bundled data'}
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label={`Remove ${entry?.name ?? plan.entryId} from plans`}
-                onClick={() => run(unplanEntry, { entryId: plan.entryId })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn text-text-muted hover:bg-surface-2 hover:text-text"
-              >
-                <Trash2 size={16} aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }

@@ -161,7 +161,7 @@ describe('party sync', () => {
     await dm.sync();
     expect(dm.state.characters[copy.build.id]).toEqual(copy);
   });
-  it('shares public character state without private journal or history patches', async () => {
+  it('shares public character state and story without private notes or history patches', async () => {
     const { dm, ana } = await party();
     const own = structuredClone(createCharacterStore([seedFile]).getState().characters[FOOL]!);
     own.build.journal.notes = 'Private journal secret';
@@ -183,15 +183,25 @@ describe('party sync', () => {
     const upload = await ana.sync();
     expect(JSON.stringify(upload.pushEntities)).not.toContain('Private journal secret');
     expect(JSON.stringify(upload.pushEntities)).not.toContain('Old private secret');
-    expect(upload.pushEntities[0]?.payload).toMatchObject({ build: { journal: {} }, events: [] });
+    expect(upload.pushEntities[0]?.payload).toMatchObject({ events: [] });
+    // Story and traits are shared (D285); notes stay private.
+    const shared = {
+      personality: own.build.journal.personality,
+      ideals: own.build.journal.ideals,
+      bonds: own.build.journal.bonds,
+      flaws: own.build.journal.flaws,
+      backstory: own.build.journal.backstory,
+      appearance: own.build.journal.appearance,
+    };
+    expect(upload.pushEntities[0]?.payload).toMatchObject({ build: { journal: shared } });
     await dm.sync();
-    expect(dm.state.characters[FOOL]?.build.journal).toEqual({});
+    expect(dm.state.characters[FOOL]?.build.journal).toEqual(shared);
     expect(ana.state.characters[FOOL]?.build.journal.notes).toBe('Private journal secret');
     // An old cached mirror must be cleaned even when its public fields have not changed.
     dm.state.characters[FOOL]!.build.journal.notes = 'Legacy private note';
     dm.state.characters[FOOL]!.events = structuredClone(own.events);
     await dm.sync();
-    expect(dm.state.characters[FOOL]?.build.journal).toEqual({});
+    expect(dm.state.characters[FOOL]?.build.journal).toEqual(shared);
     expect(dm.state.characters[FOOL]?.events).toEqual([]);
   });
   it('a joined player receives the campaign as shared with their role', async () => {
