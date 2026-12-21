@@ -70,7 +70,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M44 | Phone navigation and screen cleanup | 7 | done | Sheet in the phone bar, grouped More menu, hidden Game Clock, no empty Details button, compact spell filters, weightless magic containers; see [PLAN.md](PLAN.md) |
 | M42 | Recognizable icons and creation cards | 10 | done | Class, subclass, race and background use selection cards. Portraits, draft choices and campaign filters are preserved. |
 | M45 | Compendium | 5 | done | Browse and read spells, classes, subclasses, races, backgrounds and feats to plan characters; see [PLAN.md](PLAN.md) |
-| M46 | Combat around "I got hit" | 6 | todo | Log a hit with damage types; the app applies resistances and suggests saves and effects to confirm; design review first; see [PLAN.md](PLAN.md) |
+| M46 | Combat around "I got hit" | 6 | doing | Log a hit with damage types; the app applies resistances and suggests saves and effects to confirm; design review first; see [PLAN.md](PLAN.md) |
 | M47 | Party character viewer | 5 | done | Inspect slots, gear, spells, features and companions in a compact read-only layout. Live account check pending. |
 | M48 | Verify character | 1 | done | Review saved stats, choices, spells and tracked resources on the Sheet. |
 | M49 | Character viewing links | 1 | done | Share an owned character from its Sheet or the Bench. Live migration pending. |
@@ -408,7 +408,7 @@ Follow [PLAN.md](PLAN.md#m45--compendium). Started before M42 at the owner's req
 
 Follow [PLAN.md](PLAN.md#m46--combat-around-i-got-hit) after M45. Owner reviews the design before building.
 
-- [ ] T1: Owner review of the [Took a hit mockup](COMBAT_HIT_DESIGN.md), follow-ups and Effects on me
+- [x] T1: Owner review of the [Took a hit mockup](COMBAT_HIT_DESIGN.md), follow-ups and Effects on me
 - [ ] T2: Typed damage with resistance, immunity and vulnerability
 - [ ] T3: Follow-up suggestions to confirm or dismiss
 - [ ] T4: Effects on me with impact and end condition
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M46 T1: owner approved the Took a hit design, follow-ups, Effects on me and opening Combat from a hit.
 - 2026-12-21 — M41 closed: owner confirmed the Artificer report is resolved. Supabase now has the M57 and M58 migrations; live account checks remain.
 - 2026-12-21 — M58 T5 partly: full browser run passes at both widths (one timing flake passed on rerun); manual QA added. Live two-account check needs a throwaway Supabase project.
 - 2026-12-21 — M58 T4: accepted undo runs on the owner's app as one logged DM event; refused with "changed since" when a later change touched the same values; both sides see the result.
