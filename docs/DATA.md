@@ -189,7 +189,7 @@ interface CharacterBuild {
 interface LiveState {
   characterId: string;
   hp: number; tempHp: number; deathSaves: { success: number; fail: number };
-  inspiration?: boolean;                          // ordinary Inspiration, distinct from class uses
+  inspiration?: number;                           // ordinary Inspiration points (0/1 by 2014 rules; more when the campaign lets it stack, D287); old true/false read as 1/0
   hitDiceSpent: Record<string, number>;            // { d8: 1 }
   slotsUsed: number[];                             // index = spell level
   pactSlotsUsed?: number;

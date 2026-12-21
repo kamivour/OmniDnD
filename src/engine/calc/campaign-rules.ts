@@ -21,6 +21,10 @@ export interface OptionalRules {
   customOrigin: boolean;
   /** House rule: drinking a potion yourself is a bonus action. */
   potionBonusAction: boolean;
+  /** House rule (D287): a character may hold more than one Inspiration. */
+  inspirationStacks: boolean;
+  /** Most Inspiration a character may hold while it stacks, as typed; '' means no cap. */
+  inspirationCap: string;
   encumbrance: EncumbranceRule;
   rests: RestRule;
 }
@@ -32,6 +36,8 @@ export const OPTIONAL_RULE_DEFAULTS: OptionalRules = {
   optionalClassFeatures: false,
   customOrigin: false,
   potionBonusAction: false,
+  inspirationStacks: false,
+  inspirationCap: '',
   encumbrance: 'standard',
   rests: 'standard',
 };
@@ -54,9 +60,19 @@ export function optionalRules(campaign: Pick<Campaign, 'optionalRules'>): Option
     optionalClassFeatures: flag('optionalClassFeatures'),
     customOrigin: flag('customOrigin'),
     potionBonusAction: flag('potionBonusAction'),
+    inspirationStacks: flag('inspirationStacks'),
+    inspirationCap: typeof stored.inspirationCap === 'string' ? stored.inspirationCap : '',
     encumbrance: pick(stored.encumbrance, ENCUMBRANCE, OPTIONAL_RULE_DEFAULTS.encumbrance),
     rests: pick(stored.rests, RESTS, OPTIONAL_RULE_DEFAULTS.rests),
   };
+}
+
+/** Most Inspiration a character may hold: 1 by the 2014 rules, the cap or no limit (null) when it stacks. */
+export function inspirationLimit(campaign: Pick<Campaign, 'optionalRules'>): number | null {
+  const rules = optionalRules(campaign);
+  if (!rules.inspirationStacks) return 1;
+  const cap = Number(rules.inspirationCap);
+  return rules.inspirationCap.trim() !== '' && Number.isInteger(cap) && cap >= 1 ? cap : null;
 }
 
 export const SOURCE_NAMES: Record<Source, string> = {

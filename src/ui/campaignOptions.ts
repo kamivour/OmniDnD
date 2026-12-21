@@ -108,7 +108,7 @@ export const SOURCE_OPTIONS: { value: Source; label: string; hint: string }[] = 
   { value: 'HB', label: SOURCE_NAMES.HB, hint: 'Items and features your table made.' },
 ];
 
-type RuleFlag = Exclude<keyof OptionalRules, 'encumbrance' | 'rests'>;
+type RuleFlag = Exclude<keyof OptionalRules, 'encumbrance' | 'rests' | 'inspirationCap'>;
 
 export const RULE_FLAG_OPTIONS: { value: RuleFlag; label: string; hint: string }[] = [
   { value: 'feats', label: 'Feats', hint: 'A feat can replace an Ability Score Improvement.' },
@@ -127,6 +127,11 @@ export const RULE_FLAG_OPTIONS: { value: RuleFlag; label: string; hint: string }
     value: 'potionBonusAction',
     label: 'Potions as a bonus action',
     hint: 'House rule: drinking a potion yourself takes a bonus action.',
+  },
+  {
+    value: 'inspirationStacks',
+    label: 'Inspiration stacks',
+    hint: 'House rule: a character can hold more than one Inspiration. Off: you have it or you do not.',
   },
 ];
 

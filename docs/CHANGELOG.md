@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:42 — Inspiration can stack as a house rule
+
+- Campaign settings has a new optional rule, Inspiration stacks, with an optional cap. It is off by default, which keeps the 2014 rule: you have Inspiration or you do not.
+- With it on, the Sheet shows a − / + counter instead of the checkbox, and the party overview shows the number.
+- Turning the rule off never removes points a character already holds; they can still spend them.
+- Checks pass.
+
 ## 2026-12-21 20:35 — Wishlist for side notes
 
 - A new Wishlist screen (More menu on phones) holds quick notes: goals, items you want, ideas for the DM. Tag a line, tick it done, edit or remove it.

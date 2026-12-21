@@ -458,7 +458,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T2: Optional Story step in creation
 - [x] T3: Sheet link and print page
 - [x] T4: Wishlist
-- [ ] T5: Inspiration count as a campaign house rule
+- [x] T5: Inspiration count as a campaign house rule
 - [ ] T6: Verify at both widths
 
 ### M57 — DM edits party characters
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M56 T5: Inspiration becomes a count; campaign option Inspiration stacks with optional cap; Sheet shows a − / + counter; party overview shows the number.
 - 2026-12-21 — M56 T4: Wishlist screen (text, tag, done, edit, remove); Plan this adds linked lines; old plans move over; party copies share story and wishlist only.
 - 2026-12-21 — M56 T3: Sheet identity card previews the backstory with Read more or Add backstory; party reader links to it; print adds an optional Backstory page.
 - 2026-12-21 — M56 T2: optional Story step before Review (backstory plus folded traits, Skip for now); text lands on the Backstory screen.

@@ -19,15 +19,22 @@ describe('ordinary Inspiration compatibility', () => {
     expect(seed).toEqual(before);
   });
 
-  it.each([true, false])('round-trips an explicit Inspiration value of %s', (inspiration) => {
+  it.each([
+    [true, 1],
+    [false, 0],
+    [3, 3],
+  ])('reads saved Inspiration %j as %i points and round-trips it', (inspiration, points) => {
     const file = ExportFileSchema.parse({ ...seed, live: { ...seed.live, inspiration } });
-    expect(file.live.inspiration).toBe(inspiration);
+    expect(file.live.inspiration).toBe(points);
     expect(ExportFileSchema.parse(JSON.parse(JSON.stringify(file)))).toEqual(file);
   });
 
-  it.each([null, 0, 1, 'false', [], {}])('rejects invalid saved Inspiration %j', (inspiration) => {
-    expect(LiveStateSchema.safeParse({ ...freshState.live, inspiration }).success).toBe(false);
-  });
+  it.each([null, -1, 1.5, 'false', [], {}])(
+    'rejects invalid saved Inspiration %j',
+    (inspiration) => {
+      expect(LiveStateSchema.safeParse({ ...freshState.live, inspiration }).success).toBe(false);
+    },
+  );
 });
 
 describe('setInspiration', () => {
@@ -41,11 +48,11 @@ describe('setInspiration', () => {
       });
       expect(result.result).toBe('ok');
       if (result.result !== 'ok') throw new Error(result.reasons.join('; '));
-      expect(result.next).toEqual({ ...before, live: { ...before.live, inspiration: true } });
+      expect(result.next).toEqual({ ...before, live: { ...before.live, inspiration: 1 } });
       expect(result.event).toMatchObject({
         command: 'setInspiration',
         text: 'Inspiration on',
-        patches: [{ op: 'add', path: ['live', 'inspiration'], value: true }],
+        patches: [{ op: 'add', path: ['live', 'inspiration'], value: 1 }],
         inversePatches: [{ op: 'remove', path: ['live', 'inspiration'] }],
       });
       expect(result.event.override).toBeUndefined();
@@ -65,7 +72,7 @@ describe('setInspiration', () => {
     },
   );
 
-  it.each([true, false])(
+  it.each([1, 0])(
     'turns off explicit Inspiration %s without touching Bardic Inspiration',
     (inspiration) => {
       const initial = withLive(freshState, {
@@ -74,7 +81,7 @@ describe('setInspiration', () => {
       });
       const session = new Session(initial);
       expect(session.run(setInspiration, { inspired: false })).toBe('Inspiration off');
-      expect(session.state).toEqual({ ...initial, live: { ...initial.live, inspiration: false } });
+      expect(session.state).toEqual({ ...initial, live: { ...initial.live, inspiration: 0 } });
       session.undo();
       expect(session.state).toEqual(initial);
     },
@@ -88,6 +95,9 @@ describe('setInspiration', () => {
     { inspired: 1 },
     { inspired: null },
     { inspired: true, extra: false },
+    { count: -1 },
+    { count: 1.5 },
+    { count: 2, inspired: true },
   ])('blocks invalid payload %j in both modes even when forced', (payload) => {
     const before = structuredClone(freshState);
     for (const automation of ['assisted', 'manual'] as const) {
@@ -103,5 +113,53 @@ describe('setInspiration', () => {
       });
     }
     expect(freshState).toEqual(before);
+  });
+});
+
+describe('Inspiration that stacks (D287)', () => {
+  const stacking = (cap = '') =>
+    ({
+      ...freshState,
+      campaign: {
+        ...freshState.campaign,
+        optionalRules: {
+          ...freshState.campaign.optionalRules,
+          inspirationStacks: true,
+          inspirationCap: cap,
+        },
+      },
+    }) satisfies typeof freshState;
+
+  it('holds at most one point by the 2014 rules', () => {
+    const session = new Session(freshState);
+    expect(session.run(setInspiration, { count: 1 })).toBe('Inspiration 1');
+    expect(session.preview(setInspiration, { count: 2 })).toEqual({
+      result: 'blocked',
+      reasons: ['Inspiration does not stack in this campaign'],
+    });
+  });
+
+  it('counts up to the cap when the house rule is on, and Undo restores each step', () => {
+    const session = new Session(stacking('3'));
+    session.run(setInspiration, { count: 1 });
+    session.run(setInspiration, { count: 2 });
+    expect(session.run(setInspiration, { count: 3 })).toBe('Inspiration 3');
+    expect(session.preview(setInspiration, { count: 4 })).toEqual({
+      result: 'blocked',
+      reasons: ['Inspiration is capped at 3 in this campaign'],
+    });
+    session.undo();
+    expect(session.state.live.inspiration).toBe(2);
+  });
+
+  it('has no limit without a cap', () => {
+    const session = new Session(stacking());
+    expect(session.run(setInspiration, { count: 12 })).toBe('Inspiration 12');
+  });
+
+  it('keeps stored points after the rule is turned off and lets them be spent', () => {
+    const session = new Session(withLive(freshState, { inspiration: 3 }));
+    expect(session.preview(setInspiration, { count: 4 }).result).toBe('blocked');
+    expect(session.run(setInspiration, { count: 2 })).toBe('Inspiration 2');
   });
 });

@@ -147,7 +147,7 @@ function resetFixture(): ExportFile {
   file.live.characterId = file.build.id;
   file.live.hp = 0;
   file.live.tempHp = 4;
-  file.live.inspiration = false;
+  file.live.inspiration = 0;
   file.live.deathSaves = { success: 0, fail: 3 };
   file.live.exhaustion = 4;
   file.live.conditions = ['poisoned', 'prone'];
@@ -361,7 +361,7 @@ test('confirmed reset refills a prepared multiclass caster, keeps choices and ti
   delete expectedLive.concentration;
   delete expectedLive.combat;
   expect(reset.live).toEqual(expectedLive);
-  expect(reset.live.inspiration).toBe(true);
+  expect(reset.live.inspiration).toBe(1);
   expect(reset.build).toEqual(original.build);
   expect(reset.events.slice(0, -1)).toEqual(original.events);
   expect(reset.events.at(-1)?.command).toBe('resetCharacter');

@@ -372,8 +372,13 @@ export const LiveStateSchema = z
     schemaVersion: z.literal(SCHEMA_VERSION),
     hp: NonNegativeInt,
     tempHp: NonNegativeInt,
-    /** Ordinary Inspiration, separate from Bardic Inspiration. Absent in older saves: false. */
-    inspiration: z.boolean().optional(),
+    /**
+     * Ordinary Inspiration points, separate from Bardic Inspiration (D287). 2014 rules hold 0 or 1;
+     * a campaign house rule allows more. Older saves stored true / false: read as 1 / 0.
+     */
+    inspiration: z
+      .preprocess((value) => (typeof value === 'boolean' ? Number(value) : value), NonNegativeInt)
+      .optional(),
     deathSaves: z.strictObject({ success: z.int().min(0).max(3), fail: z.int().min(0).max(3) }),
     hitDiceSpent: z.partialRecord(HitDieSchema, NonNegativeInt),
     /** Index = spell level, so index 0 (cantrips) stays 0. Stores used, not remaining (D6). */

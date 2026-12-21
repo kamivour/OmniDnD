@@ -160,12 +160,12 @@ describe('two-way sync', () => {
     expect(merged.conflicts).toEqual([]);
     expect([merged.uploaded, merged.downloaded]).toEqual([1, 1]);
     const character = phone.store.getState().characters[FOOL];
-    expect(character?.live.inspiration).toBe(true);
+    expect(character?.live.inspiration).toBe(1);
     expect(character?.events.map(({ id }) => id)).toEqual(['phone-inspired', 'laptop-hit']);
     expect(character?.live.hp).toBe(laptop.store.getState().characters[FOOL]?.live.hp);
 
     await laptop.sync();
-    expect(laptop.store.getState().characters[FOOL]?.live.inspiration).toBe(true);
+    expect(laptop.store.getState().characters[FOOL]?.live.inspiration).toBe(1);
     expect((await phone.sync()).conflicts).toEqual([]);
   });
 

@@ -1,13 +1,12 @@
 import { alignmentLabel } from '../fixtures/new-character';
 import { BackstoryLink } from '../sheet/BackstoryLink';
+import { InspirationControl } from '../sheet/InspirationControl';
 import { Link } from 'react-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { registry, registryFor } from '../../data/registry';
 import { ABILITIES } from '../../engine/calc/abilities';
 import { infusionDefenses } from '../../engine/calc/infusions';
 import { sheetBreakdowns } from '../../engine/calc/sheet-breakdowns';
-import { setInspiration } from '../../engine/commands';
-import { useCommand } from '../commands/command-context';
 import { CharacterPortrait } from '../components/CharacterPortrait';
 import { SectionLabel } from '../components/SectionLabel';
 import { PassiveList, SkillList } from '../components/SkillChecks';
@@ -55,7 +54,6 @@ export function CharacterSheetScreen() {
   const desktop = useMediaQuery('(min-width: 1024px)');
   const editButton = useRef<HTMLButtonElement>(null);
   const { state, sheet } = useCharacter();
-  const { run } = useCommand();
   const { build, live, campaign } = state;
   const { view, setView } = useSheetView();
   const shows = (group: SheetView) => view === 'all' || view === group;
@@ -281,19 +279,7 @@ export function CharacterSheetScreen() {
                     </p>
                   </div>
                 </div>
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-btn px-2 text-sm text-text">
-                  <input
-                    type="checkbox"
-                    checked={live.inspiration ?? false}
-                    onChange={(event) => {
-                      const control = event.currentTarget;
-                      control.focus();
-                      run(setInspiration, { inspired: control.checked }, control);
-                    }}
-                    className="size-5 accent-accent"
-                  />
-                  Inspiration
-                </label>
+                <InspirationControl campaign={campaign} points={live.inspiration ?? 0} />
               </div>
               <dl className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <ReferenceList

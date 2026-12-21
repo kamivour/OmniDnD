@@ -288,6 +288,24 @@ function CampaignForm({ existing }: { existing?: Campaign }) {
               />
             ))}
           </div>
+          {rules.inspirationStacks && (
+            <Field
+              label="Inspiration cap"
+              htmlFor="campaign-inspiration-cap"
+              hint="Most Inspiration a character can hold. Leave empty for no cap."
+              className="sm:max-w-xs"
+            >
+              <input
+                id="campaign-inspiration-cap"
+                inputMode="numeric"
+                value={rules.inspirationCap}
+                onChange={(event) =>
+                  setRules({ ...rules, inspirationCap: event.target.value.replace(/\D/g, '') })
+                }
+                className={inputClass}
+              />
+            </Field>
+          )}
           <p className="text-xs text-text-muted">
             Feats, multiclassing and Tasha&apos;s options are saved now and used by level up.
           </p>

@@ -135,10 +135,11 @@ export const OVERVIEW_COLUMNS: readonly OverviewColumn[] = [
     id: 'inspiration',
     label: 'Inspiration',
     initial: false,
-    value: (s) => ({
-      text: s.live.inspiration ? 'Yes' : 'No',
-      sort: s.live.inspiration ? 1 : 0,
-    }),
+    value: (s) => {
+      // Points above one only appear when the campaign lets Inspiration stack (D287).
+      const points = s.live.inspiration ?? 0;
+      return { text: points > 1 ? String(points) : points ? 'Yes' : 'No', sort: points };
+    },
   },
   {
     id: 'todo',

@@ -12,7 +12,7 @@ describe('resetCharacter', () => {
     const session = new Session(
       withLive(freshState, {
         hp: 8,
-        inspiration: true,
+        inspiration: 1,
         lastLongRestEnd: 1234,
         hitDiceSpent: { d8: 3 },
         featureUsesSpent: { 'feature.bard.bardic-inspiration': 5, 'feature.unknown': 2 },
@@ -71,7 +71,7 @@ describe('resetCharacter', () => {
     state.live.clock.seconds = 98765;
     state.live.lastLongRestEnd = 24680;
     state.live.currency = { cp: 11, sp: 12, ep: 13, gp: 14, pp: 15 };
-    state.live.inspiration = false;
+    state.live.inspiration = 0;
     const itemId = state.build.items[0]!.instanceId;
     state.live.items[itemId] = { qty: 2, charges: 1, equipped: true, attuned: true };
     const session = new Session(state);
@@ -81,7 +81,7 @@ describe('resetCharacter', () => {
     expect(session.live.currency).toEqual(state.live.currency);
     expect(session.live.clock).toEqual(state.live.clock);
     expect(session.live.lastLongRestEnd).toBe(24680);
-    expect(session.live.inspiration).toBe(false);
+    expect(session.live.inspiration).toBe(0);
   });
 
   it('keeps fixed overrides, expires changed counter notes and restores both on Undo', () => {

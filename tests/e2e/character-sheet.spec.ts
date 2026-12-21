@@ -435,7 +435,7 @@ test('ordinary Inspiration logs once, survives reload and Undo restores the lega
   await saved(page);
   const changed = await readSaved(page, 'the-fool');
   expect(changed.build).toEqual(initial.build);
-  expect(changed.live).toEqual({ ...initial.live, inspiration: true });
+  expect(changed.live).toEqual({ ...initial.live, inspiration: 1 });
   expect(changed.events).toHaveLength(initial.events.length + 1);
   expect(changed.events.at(-1)?.command).toBe('setInspiration');
   expect(changed.live.featureUsesSpent).toEqual(initial.live.featureUsesSpent);
@@ -462,6 +462,7 @@ test('an XP High Elf Fighter displays its own subrace, subclass, choices and emp
   page,
 }) => {
   const file = sheetFile('sheet-high-elf-fighter');
+  file.build.journal = {};
   // This is a different character, without the Fool's saved feature picks.
   file.build.proficiencyPicks = {};
   file.campaign.id = 'sheet-xp-campaign';

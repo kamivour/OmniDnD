@@ -18,11 +18,13 @@ describe('DM overview columns', () => {
     const state = fool();
     state.live.hp = 3;
     state.live.deathSaves = { success: 1, fail: 2 };
-    state.live.inspiration = true;
+    state.live.inspiration = 1;
     const cells = overviewCells(state, computeSheet(state, registry));
     expect(cells.hp!.text.startsWith('3/')).toBe(true);
     expect(cells.death!.text).toBe('1 ok / 2 fail');
     expect(cells.inspiration!.text).toBe('Yes');
+    state.live.inspiration = 3;
+    expect(overviewCells(state, computeSheet(state, registry)).inspiration!.text).toBe('3');
   });
 
   it('prefixes save bonuses with a sign', () => {
