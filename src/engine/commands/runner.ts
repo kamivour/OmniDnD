@@ -73,6 +73,8 @@ export type RunResult =
 export const VIEW_ONLY =
   "This is another player's character. It is view only. Duplicate it to play with a copy.";
 
+export const DM_CHANGE_LAST = 'The latest change was made by the DM';
+
 /** Keep the last 500 events per character (DATA.md §5). */
 export const EVENT_LIMIT = 500;
 
@@ -176,6 +178,8 @@ export function undo(
   if (state.build.partyOwner) return { result: 'blocked', reasons: [VIEW_ONLY] };
   const target = events.findLast((event) => event.command !== 'undo' && !event.undoneBy);
   if (!target) return { result: 'blocked', reasons: ['Nothing to undo'] };
+  // DM changes are undone only through an accepted request (M57, M58).
+  if (target.dm) return { result: 'blocked', reasons: [DM_CHANGE_LAST] };
 
   const next = applyPatches({ build: state.build, live: state.live }, target.inversePatches);
   assertValid('undo', next);

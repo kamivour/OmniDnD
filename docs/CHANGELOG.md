@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:32 — Players see what the DM changed
+
+- Home shows "The DM changed N things" with who made each change, their note and the values before and after. It stays until you tap Seen.
+- The character log has a From DM filter, and DM changes in the full log say who made them.
+- Undo no longer reaches past a DM change; it says "The latest change was made by the DM". Asking the DM to undo comes in M58.
+- Checks pass.
+
 ## 2026-12-21 21:25 — Players' apps apply the DM's changes
 
 - When a player's app syncs, it applies the DM's waiting changes in the order they were sent. The log shows who made each one and the note.

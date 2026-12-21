@@ -468,7 +468,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T3: Edit as DM mode
 - [x] T4: Change queue on the server
 - [x] T5: Owner's app applies changes
-- [ ] T6: Player view: badge, From DM filter, Undo stops at DM changes
+- [x] T6: Player view: badge, From DM filter, Undo stops at DM changes
 - [ ] T7: DM history tab
 - [ ] T8: Live check and both widths
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M57 T6: Home shows "The DM changed N things" until Seen; the log gets a From DM filter with who, note and before → after; Undo stops at DM changes.
 - 2026-12-21 — M57 T5: the owner's app applies waiting DM changes on sync in server order, logs them by the DM with the note, and records applied or failed once.
 - 2026-12-21 — M57 T3: Edit as DM opens a member's character with a DM banner; changes stay local and undoable until Send; Backstory, Wishlist and Journal stay read-only.
 - 2026-12-21 — M57 T4: server tables for DM changes and their results, in server order; only the owner and DMs read them; nobody edits or deletes them.

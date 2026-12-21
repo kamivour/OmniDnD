@@ -7,7 +7,7 @@ import {
   runDmEdit,
   UNKNOWN_CHANGE,
 } from './dm-edits';
-import { VIEW_ONLY } from './runner';
+import { DM_CHANGE_LAST, undo, VIEW_ONLY } from './runner';
 import { freshState, withLive } from './test-utils';
 
 const realTime = '2026-12-21T10:00:00.000Z';
@@ -34,6 +34,11 @@ describe('DM changes', () => {
     expect(result.next.live.hp).toBe(8);
     expect(result.event.id).toBe('edit-1');
     expect(result.event.dm).toEqual(dm);
+    // Normal Undo stops at a DM change (M57 T6).
+    expect(undo(result.next, [result.event], { eventId: 'u', realTime })).toEqual({
+      result: 'blocked',
+      reasons: [DM_CHANGE_LAST],
+    });
   });
 
   it('previews on a party copy only when asked', () => {

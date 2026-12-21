@@ -12,7 +12,7 @@ import { useDetail } from '../layout/detail-context';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useRest } from '../rest/rest-context';
 import { StorageStatus } from '../storage/StorageStatus';
-import { characterLogEntries } from './log-model';
+import { characterLogEntries, dmLogEntries } from './log-model';
 import { useCharacterHistory } from './useCharacterHistory';
 
 /** One persistent row owns status, history and Undo on every character route. */
@@ -24,6 +24,10 @@ export function CharacterToolbar() {
   const base = useCharacterBase();
   const { openShortRest, openLongRest } = useRest();
   const [open, setOpen] = useState(false);
+  const { events } = useCharacter();
+  const dmEntries = dmLogEntries(events);
+  const [fromDm, setFromDm] = useState(false);
+  const showDm = fromDm && dmEntries.length > 0;
   const opener = useRef<HTMLButtonElement>(null);
   const historyBody = useRef<HTMLDivElement>(null);
   const entries = activity.map(({ scope, event }) => ({
@@ -37,6 +41,7 @@ export function CharacterToolbar() {
       : {}),
     override: event.override === true,
     undone: event.undoneBy !== undefined,
+    ...(scope === 'character' && event.dm ? { by: event.dm.by || 'The DM' } : {}),
   }));
   const undoButton = (inDialog = false) => (
     <button
@@ -133,10 +138,32 @@ export function CharacterToolbar() {
         }}
       >
         <div ref={historyBody} tabIndex={-1}>
-          <div className="sticky top-0 z-10 mb-3 flex justify-end bg-surface-2">
+          <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-end gap-1 bg-surface-2">
+            {dmEntries.length > 0 && (
+              <div role="group" aria-label="Show" className="mr-auto flex gap-1">
+                {[
+                  ['All', false],
+                  [`From DM (${dmEntries.length})`, true],
+                ].map(([label, value]) => (
+                  <button
+                    key={String(value)}
+                    type="button"
+                    aria-pressed={fromDm === value}
+                    onClick={() => setFromDm(value as boolean)}
+                    className="inline-flex min-h-11 items-center rounded-btn border border-border px-3 text-xs aria-pressed:border-accent aria-pressed:text-accent"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             {undoButton(true)}
           </div>
-          <LogList entries={entries} label="Command history" />
+          {showDm ? (
+            <LogList entries={dmEntries} label="Changes from the DM" />
+          ) : (
+            <LogList entries={entries} label="Command history" />
+          )}
         </div>
       </Sheet>
       {confirmation}

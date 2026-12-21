@@ -28,6 +28,8 @@ async function backend(
   let published: ExportFile | null = null;
   const partyWrites: unknown[] = [];
   const dmSends: Record<string, unknown>[] = [];
+  const dmQueue: Record<string, unknown>[] = [];
+  const dmResults: Record<string, unknown>[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
   let friendRole = !host && dmTaken ? 'dm' : 'player';
   let dmCanEdit = true;
@@ -124,8 +126,11 @@ async function backend(
     } else if (path.endsWith('/rpc/send_dm_edits')) {
       dmSends.push(body as Record<string, unknown>);
       data = null;
-    } else if (path.endsWith('/dm_edits') || path.endsWith('/dm_edit_results')) data = [];
-    else if (path.endsWith('/rpc/set_dm_can_edit')) {
+    } else if (path.endsWith('/dm_edits')) data = dmQueue;
+    else if (path.endsWith('/dm_edit_results')) {
+      if (request.method() === 'POST') dmResults.push(...(Array.isArray(body) ? body : [body]));
+      data = request.method() === 'POST' ? null : dmResults;
+    } else if (path.endsWith('/rpc/set_dm_can_edit')) {
       dmCanEdit = body?.p_on === true;
       data = null;
     } else if (path.endsWith('/rpc/release_dm')) {
@@ -232,6 +237,8 @@ async function backend(
     decisions,
     partyWrites,
     dmSends,
+    dmQueue,
+    dmResults,
     updateWand: (charges?: number) => {
       friendWand = charges;
       friendRevision++;
@@ -557,6 +564,57 @@ test('the DM edits a member character, undoes, keeps unsent changes and sends th
     p_note: 'Found a lucky coin',
     p_edits: [{ command: 'setInspiration', payload: { inspired: true }, force: false }],
   });
+});
+
+test('a player gets DM changes, sees who made them and cannot undo them', async ({ page }) => {
+  const server = await backend(page);
+  await page.goto('/join/INVITE-TEST');
+  await page.getByRole('button', { name: 'Join campaign', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bring a character', exact: true })).toBeVisible();
+  await page.goto('/');
+  const home = page.getByRole('article', { name: file.campaign.name, exact: true });
+  await home.getByRole('button', { name: 'Move The Fool', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Move character', exact: true })
+    .getByRole('button', { name: 'Move', exact: true })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Confirm change', exact: true })
+    .getByRole('button', { name: 'Do anyway', exact: true })
+    .click();
+  server.dmQueue.push({
+    id: 'dm-1',
+    seq: 1,
+    campaign_id: campaign.id,
+    character_id: file.build.id,
+    owner_id: me,
+    author_id: friend,
+    group_id: 'g1',
+    command: 'setInspiration',
+    payload: { inspired: true },
+    force: false,
+    text: 'Inspiration on',
+    note: 'Great roleplay',
+    created_at: now,
+  });
+  await page.goto(`/characters/${file.build.id}`);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  const notice = page.getByRole('region', { name: 'Changes from the DM' });
+  await expect(notice).toContainText('The DM changed 1 thing');
+  await expect(notice).toContainText('By Friend · Great roleplay');
+  await expect(notice).toContainText(/Inspiration: (none|0) → 1/);
+  expect(server.dmResults).toEqual([{ edit_id: 'dm-1', status: 'applied', reason: '' }]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('dm-changes.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Undo last command', exact: true }).first().click();
+  await expect(page.getByText('The latest change was made by the DM').first()).toBeVisible();
+  await page.getByRole('button', { name: 'View full log', exact: true }).click();
+  const log = page.getByRole('dialog', { name: 'Character log', exact: true });
+  await log.getByRole('button', { name: 'From DM (1)', exact: true }).click();
+  await expect(log.getByRole('list', { name: 'Changes from the DM' })).toContainText('By Friend');
+  await page.keyboard.press('Escape');
+  await notice.getByRole('button', { name: 'Seen', exact: true }).click();
+  await expect(notice).toHaveCount(0);
 });
 
 test('an account without a display name must choose a free one', async ({ page }) => {

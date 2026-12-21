@@ -3,6 +3,7 @@ import { runDmEdit, type DmEditRun } from '../engine/commands/dm-edits';
 import { appendEvent } from '../engine/commands/runner';
 import { characterState, characterStore, type CharacterStore } from '../state/character-store';
 import { flushPersistence } from '../state/persistence';
+import { recordActivity } from '../state/activity-order';
 import type { PartyProvider, RemoteDmEdit } from './provider';
 
 export const CHARACTER_GONE = 'The character is no longer in this campaign.';
@@ -63,15 +64,21 @@ export async function applyDmEdits(
     const result = current ? runDmEdit(current, run, registry) : preview;
     if (result.result !== 'ok') continue;
     const events = now.characters[edit.characterId]?.events ?? [];
-    store.setState({
-      characters: {
-        ...now.characters,
-        [edit.characterId]: {
-          build: result.next.build,
-          live: result.next.live,
-          events: appendEvent(events, result.event),
-        },
+    const characters = {
+      ...now.characters,
+      [edit.characterId]: {
+        build: result.next.build,
+        live: result.next.live,
+        events: appendEvent(events, result.event),
       },
+    };
+    // A DM change is the newest action, so Undo stops at it instead of reaching past it.
+    store.setState({
+      characters,
+      activityOrder: recordActivity(
+        { ...now, characters },
+        { scope: 'character', characterId: edit.characterId, eventId: result.event.id },
+      ),
     });
     applied = true;
   }

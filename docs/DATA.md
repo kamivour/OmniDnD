@@ -382,12 +382,13 @@ interface LogEvent {
   patches: Patch[]; inversePatches: Patch[];  // Immer
   override?: boolean;                       // user chose "Do anyway"
   undoneBy?: string;
+  dm?: { byId: string; by: string; groupId: string; note?: string }; // DM change (M57)
 }
 ```
 
 - Commands run with Immer `produceWithPatches` on `{ build, live }`.
 - `warn` result → UI confirms → re-run with `force: true` → event marked `override`.
-- **Undo** applies the last non-undone event's inverse patches and appends an `undo` event. Linear undo only.
+- **Undo** applies the last non-undone event's inverse patches and appends an `undo` event. Linear undo only; it stops at a DM change.
 - Keep the last 500 events per character.
 
 Combat displays history newest first, with override/undone markers and the clock before each command; historical rounds are not inferred. Undo skips undo records and previously undone commands.

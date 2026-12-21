@@ -6,6 +6,10 @@ export interface LogEntry {
   override?: boolean;
   undone?: boolean;
   source?: 'character' | 'workspace';
+  /** DM changes (M57): who, their note and the values that changed. */
+  by?: string;
+  note?: string;
+  changes?: string[];
 }
 
 /** Full log, newest first. */
@@ -30,6 +34,21 @@ export function LogList({ entries, label }: { entries: readonly LogEntry[]; labe
             >
               {e.text}
             </p>
+            {e.by && (
+              <p className="text-xs text-accent">
+                By {e.by}
+                {e.note ? <span className="text-text-muted"> · {e.note}</span> : null}
+              </p>
+            )}
+            {e.changes && e.changes.length > 0 && (
+              <ul className="text-xs text-text-muted" aria-label="Changed values">
+                {e.changes.map((change) => (
+                  <li key={change} className="wrap-anywhere">
+                    {change}
+                  </li>
+                ))}
+              </ul>
+            )}
             {(e.override || e.undone) && (
               <p className="flex flex-wrap gap-2 text-xs">
                 {e.override && <span className="text-warn">Override</span>}

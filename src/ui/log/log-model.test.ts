@@ -45,3 +45,29 @@ describe('saved command log', () => {
     expect(canUndoCommand(session.events)).toBe(true);
   });
 });
+
+describe('DM changes in the log', () => {
+  it('lists only DM changes with who, note and before → after values', async () => {
+    const { runDmEdit } = await import('../../engine/commands/dm-edits');
+    const { registry } = await import('../../data/registry');
+    const { dmLogEntries } = await import('./log-model');
+    const state = withLive(freshState, { hp: 5 });
+    const result = runDmEdit(
+      state,
+      {
+        id: 'e1',
+        command: 'heal',
+        payload: { amount: 3 },
+        force: false,
+        realTime: '2026-12-21T10:00:00.000Z',
+        dm: { byId: 'dm', by: 'Dana', groupId: 'g', note: 'Potion' },
+      },
+      registry,
+    );
+    if (result.result !== 'ok') throw new Error('heal failed');
+    const own = { ...result.event, id: 'own', dm: undefined };
+    const [entry, ...rest] = dmLogEntries([own, result.event]);
+    expect(rest).toEqual([]);
+    expect(entry).toMatchObject({ id: 'e1', by: 'Dana', note: 'Potion', changes: ['HP: 5 → 8'] });
+  });
+});
