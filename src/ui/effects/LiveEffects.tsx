@@ -7,7 +7,7 @@ import { ConcentrationChip } from '../components/chips';
 import { SectionLabel } from '../components/SectionLabel';
 import { useCharacter } from '../hooks/useCharacter';
 import { EffectEditor, type EffectEditorRequest } from './EffectEditor';
-import { effectTimingText, remainingEffectTime } from './effects-model';
+import { effectImpact, effectTimingText, remainingEffectTime } from './effects-model';
 import { RollReminders } from './RollReminders';
 import { StatusLink } from '../compendium/StatusText';
 import { statusForEffect } from '../compendium/status-model';
@@ -17,6 +17,11 @@ function EffectName({ effect }: { effect: { name: string; sourceId?: string | un
   const status = statusForEffect(effect);
   return status ? <StatusLink statusId={status.id}>{effect.name}</StatusLink> : effect.name;
 }
+
+const conditionSummary = (condition: string) =>
+  registry.entries.has(`condition.${condition}`)
+    ? registry.get('condition', `condition.${condition}`).summary?.effect
+    : undefined;
 
 /** Concentration is the caster's state; this list contains only effects on this character. */
 export function LiveEffects() {
@@ -95,9 +100,18 @@ export function LiveEffects() {
                   <p className="wrap-anywhere text-text">
                     <EffectName effect={effect} />
                   </p>
+                  {effectImpact(effect, conditionSummary).length > 0 && (
+                    <ul aria-label={`What ${effect.name} changes`} className="text-xs text-text">
+                      {effectImpact(effect, conditionSummary).map((line) => (
+                        <li key={line} className="wrap-anywhere">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="text-xs text-magic">
                     {effectTimingText(effect, live)}
-                    {effect.concentration && ' · Your concentration'}
+                    {effect.concentration && ' · Ends with your concentration'}
                   </p>
                   {effect.note && (
                     <p className="wrap-anywhere text-xs text-text-muted">{effect.note}</p>

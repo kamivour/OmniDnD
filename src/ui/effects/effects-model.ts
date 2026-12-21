@@ -1,7 +1,7 @@
 import { formatDuration } from '../../engine/clock';
 import { EFFECT_TRIGGER_LABEL } from '../../engine/commands/effects';
 import { SECONDS_PER_ROUND } from '../../engine/rules2014';
-import type { ActiveEffect, FeatureDefenses, LiveState } from '../../engine/schema';
+import type { ActiveEffect, FeatureDefenses, LiveState, Modifier } from '../../engine/schema';
 
 /** A dependent effect cannot outlast the concentration that keeps it active. */
 export function effectDeadline(effect: ActiveEffect, live: LiveState): number | undefined {
@@ -47,4 +47,57 @@ export function damageDefenseLines(
     const types = [...new Set(sources.flatMap(({ defenses }) => defenses?.[kind] ?? []))];
     return types.length > 0 ? [`${DEFENSE_LABEL[kind]}: ${types.join(', ')}`] : [];
   });
+}
+
+const MODIFIER_TARGET: Record<Modifier['target'], string> = {
+  ac: 'AC',
+  initiative: 'initiative',
+  speed: 'ft speed',
+  saves: 'saving throws',
+  checks: 'ability checks',
+  'unproficient-checks': 'checks without proficiency',
+  hp: 'max HP',
+};
+
+function formulaText(value: Modifier['value']): string {
+  if (typeof value === 'number') return value < 0 ? `−${-value}` : `+${value}`;
+  if ('abilityMod' in value) {
+    const plus = value.plus ? ` +${value.plus}` : '';
+    return `+${value.abilityMod} modifier${plus}`;
+  }
+  if ('proficiency' in value) {
+    return value.proficiency === 'full'
+      ? '+proficiency bonus'
+      : `+${value.proficiency} proficiency bonus`;
+  }
+  return '+level bonus';
+}
+
+/** What an effect changes, in short lines: conditions with their summary, numbers, defenses. */
+export function effectImpact(
+  effect: Pick<ActiveEffect, 'conditions' | 'modifiers' | 'defenses'>,
+  conditionSummary: (condition: string) => string | undefined,
+): string[] {
+  const conditions = effect.conditions.map((condition) => {
+    const name = condition.charAt(0).toUpperCase() + condition.slice(1);
+    const summary = conditionSummary(condition);
+    return summary ? `${name}: ${summary}` : name;
+  });
+  const modifiers = effect.modifiers.map(
+    ({ target, value }) => `${formulaText(value)} ${MODIFIER_TARGET[target]}`,
+  );
+  const saves = effect.defenses?.saveAdvantages?.length
+    ? [`Advantage on saves against ${effect.defenses.saveAdvantages.join(', ')}`]
+    : [];
+  const immune = effect.defenses?.conditionImmunities?.length
+    ? [`Cannot be ${effect.defenses.conditionImmunities.join(' or ')}`]
+    : [];
+  return [
+    ...conditions,
+    ...modifiers,
+    ...damageDefenseLines([effect]),
+    ...saves,
+    ...immune,
+    ...(effect.defenses?.magicalSleepImmunity ? ['Magic cannot put you to sleep'] : []),
+  ];
 }

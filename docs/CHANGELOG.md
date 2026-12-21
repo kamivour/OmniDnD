@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 00:02 — Effects show what they change
+
+- Each effect under **Effects on you** now lists what it changes: conditions with a short summary, bonuses such as +2 AC, and damage defenses.
+- How it ends stays beside it, and End still removes it in one tap. Undo brings it back on Home, Combat and the Sheet.
+- Checks pass.
+
 ## 2026-12-21 23:57 — Follow-ups after a hit
 
 - A hit logged with a source (a creature, a note or a spell name) now asks, under the top bar, whether it left a condition. Pick one and tap Record condition, or Dismiss. Nothing is added until you confirm.

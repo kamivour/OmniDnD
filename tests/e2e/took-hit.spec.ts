@@ -107,6 +107,24 @@ test('a hit with a source asks for its condition, even after reload', async ({ p
   const conditions = main(page).getByRole('region', { name: 'Conditions', exact: true });
   await expect(conditions).toContainText('poisoned');
   await expect(conditions).toContainText('Effect: Giant spider');
+  const effects = main(page).getByRole('region', { name: 'Effects on you', exact: true });
+  await expect(effects.getByRole('list', { name: 'What Giant spider changes' })).toContainText(
+    'Poisoned:',
+  );
+  await expect(effects).toContainText('Until removed');
+  await effects.getByRole('button', { name: 'End effect: Giant spider' }).click();
+  await saved(page);
+  await expect(conditions).not.toContainText('poisoned');
+  await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
+  await saved(page);
+  await expect(conditions).toContainText('poisoned');
+  await page.goto('/characters/the-fool/combat');
+  await saved(page);
+  await expect(
+    main(page).getByRole('list', { name: 'What Giant spider changes' }).filter({ visible: true }),
+  ).toContainText('Poisoned:');
+  await page.goto('/characters/the-fool');
+  await saved(page);
 
   await page.getByRole('button', { name: 'Undo last command', exact: true }).click();
   await saved(page);

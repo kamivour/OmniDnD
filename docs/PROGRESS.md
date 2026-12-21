@@ -411,7 +411,7 @@ Follow [PLAN.md](PLAN.md#m46--combat-around-i-got-hit) after M45. Owner reviews 
 - [x] T1: Owner review of the [Took a hit mockup](COMBAT_HIT_DESIGN.md), follow-ups and Effects on me
 - [x] T2: Typed damage with resistance, immunity and vulnerability
 - [x] T3: Follow-up suggestions to confirm or dismiss
-- [ ] T4: Effects on me with impact and end condition
+- [x] T4: Effects on me with impact and end condition
 - [ ] T5: Combat starts from a logged hit or initiative
 - [ ] T6: Verify at both widths
 
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M46 T4: Effects on you lists what each effect changes (conditions with summaries, bonuses, defenses) next to how it ends; End and Undo update Home, Combat and Sheet.
 - 2026-12-21 — M46 T3: sourced hits queue a follow-up that survives reload; record a confirmed condition or dismiss it; focus moves there after logging.
 - 2026-12-21 — M46 T2: Took a hit on Home and Combat logs typed damage; recorded resistances, immunities and vulnerabilities apply before temp HP, with a preview.
 - 2026-12-21 — M46 T1: owner approved the Took a hit design, follow-ups, Effects on me and opening Combat from a hit.

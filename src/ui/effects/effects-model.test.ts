@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addEffect, castSpell, endTurn, startCombat, startTurn } from '../../engine/commands';
 import { Session } from '../../engine/commands/test-utils';
-import { effectDeadline, remainingEffectTime } from './effects-model';
+import { effectDeadline, effectImpact, remainingEffectTime } from './effects-model';
 
 describe('saved effect countdowns', () => {
   it('follows the game clock across turns, expiration and exact Undo', () => {
@@ -62,5 +62,40 @@ describe('saved effect countdowns', () => {
       now + 6,
       now + 120,
     ]);
+  });
+});
+
+describe('effect impact', () => {
+  it('lists conditions with their summary, numbers and defenses', () => {
+    expect(
+      effectImpact(
+        {
+          conditions: ['poisoned'],
+          modifiers: [
+            { target: 'ac', value: 2 },
+            { target: 'speed', value: -10 },
+            { target: 'saves', value: { abilityMod: 'CHA', min: 1 } },
+            { target: 'checks', value: { proficiency: 'half' } },
+          ],
+          defenses: {
+            resistances: ['fire'],
+            saveAdvantages: ['frightened'],
+            conditionImmunities: ['charmed'],
+          },
+        },
+        (condition) =>
+          condition === 'poisoned' ? 'Disadvantage on attacks and checks.' : undefined,
+      ),
+    ).toEqual([
+      'Poisoned: Disadvantage on attacks and checks.',
+      '+2 AC',
+      '−10 ft speed',
+      '+CHA modifier saving throws',
+      '+half proficiency bonus ability checks',
+      'Resistant: fire',
+      'Advantage on saves against frightened',
+      'Cannot be charmed',
+    ]);
+    expect(effectImpact({ conditions: [], modifiers: [] }, () => undefined)).toEqual([]);
   });
 });
