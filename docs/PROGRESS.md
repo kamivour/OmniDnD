@@ -82,7 +82,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M55 | Phones join the map | 8 | todo | Later, after the user's go-ahead |
 | M56 | Backstory, Wishlist and Inspiration count | 5 | done | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
 | M57 | DM edits party characters | 7 | doing | DM and co-DMs change party characters; every change is recorded and nobody can edit the record; see [PLAN.md](PLAN.md) |
-| M58 | Undo requests for DM changes | 7 | todo | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
+| M58 | Undo requests for DM changes | 7 | doing | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -474,7 +474,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M58 — Undo requests for DM changes
 
-- [ ] T1: Server tables and policies
+- [x] T1: Server tables and policies
 - [ ] T2: Request an undo
 - [ ] T3: Review requests
 - [ ] T4: Apply with overlap check
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M58 T1: server tables for undo requests, decisions and results; only the owner asks, only DMs decide once, nobody edits or deletes.
 - 2026-12-21 — M57 T7: DM and co-DMs get a DM history tab on each party character: groups with note, sender and waiting, applied or failed with the reason.
 - 2026-12-21 — M57 T6: Home shows "The DM changed N things" until Seen; the log gets a From DM filter with who, note and before → after; Undo stops at DM changes.
 - 2026-12-21 — M57 T5: the owner's app applies waiting DM changes on sync in server order, logs them by the DM with the note, and records applied or failed once.

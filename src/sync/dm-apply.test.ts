@@ -130,3 +130,49 @@ describe('owner applies DM changes', () => {
     expect(result?.result).toEqual({ status: 'failed', reason: CHARACTER_GONE });
   });
 });
+
+describe('undo requests in the memory cloud', () => {
+  it('follows the server rules: owner asks with a reason, DMs decide once, ask again after a no', async () => {
+    const { dm, ana, device } = await table();
+    await dm.provider.sendDmEdits({
+      campaignId: CAMPAIGN,
+      characterId: FOOL,
+      groupId: 'g1',
+      note: '',
+      edits: [
+        edit('e1', 'heal', { amount: 3 }),
+        edit('e2', 'addWish', { wish: { id: 'w', text: 'x' } }),
+      ],
+    });
+    await applyDmEdits(
+      ana.provider,
+      ana.id,
+      await ana.provider.pullDmEdits(),
+      () => 'Dana',
+      device(),
+    );
+    const ask = (id: string, editIds: string[], reason = 'Wrong target') =>
+      ana.provider.requestDmUndo({ id, campaignId: CAMPAIGN, editIds, reason });
+    await expect(
+      dm.provider.requestDmUndo({ id: 'x', campaignId: CAMPAIGN, editIds: ['e1'], reason: 'r' }),
+    ).rejects.toThrow("Only the character's owner");
+    await expect(ask('x', ['e1'], ' ')).rejects.toThrow('Write a reason');
+    await expect(ask('x', ['e2'])).rejects.toThrow('Only applied changes');
+    await ask('r1', ['e1']);
+    await expect(ask('r1b', ['e1'])).rejects.toThrow('already open');
+    await expect(ana.provider.decideDmUndo('r1', true, '')).rejects.toThrow('Only the DM');
+    await dm.provider.decideDmUndo('r1', false, 'It stands');
+    await expect(dm.provider.decideDmUndo('r1', true, '')).rejects.toThrow('already decided');
+    await expect(ana.provider.recordDmUndoResult('r1', 'undone', '')).rejects.toThrow();
+    await ask('r2', ['e1']);
+    await dm.provider.decideDmUndo('r2', true, 'Fair');
+    expect(await ana.provider.recordDmUndoResult('r2', 'undone', '')).toBe(true);
+    expect(await ana.provider.recordDmUndoResult('r2', 'blocked', 'x')).toBe(false);
+    expect(
+      (await dm.provider.pullDmUndos()).map((r) => [r.id, r.decision?.accepted, r.result?.status]),
+    ).toEqual([
+      ['r1', false, undefined],
+      ['r2', true, 'undone'],
+    ]);
+  });
+});

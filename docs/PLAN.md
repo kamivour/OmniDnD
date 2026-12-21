@@ -476,7 +476,7 @@ Requested 2026-12-21; decision D291. Needs M57.
 - **Request:** in the Log "From DM" filter, the player selects one or more changes from one group, writes a required reason and sends. Each change has at most one open request; after a rejection it can be sent again.
 - **Review:** the DM or any co-DM, including the one who made the change, accepts or rejects with an optional reply. The Party screen shows "N undo requests waiting" and a review list.
 - **Apply:** after acceptance, the owner's app runs "Undo DM change #N" with the original inverse patches, as a logged command. If a later command touched the same values, nothing is reversed. Both sides see "Could not undo: changed since", and the DM fixes it by hand.
-- **Records:** `dm_undo_requests` (insert by the owner) and `dm_undo_decisions` (insert by the DM or a co-DM). Neither table has an update or delete policy.
+- **Records:** `dm_undo_requests` (insert by the owner), `dm_undo_decisions` (insert by the DM or a co-DM) and `dm_undo_results` (insert by the owner, so both sides see a blocked undo). None has an update or delete policy.
 
 | Task | Deliverable | Check before closing |
 |---|---|---|

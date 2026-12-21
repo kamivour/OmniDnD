@@ -19,6 +19,8 @@ import type {
   DmEditGroup,
   DmEditStatus,
   RemoteDmEdit,
+  DmUndoStatus,
+  RemoteUndoRequest,
 } from './provider';
 
 const TABLE = 'sync_entities';
@@ -460,6 +462,104 @@ export class SupabaseProvider implements SyncProvider {
     const { error } = await this.client
       .from('dm_edit_results')
       .insert({ edit_id: editId, status, reason });
+    if (error?.code === '23505') return false;
+    if (error) throw new Error(error.message);
+    return true;
+  }
+
+  async requestDmUndo(request: {
+    id: string;
+    campaignId: string;
+    editIds: string[];
+    reason: string;
+  }) {
+    await this.call('request_dm_undo', {
+      p_id: request.id,
+      p_campaign: request.campaignId,
+      p_edits: request.editIds,
+      p_reason: request.reason,
+    });
+  }
+
+  async decideDmUndo(requestId: string, accept: boolean, reply: string) {
+    await this.call('decide_dm_undo', { p_request: requestId, p_accept: accept, p_reply: reply });
+  }
+
+  async pullDmUndos(): Promise<RemoteUndoRequest[]> {
+    const [requests, decisions, results] = await Promise.all([
+      this.client
+        .from('dm_undo_requests')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(DM_EDIT_LIMIT)
+        .returns<
+          {
+            id: string;
+            campaign_id: string;
+            owner_id: string;
+            group_id: string;
+            edit_ids: string[];
+            reason: string;
+            created_at: string;
+          }[]
+        >(),
+      this.client
+        .from('dm_undo_decisions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(DM_EDIT_LIMIT)
+        .returns<
+          {
+            request_id: string;
+            decided_by: string;
+            accepted: boolean;
+            reply: string;
+            created_at: string;
+          }[]
+        >(),
+      this.client
+        .from('dm_undo_results')
+        .select('request_id, status, reason')
+        .order('created_at', { ascending: false })
+        .limit(DM_EDIT_LIMIT)
+        .returns<{ request_id: string; status: DmUndoStatus; reason: string }[]>(),
+    ]);
+    // A server without the M58 tables simply has no undo requests.
+    if ([requests, decisions, results].some((reply) => missingTable(reply.error))) return [];
+    for (const reply of [requests, decisions, results])
+      if (reply.error) throw new Error(reply.error.message);
+    const decisionOf = new Map((decisions.data ?? []).map((row) => [row.request_id, row]));
+    const resultOf = new Map((results.data ?? []).map((row) => [row.request_id, row]));
+    return (requests.data ?? []).reverse().map((row) => {
+      const decision = decisionOf.get(row.id);
+      const result = resultOf.get(row.id);
+      return {
+        id: row.id,
+        campaignId: row.campaign_id,
+        ownerId: row.owner_id,
+        groupId: row.group_id,
+        editIds: row.edit_ids,
+        reason: row.reason,
+        createdAt: isoTime(row.created_at),
+        ...(decision
+          ? {
+              decision: {
+                accepted: decision.accepted,
+                reply: decision.reply,
+                by: decision.decided_by,
+                at: isoTime(decision.created_at),
+              },
+            }
+          : {}),
+        ...(result ? { result: { status: result.status, reason: result.reason } } : {}),
+      };
+    });
+  }
+
+  async recordDmUndoResult(requestId: string, status: DmUndoStatus, reason: string) {
+    const { error } = await this.client
+      .from('dm_undo_results')
+      .insert({ request_id: requestId, status, reason });
     if (error?.code === '23505') return false;
     if (error) throw new Error(error.message);
     return true;

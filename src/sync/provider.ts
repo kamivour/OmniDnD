@@ -143,6 +143,21 @@ export interface RemoteDmEdit extends DmEditInput {
   result?: { status: DmEditStatus; reason: string };
 }
 
+export type DmUndoStatus = 'undone' | 'blocked';
+
+/** A player's request to undo DM changes from one group (M58, D291). */
+export interface RemoteUndoRequest {
+  id: string;
+  campaignId: string;
+  ownerId: string;
+  groupId: string;
+  editIds: string[];
+  reason: string;
+  createdAt: string;
+  decision?: { accepted: boolean; reply: string; by: string; at: string };
+  result?: { status: DmUndoStatus; reason: string };
+}
+
 /** Everything the signed-in account may see across its shared campaigns. */
 export interface PartySnapshot {
   campaigns: RemoteSharedCampaign[];
@@ -207,6 +222,19 @@ export interface PartyProvider {
   pullDmEdits(): Promise<RemoteDmEdit[]>;
   /** Owner records what happened to a change. False when another device already did. */
   recordDmEditResult(editId: string, status: DmEditStatus, reason: string): Promise<boolean>;
+  /** Owner asks the DM to undo applied changes from one group, with a reason. */
+  requestDmUndo(request: {
+    id: string;
+    campaignId: string;
+    editIds: string[];
+    reason: string;
+  }): Promise<void>;
+  /** DM or co-DM accepts or rejects a request, once. */
+  decideDmUndo(requestId: string, accept: boolean, reply: string): Promise<void>;
+  /** Undo requests this account may read, oldest first, with decisions and results. */
+  pullDmUndos(): Promise<RemoteUndoRequest[]>;
+  /** Owner records what happened to an accepted undo. False when another device already did. */
+  recordDmUndoResult(requestId: string, status: DmUndoStatus, reason: string): Promise<boolean>;
   pullParty(): Promise<PartySnapshot>;
   /** Write the campaign record (DM, or owner while nobody is DM). */
   pushSharedCampaign(campaign: {

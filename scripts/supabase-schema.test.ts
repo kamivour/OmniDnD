@@ -34,6 +34,9 @@ describe('Supabase schema', () => {
       'character_links',
       'dm_edits',
       'dm_edit_results',
+      'dm_undo_requests',
+      'dm_undo_decisions',
+      'dm_undo_results',
     ]);
   });
 

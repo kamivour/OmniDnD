@@ -502,3 +502,68 @@ it('keeps DM changes in order, readable by the owner and DMs only, and never edi
   await expect(send(['e3'])).rejects.toThrow('The DM has turned off DM changes');
   await db.query("select public.set_dm_can_edit('codm', true)");
 });
+
+it('lets only the owner ask to undo, only DMs decide once, and keeps every record locked', async () => {
+  const ask = (id: string, edits: string[], reason = 'Wrong target') =>
+    db.query("select public.request_dm_undo($1, 'codm', $2::text[], $3)", [id, edits, reason]);
+  const decide = (id: string, accept: boolean, reply = '') =>
+    db.query('select public.decide_dm_undo($1, $2, $3)', [id, accept, reply]);
+
+  await asUser(owner);
+  await expect(ask('x', ['e1'])).rejects.toThrow("Only the character's owner");
+
+  await asUser(player);
+  await expect(ask('x', ['e1'], '  ')).rejects.toThrow('Write a reason');
+  await expect(ask('x', ['e2'])).rejects.toThrow('Only applied changes can be undone');
+  await ask('r1', ['e1']);
+  await expect(ask('r1b', ['e1'])).rejects.toThrow('already open');
+  await expect(decide('r1', true)).rejects.toThrow('Only the DM and co-DMs');
+  await expect(
+    db.query(
+      "insert into public.dm_undo_requests(id, campaign_id, owner_id, group_id, edit_ids, reason) values ('f', 'codm', $1, 'g1', '{e1}', 'x')",
+      [player],
+    ),
+  ).rejects.toThrow();
+
+  await asUser(declined);
+  expect((await db.query('select id from public.dm_undo_requests')).rows).toEqual([]);
+
+  await asUser(owner);
+  await decide('r1', false, 'It stands');
+  await expect(decide('r1', true)).rejects.toThrow('already decided');
+
+  await asUser(player);
+  await expect(
+    db.query("insert into public.dm_undo_results(request_id, status) values ('r1', 'undone')"),
+  ).rejects.toThrow();
+  // After a rejection the player may ask again.
+  await ask('r2', ['e1']);
+
+  await asUser(owner);
+  await decide('r2', true, 'Fair');
+
+  await asUser(player);
+  await expect(ask('r3', ['e1'])).rejects.toThrow('already open');
+  await db.query("insert into public.dm_undo_results(request_id, status) values ('r2', 'undone')");
+  await expect(
+    db.query("insert into public.dm_undo_results(request_id, status) values ('r2', 'blocked')"),
+  ).rejects.toThrow();
+  await expect(db.query('update public.dm_undo_decisions set accepted = false')).rejects.toThrow();
+  await expect(db.query('delete from public.dm_undo_requests')).rejects.toThrow();
+  await expect(db.query('delete from public.dm_undo_results')).rejects.toThrow();
+  expect(
+    (
+      await db.query(
+        'select r.id, d.accepted, d.reply from public.dm_undo_requests r join public.dm_undo_decisions d on d.request_id = r.id order by r.id',
+      )
+    ).rows,
+  ).toEqual([
+    { id: 'r1', accepted: false, reply: 'It stands' },
+    { id: 'r2', accepted: true, reply: 'Fair' },
+  ]);
+
+  await asUser(owner);
+  expect((await db.query('select request_id, status from public.dm_undo_results')).rows).toEqual([
+    { request_id: 'r2', status: 'undone' },
+  ]);
+});

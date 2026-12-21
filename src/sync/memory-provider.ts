@@ -15,6 +15,8 @@ import type {
   RemoteDmEdit,
   DmEditGroup,
   DmEditStatus,
+  DmUndoStatus,
+  RemoteUndoRequest,
   SignInResult,
   SyncProvider,
   MemberRole,
@@ -44,6 +46,7 @@ export class MemoryCloud {
   readonly joinRequests = new Map<string, JoinRequest>();
   /** DM changes and their results (M57); nobody edits or deletes them. */
   readonly dmEdits: RemoteDmEdit[] = [];
+  readonly dmUndos: RemoteUndoRequest[] = [];
   private nextCode = 1;
 
   key(accountId: string, kind: string, entityId: string) {
@@ -481,6 +484,74 @@ export class MemoryProvider implements SyncProvider {
       return Promise.reject(new Error('Only the owner records results'));
     if (edit.result) return Promise.resolve(false);
     edit.result = { status, reason };
+    this.cloud.notifyParty();
+    return Promise.resolve(true);
+  }
+
+  requestDmUndo(request: { id: string; campaignId: string; editIds: string[]; reason: string }) {
+    const me = this.require().id;
+    if (!request.reason.trim()) return Promise.reject(new Error('Write a reason for the DM'));
+    const edits = this.cloud.dmEdits.filter((edit) => request.editIds.includes(edit.id));
+    if (
+      edits.length !== request.editIds.length ||
+      edits.some((edit) => edit.ownerId !== me || edit.campaignId !== request.campaignId)
+    )
+      return Promise.reject(new Error("Only the character's owner can ask to undo these changes"));
+    const groups = new Set(edits.map((edit) => edit.groupId));
+    if (groups.size !== 1) return Promise.reject(new Error('Pick changes from one group'));
+    if (edits.some((edit) => edit.result?.status !== 'applied'))
+      return Promise.reject(new Error('Only applied changes can be undone'));
+    const open = this.cloud.dmUndos.some(
+      (other) =>
+        other.editIds.some((id) => request.editIds.includes(id)) &&
+        (!other.decision || other.decision.accepted),
+    );
+    if (open) return Promise.reject(new Error('An undo request for this change is already open'));
+    this.cloud.dmUndos.push({
+      ...structuredClone(request),
+      reason: request.reason.trim(),
+      ownerId: me,
+      groupId: edits[0]!.groupId,
+      createdAt: new Date().toISOString(),
+    });
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  decideDmUndo(requestId: string, accept: boolean, reply: string) {
+    const request = this.cloud.dmUndos.find((row) => row.id === requestId);
+    const role = request && this.member(request.campaignId)?.role;
+    if (!request || (role !== 'dm' && role !== 'co_dm'))
+      return Promise.reject(new Error('Only the DM and co-DMs decide undo requests'));
+    if (request.decision) return Promise.reject(new Error('This request was already decided'));
+    request.decision = {
+      accepted: accept,
+      reply: reply.trim(),
+      by: this.require().id,
+      at: new Date().toISOString(),
+    };
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  pullDmUndos(): Promise<RemoteUndoRequest[]> {
+    const me = this.require().id;
+    return Promise.resolve(
+      structuredClone(
+        this.cloud.dmUndos.filter((row) => {
+          const role = this.member(row.campaignId)?.role;
+          return row.ownerId === me || role === 'dm' || role === 'co_dm';
+        }),
+      ),
+    );
+  }
+
+  recordDmUndoResult(requestId: string, status: DmUndoStatus, reason: string) {
+    const request = this.cloud.dmUndos.find((row) => row.id === requestId);
+    if (!request || request.ownerId !== this.require().id || !request.decision?.accepted)
+      return Promise.reject(new Error('Only the owner records an accepted undo'));
+    if (request.result) return Promise.resolve(false);
+    request.result = { status, reason };
     this.cloud.notifyParty();
     return Promise.resolve(true);
   }

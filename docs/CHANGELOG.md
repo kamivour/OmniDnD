@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 21:45 — Server keeps undo requests for DM changes
+
+- The server can now hold a player's request to undo DM changes, with a required reason.
+- Only the character's owner can ask, and only for applied changes from one group. Only the DM or a co-DM can accept or reject, once.
+- After a rejection the player may ask again. Nobody can change or delete these records.
+- Checks pass. A Supabase project needs the new migration.
+
 ## 2026-12-21 21:38 — DM history on each party character
 
 - The DM and co-DMs see a DM history tab on each party character. It lists every group of changes they sent, newest first, with the note and who sent it.
