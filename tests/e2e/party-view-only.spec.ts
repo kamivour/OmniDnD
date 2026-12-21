@@ -24,6 +24,9 @@ test('party characters use a separate reader on every character route, including
     page.getByRole('button', { name: /Edit|Cast |Apply damage|Undo last command/ }),
   ).toHaveCount(0);
   const sections = page.getByRole('navigation', { name: 'Character viewing sections' });
+  await sections.getByRole('link', { name: 'Backstory', exact: true }).click();
+  await expect(page.locator('#party-reader-backstory')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit backstory' })).toHaveCount(0);
   for (const name of ['Spells', 'Inventory', 'Features', 'Companions', 'Sheet']) {
     await sections.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('region', { name, exact: true })).toBeVisible();

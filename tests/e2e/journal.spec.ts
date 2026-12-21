@@ -17,19 +17,21 @@ async function noOverflow(page: Page) {
     .toBeLessThanOrEqual(0);
 }
 
-async function navigateToJournal(page: Page) {
+async function navigateTo(page: Page, name: 'Journal' | 'Backstory') {
   if (page.viewportSize()!.width < 640) {
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page
       .getByRole('dialog', { name: 'More', exact: true })
-      .getByRole('link', { name: 'Journal', exact: true })
+      .getByRole('link', { name, exact: true })
       .click();
   } else {
-    await page.getByRole('link', { name: 'Journal', exact: true }).click();
+    await page.getByRole('link', { name, exact: true }).click();
   }
-  await expect(page).toHaveURL(`/characters/${ID}/journal`);
+  await expect(page).toHaveURL(`/characters/${ID}/${name.toLowerCase()}`);
   await saved(page);
 }
+
+const navigateToJournal = (page: Page) => navigateTo(page, 'Journal');
 
 test('journal screen displays narrative, manages quests, npcs, notes, and undo restores state', async ({
   page,
@@ -38,26 +40,27 @@ test('journal screen displays narrative, manages quests, npcs, notes, and undo r
   await page.goto(`/characters/${ID}`);
   await saved(page);
 
-  // Navigate to Journal
-  await navigateToJournal(page);
-  await expect(main(page).getByRole('heading', { name: 'Journal', exact: true })).toBeVisible();
-
-  // --- 1. Story & Traits tab: check The Fool's seeded traits ----------------
+  // --- 1. Backstory screen: check The Fool's seeded traits -----------------
+  await navigateTo(page, 'Backstory');
+  await expect(main(page).getByRole('heading', { name: 'Backstory', exact: true })).toBeVisible();
   await expect(main(page).getByText(/Quiet and observant without the mask/)).toBeVisible();
   await expect(main(page).getByText(/No magic or authority is absolute/)).toBeVisible();
   await expect(main(page).getByText(/Veyne Lobien/)).toBeVisible();
 
-  // Edit story & traits
-  await main(page).getByRole('button', { name: 'Edit story & traits', exact: true }).click();
-  const storySheet = page.getByRole('dialog', { name: 'Edit story & traits', exact: true });
+  await main(page).getByRole('button', { name: 'Edit backstory', exact: true }).click();
+  const storySheet = page.getByRole('dialog', { name: 'Edit backstory', exact: true });
   await storySheet.getByLabel('Relationships', { exact: true }).fill('Allied with the Harpers');
-  await storySheet.getByRole('button', { name: 'Save story', exact: true }).click();
+  await storySheet.getByRole('button', { name: 'Save backstory', exact: true }).click();
   await expect(storySheet).toBeHidden();
   await saved(page);
 
   await expect(
     main(page).getByRole('region', { name: 'Relationships & Allies', exact: true }),
   ).toContainText('Allied with the Harpers');
+
+  // Navigate to Journal
+  await navigateToJournal(page);
+  await expect(main(page).getByRole('heading', { name: 'Journal', exact: true })).toBeVisible();
 
   // --- 2. Quests tab: add quest, complete it, undo --------------------------
   await main(page).getByRole('button', { name: 'Quests', exact: true }).click();
@@ -150,8 +153,8 @@ test('journal screen displays narrative, manages quests, npcs, notes, and undo r
   await main(page).getByRole('button', { name: 'Quests', exact: true }).click();
   await expect(main(page).getByText('Infiltrate Cragmaw Castle')).toBeVisible();
 
-  // Check Story tab persists
-  await main(page).getByRole('button', { name: 'Story & Traits', exact: true }).click();
+  // Check the Backstory screen persists
+  await navigateTo(page, 'Backstory');
   await expect(main(page).getByText('Allied with the Harpers')).toBeVisible();
 });
 
@@ -159,14 +162,14 @@ test('journal notes show formatting and never run typed HTML', async ({ page }) 
   await page.goto(`/characters/${ID}`);
   await saved(page);
   await navigateToJournal(page);
-  await main(page).getByRole('button', { name: 'Edit story & traits', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: 'Edit story & traits', exact: true });
+  await main(page).getByRole('button', { name: 'Edit notes', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Edit notes', exact: true });
   await sheet
     .getByLabel('General Notes', { exact: true })
     .fill(
       '**Bold clue**\n\n- first\n- second\n\n<b id="injected">raw</b> [bad](javascript:alert(1))',
     );
-  await sheet.getByRole('button', { name: 'Save story', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Save notes', exact: true }).click();
   await expect(sheet).toBeHidden();
   const notes = main(page).getByRole('region', { name: 'Freeform Notes', exact: true });
   await expect(notes.locator('strong')).toHaveText('Bold clue');

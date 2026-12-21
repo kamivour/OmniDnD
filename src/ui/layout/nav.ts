@@ -2,6 +2,7 @@ import {
   Backpack,
   BookOpen,
   Compass,
+  Feather,
   House,
   Library,
   PawPrint,
@@ -22,7 +23,7 @@ export interface NavItem {
   /** Milestone that builds the real screen. Undefined = built (key frame). */
   milestone?: string;
   phase?: 2 | 3 | 4;
-  /** Journal, Reference and Settings sit below the divider (M44). */
+  /** Journal, Backstory, Reference and Settings sit below the divider (M44, M56). */
   secondary?: true;
 }
 
@@ -50,6 +51,13 @@ export const NAV: NavItem[] = [
     icon: BookOpen,
     milestone: 'M12',
     phase: 2,
+    secondary: true,
+  },
+  {
+    to: 'backstory',
+    label: 'Backstory',
+    short: 'Backstory',
+    icon: Feather,
     secondary: true,
   },
   {

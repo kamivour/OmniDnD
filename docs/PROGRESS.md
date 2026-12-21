@@ -454,7 +454,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M56 — Backstory, Wishlist and Inspiration count
 
-- [ ] T1: Backstory screen
+- [x] T1: Backstory screen
 - [ ] T2: Optional Story step in creation
 - [ ] T3: Sheet link and print page
 - [ ] T4: Wishlist
@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-21 — M56 T1: Backstory screen with story, traits, relationships and appearance; Journal keeps notes; party reader gets a Backstory section.
 - 2026-12-21 — Planned M56–M58: Backstory screen and Story step, Wishlist, Inspiration count, DM and co-DM edits with a locked record, undo requests.
 - 2026-12-06 — Feedback fix: option picks name hidden Tasha's styles (e.g. Blessed Warrior) and link to Campaign settings to turn them on.
 - 2026-12-03 — Phone scroll lag: touch screens show generated photo backgrounds on one fixed layer instead of fixed vector scenes; desktop unchanged.

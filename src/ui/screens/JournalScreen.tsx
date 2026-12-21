@@ -23,12 +23,13 @@ import type { LocationEntry, Npc, Plan, Quest, SessionNote } from '../../engine/
 import { KIND_NAMES, rowMeta } from '../compendium/compendium-model';
 import { useCommand } from '../commands/command-context';
 import { Markdown } from '../components/Markdown';
+import { TraitCard } from './BackstoryScreen';
 import { Field, inputClass } from '../components/fields';
 import { Sheet } from '../components/Sheet';
 import { cx } from '../cx';
 import { useCharacter } from '../hooks/useCharacter';
 
-type Tab = 'story' | 'quests' | 'world' | 'notes' | 'plans';
+type Tab = 'general' | 'quests' | 'world' | 'notes' | 'plans';
 
 /** Today's date in the player's own time zone, as YYYY-MM-DD. */
 function localDate(now = new Date()): string {
@@ -37,7 +38,7 @@ function localDate(now = new Date()): string {
 }
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'story', label: 'Story & Traits' },
+  { id: 'general', label: 'Notes' },
   { id: 'quests', label: 'Quests' },
   { id: 'world', label: 'NPCs & Locations' },
   { id: 'notes', label: 'Session Log' },
@@ -48,10 +49,10 @@ export function JournalScreen() {
   const { state } = useCharacter();
   const [params, setParams] = useSearchParams();
   // The tab lives in the URL so "See plans in Journal" and Find can open it.
-  const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'story';
+  const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'general';
   const setTab = (next: Tab) => {
     const updated = new URLSearchParams(params);
-    if (next === 'story') updated.delete('tab');
+    if (next === 'general') updated.delete('tab');
     else updated.set('tab', next);
     setParams(updated, { replace: true });
   };
@@ -64,7 +65,7 @@ export function JournalScreen() {
         <div>
           <h1 className="font-display text-xl text-text">Journal</h1>
           <p className="text-xs text-text-muted">
-            Backstory, personality, quests, notes and table memories.
+            Notes, quests, people, places and table memories.
           </p>
         </div>
 
@@ -88,7 +89,7 @@ export function JournalScreen() {
         </nav>
       </header>
 
-      {tab === 'story' && <StoryTab journal={journal} />}
+      {tab === 'general' && <NotesTab notes={journal.notes} />}
       {tab === 'quests' && <QuestsTab quests={journal.quests ?? []} />}
       {tab === 'world' && (
         <WorldTab npcs={journal.npcs ?? []} locations={journal.locations ?? []} />
@@ -100,164 +101,60 @@ export function JournalScreen() {
 }
 
 // ---------------------------------------------------------------------------
-// Story & Traits Tab
+// Notes Tab (backstory and traits live on the Backstory screen, D285)
 // ---------------------------------------------------------------------------
 
-function StoryTab({
-  journal,
-}: {
-  journal: ReturnType<typeof useCharacter>['state']['build']['journal'];
-}) {
+function NotesTab({ notes }: { notes?: string }) {
   const { run } = useCommand();
   const [editing, setEditing] = useState(false);
-
-  const [personality, setPersonality] = useState(journal.personality ?? '');
-  const [ideals, setIdeals] = useState(journal.ideals ?? '');
-  const [bonds, setBonds] = useState(journal.bonds ?? '');
-  const [flaws, setFlaws] = useState(journal.flaws ?? '');
-  const [relationships, setRelationships] = useState(journal.relationships ?? '');
-  const [backstory, setBackstory] = useState(journal.backstory ?? '');
-  const [notes, setNotes] = useState(journal.notes ?? '');
+  const [draft, setDraft] = useState(notes ?? '');
 
   const openEditor = () => {
-    setPersonality(journal.personality ?? '');
-    setIdeals(journal.ideals ?? '');
-    setBonds(journal.bonds ?? '');
-    setFlaws(journal.flaws ?? '');
-    setRelationships(journal.relationships ?? '');
-    setBackstory(journal.backstory ?? '');
-    setNotes(journal.notes ?? '');
+    setDraft(notes ?? '');
     setEditing(true);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    run(updateJournalNarrative, {
-      personality: personality.trim() || undefined,
-      ideals: ideals.trim() || undefined,
-      bonds: bonds.trim() || undefined,
-      flaws: flaws.trim() || undefined,
-      relationships: relationships.trim() || undefined,
-      backstory: backstory.trim() || undefined,
-      notes: notes.trim() || undefined,
-    });
+    run(updateJournalNarrative, { notes: draft.trim() || undefined });
     setEditing(false);
   };
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-text-muted">
+          Backstory and traits are on the{' '}
+          <Link to="../backstory" relative="path" className="text-accent underline">
+            Backstory
+          </Link>{' '}
+          screen.
+        </p>
         <button
           type="button"
           onClick={openEditor}
           className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-surface px-4 text-sm font-semibold text-text hover:bg-surface-2"
         >
           <Edit2 size={16} aria-hidden />
-          Edit story &amp; traits
+          Edit notes
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TraitCard title="Personality Traits" text={journal.personality} />
-        <TraitCard title="Ideals" text={journal.ideals} />
-        <TraitCard title="Bonds" text={journal.bonds} />
-        <TraitCard title="Flaws" text={journal.flaws} />
-      </div>
-
-      {journal.relationships && (
-        <TraitCard title="Relationships & Allies" text={journal.relationships} />
-      )}
-
-      <TraitCard title="Backstory" text={journal.backstory} />
-
-      {journal.appearance && Object.keys(journal.appearance).length > 0 && (
-        <section
-          aria-labelledby="appearance-heading"
-          className="rounded-card border border-border bg-surface p-4"
-        >
-          <h2 id="appearance-heading" className="mb-3 text-sm font-semibold text-text">
-            Appearance
-          </h2>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {Object.entries(journal.appearance).map(([key, val]) => (
-              <div key={key} className="flex flex-col">
-                <dt className="text-xs capitalize text-text-muted">{key}</dt>
-                <dd className="text-sm font-medium text-text">{val}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      <TraitCard title="Freeform Notes" text={journal.notes} placeholder="No general notes yet." />
+      <TraitCard title="Freeform Notes" text={notes} placeholder="No general notes yet." />
 
       <Sheet
         open={editing}
         onOpenChange={setEditing}
-        title="Edit story & traits"
-        description="Update character personality, backstory and notes."
+        title="Edit notes"
+        description="General notes. Formatting: **bold**, *italic*, - lists."
       >
         <form onSubmit={handleSave} className="flex flex-col gap-4">
-          <Field label="Personality Traits" htmlFor="journal-personality">
-            <textarea
-              id="journal-personality"
-              rows={2}
-              value={personality}
-              onChange={(e) => setPersonality(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Ideals" htmlFor="journal-ideals">
-            <textarea
-              id="journal-ideals"
-              rows={2}
-              value={ideals}
-              onChange={(e) => setIdeals(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Bonds" htmlFor="journal-bonds">
-            <textarea
-              id="journal-bonds"
-              rows={2}
-              value={bonds}
-              onChange={(e) => setBonds(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Flaws" htmlFor="journal-flaws">
-            <textarea
-              id="journal-flaws"
-              rows={2}
-              value={flaws}
-              onChange={(e) => setFlaws(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Relationships" htmlFor="journal-relationships">
-            <textarea
-              id="journal-relationships"
-              rows={2}
-              value={relationships}
-              onChange={(e) => setRelationships(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Backstory" htmlFor="journal-backstory">
-            <textarea
-              id="journal-backstory"
-              rows={4}
-              value={backstory}
-              onChange={(e) => setBackstory(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
           <Field label="General Notes" htmlFor="journal-notes">
             <textarea
               id="journal-notes"
-              rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              rows={8}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
               className={inputClass}
             />
           </Field>
@@ -274,36 +171,12 @@ function StoryTab({
               type="submit"
               className="min-h-11 rounded-btn bg-accent px-5 text-sm font-semibold text-bg"
             >
-              Save story
+              Save notes
             </button>
           </div>
         </form>
       </Sheet>
     </div>
-  );
-}
-
-function TraitCard({
-  title,
-  text,
-  placeholder = 'None recorded.',
-}: {
-  title: string;
-  text?: string;
-  placeholder?: string;
-}) {
-  return (
-    <section
-      aria-label={title}
-      className="flex flex-col gap-1 rounded-card border border-border bg-surface p-4"
-    >
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">{title}</h2>
-      {text ? (
-        <Markdown text={text} className="text-sm text-text" />
-      ) : (
-        <p className="text-sm italic text-text-muted">{placeholder}</p>
-      )}
-    </section>
   );
 }
 

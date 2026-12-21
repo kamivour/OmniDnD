@@ -59,6 +59,7 @@ describe('PLACES', () => {
       'Inventory',
       'Features',
       'Companions',
+      'Backstory',
     ]);
     expect(entries[1]?.target).toEqual({
       kind: 'go',

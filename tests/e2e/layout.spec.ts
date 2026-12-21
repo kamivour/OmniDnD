@@ -30,7 +30,7 @@ test.describe('desktop shell', () => {
     await expect(navigation(page)).toHaveCSS('width', '220px');
     await expect(
       navigation(page).getByRole('group', { name: 'Other screens' }).getByRole('link'),
-    ).toHaveText(['Journal', 'Reference', 'Settings']);
+    ).toHaveText(['Journal', 'Backstory', 'Reference', 'Settings']);
     await page.getByRole('button', { name: 'Collapse navigation' }).click();
     await expect(navigation(page)).toHaveCSS('width', '64px');
     await expect(navigation(page).getByRole('link', { name: 'Home', exact: true })).toBeVisible();
@@ -215,6 +215,7 @@ test.describe('mobile shell', () => {
     ]);
     await expect(more.getByRole('list', { name: 'Other screens' }).getByRole('link')).toHaveText([
       'Journal',
+      'Backstory',
       'Reference',
       'Settings',
     ]);

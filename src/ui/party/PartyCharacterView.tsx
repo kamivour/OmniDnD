@@ -15,6 +15,8 @@ import { PartyReaderSpells } from './PartyReaderSpells';
 import { PartyReaderInventory } from './PartyReaderInventory';
 import { PartyReaderFeatures } from './PartyReaderFeatures';
 import { PartyReaderCompanions } from './PartyReaderCompanions';
+import { BackstoryView } from '../screens/BackstoryScreen';
+import { ReaderSection } from './ReaderSection';
 
 function subscribeOnline(onChange: () => void) {
   window.addEventListener('online', onChange);
@@ -181,6 +183,11 @@ export function CharacterReader({
       )}
       {section.id === 'companions' && (
         <PartyReaderCompanions key={build.id} state={state} sheet={sheet} references={references} />
+      )}
+      {section.id === 'backstory' && (
+        <ReaderSection key={build.id} id="backstory" label="Backstory">
+          {() => <BackstoryView journal={build.journal} />}
+        </ReaderSection>
       )}
     </main>
   );

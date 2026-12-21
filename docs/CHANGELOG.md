@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-21 20:15 — Backstory has its own screen
+
+- A new Backstory screen (More menu on phones, side menu on desktop) shows your story, traits, relationships and appearance.
+- Journal now opens on your general notes; quests, NPCs, places and session notes are unchanged.
+- Party members can read a character's backstory in the party viewer.
+- Checks pass.
+
 ## 2026-12-21 19:57 — Plan: backstory, wishlist, Inspiration count and DM edits
 
 - Planned only; nothing is built yet. The plan has three new milestones: M56, M57 and M58.

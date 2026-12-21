@@ -7,6 +7,7 @@ export const PARTY_READER_SECTIONS = [
   { id: 'inventory', label: 'Inventory', synonyms: ['equipment', 'gear', 'items'] },
   { id: 'features', label: 'Features', synonyms: ['traits', 'class abilities'] },
   { id: 'companions', label: 'Companions', synonyms: ['familiar', 'pet', 'summon'] },
+  { id: 'backstory', label: 'Backstory', synonyms: ['story', 'lore', 'personality', 'bonds'] },
 ] as const;
 
 export function partyReaderPlaces(characterId: string): FindEntry[] {
@@ -301,9 +302,29 @@ export const PLACES: readonly FindEntry[] = [
     id: 'go.journal',
     group: 'go',
     title: 'Journal',
-    detail: 'Notes and session log',
-    synonyms: ['notes', 'log', 'diary'],
+    detail: 'Notes, quests and session log',
+    synonyms: ['notes', 'log', 'diary', 'quests', 'npcs'],
     target: { kind: 'go', path: 'journal' },
+    needsCharacter: true,
+  },
+  {
+    id: 'go.backstory',
+    group: 'go',
+    title: 'Backstory',
+    detail: 'Story, traits, appearance',
+    synonyms: [
+      'story',
+      'lore',
+      'history',
+      'tiểu sử',
+      'personality',
+      'ideals',
+      'bonds',
+      'flaws',
+      'relationships',
+      'appearance',
+    ],
+    target: { kind: 'go', path: 'backstory' },
     needsCharacter: true,
   },
   {
