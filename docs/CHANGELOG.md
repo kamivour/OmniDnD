@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 13:42 — Recurring costs on Inventory, reminders on Home
+
+- Inventory has a new Recurring costs section: add dues, rent or wages with a cost and a period. A character with Guild Membership is offered "Guild dues: 5 gp a month" with one tap.
+- When the game clock reaches a due date, Home and To do show Costs due with Pay and Skip. Pay takes the coins; Skip moves the date without paying. Nothing is paid on its own.
+- Check that the reminder appears after you advance the clock past the due date, and that Undo puts it back.
+- Checks pass.
+
 ## 2026-12-22 13:33 — Recurring costs in the rules engine (M59 T1–T2)
 
 - The app can now track recurring costs such as guild dues: a name, a coin cost, and a period of a day, a week or a month (30 days).

@@ -26,6 +26,7 @@ import {
 import { ProficiencyPicksForm } from './ProficiencyPicksForm';
 import { savedChoices } from './saved-choices';
 import { useTodo } from './useTodo';
+import { UpkeepDueList } from '../inventory/InventoryUpkeep';
 
 const btn = 'min-h-11 rounded-btn border border-border bg-surface px-3 text-sm text-text';
 const nameOf = (id: string) => registry.entries.get(id)?.name ?? id;
@@ -46,6 +47,7 @@ export function TodoScreen() {
           Choices this character still has to make. Each item clears when it is done.
         </p>
       </header>
+      <UpkeepDueList linkToInventory />
       {open.length === 0 && (
         <p className="rounded-card border border-border bg-surface p-3 text-sm text-text">
           Nothing left to decide.

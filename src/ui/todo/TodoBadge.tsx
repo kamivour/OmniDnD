@@ -1,11 +1,13 @@
 import { ListTodo } from 'lucide-react';
 import { Link } from 'react-router';
+import { dueUpkeep } from '../../engine/calc/upkeep';
 import { useTodo } from './useTodo';
 
-/** Shows how many decisions are waiting and opens the list. Renders nothing when there are none. */
+/** Shows how many decisions and due costs are waiting and opens the list. Nothing when none. */
 export function TodoBadge({ className = '' }: { className?: string }) {
-  const { characterId, open } = useTodo();
-  if (open.length === 0) return null;
+  const { characterId, state, open } = useTodo();
+  const count = open.length + dueUpkeep(state.live).length;
+  if (count === 0) return null;
   return (
     <Link
       to={`/characters/${characterId}/todo`}
@@ -14,7 +16,7 @@ export function TodoBadge({ className = '' }: { className?: string }) {
     >
       <ListTodo size={14} aria-hidden />
       To do
-      <span className="font-semibold">{open.length}</span>
+      <span className="font-semibold">{count}</span>
     </Link>
   );
 }

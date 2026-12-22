@@ -21,6 +21,7 @@ import { InventoryCurrency } from '../inventory/InventoryCurrency';
 import { InventoryWeight } from '../inventory/InventoryWeight';
 import { InventoryAttunement } from '../inventory/InventoryAttunement';
 import { InventoryRechargesDue } from '../inventory/InventoryCharges';
+import { InventoryUpkeep } from '../inventory/InventoryUpkeep';
 import { useDetail } from '../layout/detail-context';
 
 /** Instance identity and live counts are shared with equipment calculations and character exports. */
@@ -90,6 +91,7 @@ export function InventoryScreen() {
       </div>
       <InfusionPanel />
       <InventoryRechargesDue />
+      <InventoryUpkeep />
       <InventoryAttunement />
       {groups.length === 0 ? (
         <h2 className="text-base font-semibold">No items recorded</h2>

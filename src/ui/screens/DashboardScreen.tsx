@@ -16,6 +16,7 @@ import { useCharacter } from '../hooks/useCharacter';
 import { HudAdjustments } from '../layout/HudAdjustments';
 import { RecentCharacterLog } from '../log/CharacterLog';
 import { TodoBanner } from '../todo/TodoBanner';
+import { UpkeepDueList } from '../inventory/InventoryUpkeep';
 import { GameClockControl } from '../time/GameClockControl';
 import { DmChangesNotice } from '../log/DmChangesNotice';
 
@@ -53,6 +54,7 @@ export function DashboardScreen() {
       <div className="flex min-w-0 flex-col gap-6">
         <DmChangesNotice />
         <TodoBanner />
+        <UpkeepDueList />
         <GameClockControl />
         <TookHitButton id="took-hit" className="self-start" />
         <div className="grid min-w-0 gap-6 @min-[680px]:grid-cols-2">

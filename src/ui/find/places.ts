@@ -674,6 +674,15 @@ export const PLACES: readonly FindEntry[] = [
     needsCharacter: true,
   },
   {
+    id: 'go.upkeep',
+    group: 'go',
+    title: 'Recurring costs',
+    detail: 'Inventory: guild dues, rent and wages on the game clock',
+    synonyms: ['upkeep', 'dues', 'guild', 'rent', 'wages', 'lifestyle', 'pay'],
+    target: { kind: 'go', path: 'inventory', anchor: 'upkeep' },
+    needsCharacter: true,
+  },
+  {
     id: 'go.conditions',
     group: 'go',
     title: 'Conditions',
