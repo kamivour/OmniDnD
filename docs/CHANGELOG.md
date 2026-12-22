@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 13:55 — Guild dues done; party assets mockups ready
+
+- Recurring costs are finished. Manual QA lists four things to judge, including whether a 30-day month suits your table.
+- Mockups for party assets (shared boat HP, treasury, loot, history) are in docs/mockups/party-assets.html for your review before any code.
+- Checks pass.
+
 ## 2026-12-22 13:45 — Guild Membership dues and duplicate item note
 
 - The Guild Membership feature now says the dues are 5 gp a month.

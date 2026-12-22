@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M59 Guild dues and other upkeep. M60 Party assets follows. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** M59, then M60. M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** M60 Party assets. T1 mockups wait for the owner's review. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** Review the M60 mockups. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -83,8 +83,8 @@ Build for multiple campaigns and characters, including friends' future character
 | M56 | Backstory, Wishlist and Inspiration count | 5 | done | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
 | M57 | DM edits party characters | 7 | doing | DM and co-DMs change party characters; every change is recorded and nobody can edit the record; see [PLAN.md](PLAN.md) |
 | M58 | Undo requests for DM changes | 7 | doing | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
-| M59 | Guild dues and other upkeep | 5 | doing | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
-| M60 | Party assets | 8 | todo | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
+| M59 | Guild dues and other upkeep | 5 | done | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
+| M60 | Party assets | 8 | doing | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -488,7 +488,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T2: Due check against the game clock
 - [x] T3: Upkeep section, Guild dues offer, reminders
 - [x] T4: Feature summary and duplicate item note
-- [ ] T5: Gate
+- [x] T5: Gate
 
 ### M60 — Party assets
 
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M59 T5: full browser run at 375 and 1440 px passes; four manual QA items for dues, reminders and the 30-day month. M60 mockups ready for review.
 - 2026-12-22 — M59 T4: Guild Membership summary names 5 gp monthly dues; a custom item named like a feature gets a note that it may be a duplicate.
 - 2026-12-22 — M59 T3: Recurring costs on Inventory (add, change, remove, Guild dues offer); Costs due with Pay and Skip on Home and To do; badge counts them.
 - 2026-12-22 — M59 T1–T2: recurring costs (upkeep) with add, edit, remove, pay and skip, logged and undoable; due check counts missed periods; month is 30 days.

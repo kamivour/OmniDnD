@@ -443,6 +443,13 @@ Needs the same throwaway Supabase project with the M58 migration.
 - [ ] Combat start: does a hit outside combat starting combat feel right, and is "This starts a fight" easy to untick for a trap?
 - [ ] Entering an initiative d20 on Combat: is the total right, and is leaving it blank obvious?
 
+## M59 — Guild dues and other upkeep
+
+- [ ] With a Guild Artisan or Guild Merchant character, add the offered Guild dues on Inventory. Judge whether the offer and its Not needed button are clear.
+- [ ] Advance the game clock past a due date on a phone. Judge whether Costs due on Home and To do is easy to spot and whether Pay and Skip read clearly.
+- [ ] Let two or three months pass, then pay one and skip one. Judge whether the count of missed payments matches how your table handles dues.
+- [ ] Ask your DM whether a 30-day month and "Skip without paying" fit the campaign.
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.
