@@ -494,7 +494,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 - [x] T1: Design review
 - [x] T2: Engine module for asset events
-- [ ] T3: Server events table and policies
+- [x] T3: Server events table and policies
 - [ ] T4: Sync with offline queue
 - [ ] T5: Assets UI with vehicles and history
 - [ ] T6: Treasury and loot
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M60 T3: party_asset_events table; members and DMs add events as themselves, read their campaign's events; no updates or deletes.
 - 2026-12-22 — M60 T2: party assets engine replays append-only events: vehicles with damage threshold, treasury, loot claims, DM lock and remove, undo with overlap check.
 - 2026-12-22 — M60 T1: owner approved the party assets mockups; keep Log anyway for damage below the threshold.
 - 2026-12-22 — M59 T5: full browser run at 375 and 1440 px passes; four manual QA items for dues, reminders and the 30-day month. M60 mockups ready for review.

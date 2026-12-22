@@ -567,3 +567,43 @@ it('lets only the owner ask to undo, only DMs decide once, and keeps every recor
     { request_id: 'r2', status: 'undone' },
   ]);
 });
+
+it('keeps party asset changes append-only, in order, for members and DMs only', async () => {
+  const add = (id: string, author: string, campaign = 'codm') =>
+    db.query(
+      `insert into public.party_asset_events(id, campaign_id, author_id, change)
+       values ($1, $2, $3, '{"kind":"repairVehicle","vehicleId":"boat","amount":2}'::jsonb)`,
+      [id, campaign, author],
+    );
+  const rows = async () =>
+    (
+      await db.query<{ id: string; author_id: string }>(
+        'select id, author_id from public.party_asset_events order by seq',
+      )
+    ).rows.map((row) => `${row.id}:${row.author_id === owner ? 'dm' : 'player'}`);
+
+  await asUser(owner);
+  await add('a1', owner);
+  await asUser(player);
+  await add('a2', player);
+  // Nobody writes as someone else, outside their campaign, or twice with one id.
+  await expect(add('a3', owner)).rejects.toThrow();
+  await expect(add('a2', player)).rejects.toThrow();
+  await expect(
+    db.query(
+      `insert into public.party_asset_events(id, campaign_id, author_id, change)
+       values ('a4', 'codm', $1, '[]'::jsonb)`,
+      [player],
+    ),
+  ).rejects.toThrow();
+  expect(await rows()).toEqual(['a1:dm', 'a2:player']);
+  await expect(db.query("update public.party_asset_events set change = '{}'")).rejects.toThrow();
+  await expect(db.query('delete from public.party_asset_events')).rejects.toThrow();
+
+  await asUser(declined);
+  expect(await rows()).toEqual([]);
+  await expect(add('a5', declined)).rejects.toThrow();
+
+  await asUser(owner);
+  expect(await rows()).toEqual(['a1:dm', 'a2:player']);
+});

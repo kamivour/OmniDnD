@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:11 — Server table for party assets (M60 T3)
+
+- New Supabase migration 20261222120000_party_assets.sql: add it to your project before using party assets online.
+- Members and the DM can add changes as themselves and read their own campaign's changes; nobody can edit or delete them.
+- Checks pass.
+
 ## 2026-12-22 18:11 — Party assets rules engine (M60 T2)
 
 - The rules for shared assets are in place: a vehicle ignores damage below its threshold, the treasury never goes below zero, and the first claim on loot wins.
