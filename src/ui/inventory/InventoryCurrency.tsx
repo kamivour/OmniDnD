@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { registry } from '../../data/registry';
+import { editingAsDm } from '../../state/dm-edits';
 import { CURRENCY_UNITS, currencyTotals, type CurrencyUnit } from '../../engine/calc/currency';
 import { coinWeight } from '../../engine/calc/inventory-weight';
 import { adjustCurrency, runCommand } from '../../engine/commands';
@@ -141,6 +142,7 @@ function CurrencyDialog({
         eventId: 'preview.currency',
         realTime: '1970-01-01T00:00:00.000Z',
         automation,
+        dmPreview: editingAsDm(state.build.id),
       })
     : null;
   const canApply = !stale && !conflict && !warningOpen && preview?.result === 'ok';

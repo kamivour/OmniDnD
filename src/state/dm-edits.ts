@@ -77,6 +77,11 @@ export function activeDmSession(
   return session?.active ? session : undefined;
 }
 
+/** Previews (rests, level up, game time) run on the party copy while the DM edits it. */
+export function editingAsDm(characterId: string): boolean {
+  return activeDmSession(dmEditStore.getState(), characterId) !== undefined;
+}
+
 let loading: Promise<void> | undefined;
 
 /** Reads unsent changes saved on this device; safe to call many times. */

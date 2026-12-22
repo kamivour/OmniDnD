@@ -549,6 +549,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — Fix: while editing as DM, Long Rest, Short Rest, level up, game time and currency previews run on the party copy instead of showing view only.
 - 2026-12-22 — M46 T6: full browser run at 375 and 1440 px; eight manual QA items for hits, follow-ups, effects and combat start.
 - 2026-12-22 — M46 T5: Took a hit outside combat starts combat (untick for traps); entering an initiative d20 on Combat or the HUD starts combat and shows the total.
 - 2026-12-22 — M46 T4: Effects on you lists what each effect changes (conditions with summaries, bonuses, defenses) next to how it ends; End and Undo update Home, Combat and Sheet.

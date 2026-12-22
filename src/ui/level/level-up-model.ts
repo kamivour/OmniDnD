@@ -13,6 +13,7 @@ import { overridePath } from '../../engine/calc/value-overrides';
 import { levelUp, type LevelUpPayload } from '../../engine/commands/level';
 import { runCommand, type Automation } from '../../engine/commands/runner';
 import type { Registry } from '../../engine/registry';
+import { editingAsDm } from '../../state/dm-edits';
 import { resourceOverride } from '../components/resource-override';
 
 export interface LevelUpChange {
@@ -34,6 +35,7 @@ export function previewLevelUp(
     eventId: 'preview.level-up',
     realTime: '1970-01-01T00:00:00.000Z',
     automation,
+    dmPreview: editingAsDm(state.build.id),
   };
   const checked = runCommand(levelUp, state, payload, registry, options);
   if (checked.result !== 'warn') return { ...checked, warnings: [] as string[] };

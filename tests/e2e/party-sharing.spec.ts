@@ -578,6 +578,25 @@ test('the DM edits a member character, undoes, keeps unsent changes and sends th
   await page.reload();
   await expect(banner.getByTestId('dm-unsent')).toHaveText('1 unsent change');
   await expect(page.getByRole('checkbox', { name: 'Inspiration', exact: true })).toBeChecked();
+  // Rest previews run on the copy while the DM edits it, not the view-only block.
+  if (page.viewportSize()!.width < 640) {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page
+      .getByRole('dialog', { name: 'More', exact: true })
+      .getByRole('button', { name: 'Long Rest', exact: true })
+      .click();
+  } else {
+    await page
+      .getByRole('button', { name: 'Long Rest', exact: true })
+      .filter({ visible: true })
+      .click();
+  }
+  const longRest = page.getByRole('dialog', { name: 'Long Rest', exact: true });
+  await expect(longRest).not.toContainText('view only');
+  await expect(
+    longRest.getByRole('button', { name: 'Apply Long Rest', exact: true }),
+  ).toBeEnabled();
+  await longRest.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.goto('/characters/friend-character/backstory');
   await expect(page.getByRole('note')).toContainText('The DM can read it but not change it.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

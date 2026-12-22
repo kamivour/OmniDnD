@@ -11,6 +11,7 @@ import {
   type ShortRestPayload,
 } from '../../engine/commands';
 import type { Registry } from '../../engine/registry';
+import { editingAsDm } from '../../state/dm-edits';
 
 export interface RestChange {
   label: string;
@@ -27,6 +28,7 @@ export function previewShortRest(
   return runCommand(completeShortRest, state, payload, registry, {
     eventId: 'preview.short-rest',
     realTime: '1970-01-01T00:00:00.000Z',
+    dmPreview: editingAsDm(state.build.id),
   });
 }
 
@@ -41,6 +43,7 @@ export function previewLongRest(
     eventId: 'preview.long-rest',
     realTime: '1970-01-01T00:00:00.000Z',
     automation,
+    dmPreview: editingAsDm(state.build.id),
   };
   const checked = runCommand(completeLongRest, state, choices, registry, options);
   if (checked.result !== 'warn') return { ...checked, warnings: [] as string[] };

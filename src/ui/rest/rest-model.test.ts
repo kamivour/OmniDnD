@@ -12,6 +12,7 @@ import {
   startCombat,
 } from '../../engine/commands';
 import { freshState, seedState, Session, withLive } from '../../engine/commands/test-utils';
+import { dmEditStore, type DmEditSession } from '../../state/dm-edits';
 import { preparedRestClassIds, previewLongRest, previewShortRest, restChanges } from './rest-model';
 
 describe('Short Rest preview', () => {
@@ -237,5 +238,26 @@ describe('prepared-spell rest prompt', () => {
     const before = structuredClone(state);
     expect(preparedRestClassIds(state, registry)).toEqual(['class.cleric', 'class.wizard']);
     expect(state).toEqual(before);
+  });
+});
+
+describe('rest previews while the DM edits a party copy (M57)', () => {
+  it('shows the result instead of the view-only block, only during a DM session', () => {
+    const copy = withLive(
+      { ...freshState, build: { ...freshState.build, partyOwner: { userId: 'ana', name: 'Ana' } } },
+      { hp: 5 },
+    );
+    expect(previewLongRest(copy, registry).result).toBe('blocked');
+    expect(previewShortRest(copy, registry, { hitDice: [] } as never).result).toBe('blocked');
+    dmEditStore.setState({
+      sessions: { [copy.build.id]: { active: true } as DmEditSession },
+    });
+    try {
+      const long = previewLongRest(copy, registry);
+      expect(long.result).toBe('ok');
+      expect(long.result === 'ok' && long.next.live.hp).toBe(copy.live.hp + 14);
+    } finally {
+      dmEditStore.setState({ sessions: {} });
+    }
   });
 });

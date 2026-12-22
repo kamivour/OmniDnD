@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { registry } from '../../data/registry';
+import { editingAsDm } from '../../state/dm-edits';
 import { formatClock } from '../../engine/clock';
 import { advanceTime, runCommand } from '../../engine/commands';
 import { SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '../../engine/rules2014';
@@ -97,6 +98,7 @@ function ClockAdvanceForm({
     eventId: 'preview.advance-time',
     realTime: '1970-01-01T00:00:00.000Z',
     automation,
+    dmPreview: editingAsDm(state.build.id),
   };
   const checked = runCommand(advanceTime, state, { seconds }, registry, options);
   const projected =

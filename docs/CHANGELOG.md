@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 09:42 — DM can rest and level a party character
+
+- While editing a player's character as DM, Long Rest, Short Rest, Level up, Advance time and the coin form now show their preview and can be applied. Before, they said "view only".
+- Outside DM editing, someone else's character is still view only.
+- Checks pass.
+
 ## 2026-12-22 00:21 — Combat around "I got hit" is done
 
 - M46 is finished: Took a hit, follow-ups, what effects change, and combat starting from a hit or initiative.
