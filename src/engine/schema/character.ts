@@ -375,6 +375,19 @@ export const HitFollowUpSchema = z.strictObject({
   sourceId: refId('spell').optional(),
 });
 
+/** A recurring cost on the game clock, such as guild dues (M59). Paid or skipped by the player. */
+export const UpkeepSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1).max(60),
+  unit: z.enum(['cp', 'sp', 'ep', 'gp', 'pp']),
+  amount: z.int().positive().max(1_000_000),
+  period: z.enum(['day', 'week', 'month']),
+  /** Game time when the next payment is due. */
+  dueAt: GameSeconds,
+  /** The feature that asks for it, such as Guild Membership. */
+  featureId: refId('feature').optional(),
+});
+
 export const LiveStateSchema = z
   .strictObject({
     characterId: z.string().min(1),
@@ -413,6 +426,8 @@ export const LiveStateSchema = z
     effects: z.array(ActiveEffectSchema),
     /** Optional in older saves (M46). */
     hitFollowUps: z.array(HitFollowUpSchema).max(50).optional(),
+    /** Recurring costs, absent in older saves (M59). */
+    upkeep: z.array(UpkeepSchema).max(30).optional(),
     conditions: z.array(ConditionSchema),
     exhaustion: z.int().min(0).max(6),
     /** Artificer applications, oldest first; absent in older saves. */
@@ -545,6 +560,7 @@ export type CharacterBuild = z.infer<typeof CharacterBuildSchema>;
 export type HpEntry = z.infer<typeof HpEntrySchema>;
 export type ActiveEffect = z.infer<typeof ActiveEffectSchema>;
 export type HitFollowUp = z.infer<typeof HitFollowUpSchema>;
+export type Upkeep = z.infer<typeof UpkeepSchema>;
 export type EffectEndsOn = z.infer<typeof EffectEndsOnSchema>;
 export type Economy = z.infer<typeof EconomySchema>;
 export type PendingConcentrationSave = z.infer<typeof PendingConcentrationSaveSchema>;

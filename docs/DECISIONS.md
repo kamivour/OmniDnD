@@ -6,6 +6,9 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D299 | 2026-12-22 | Every party member may change party assets; each change shows its author, and the DM can lock them so only the DM changes them (was Q61) | Friends share the boat; the DM keeps a brake |
+| D298 | 2026-12-22 | No DMG ship presets: the DM or a player types a vehicle's AC, HP and damage threshold (was Q60) | Ship stats are not in the SRD, and tables often change them |
+| D297 | 2026-12-22 | Upkeep months are 30 days, like the Forgotten Realms calendar, since the game clock counts days only (was Q59) | Simple and matches the default setting; a campaign setting can change it later |
 | D296 | 2026-12-22 | Combat starts from a logged hit or an initiative roll. Took a hit outside combat starts combat unless the player unticks "This starts a fight" (a trap or a fall). The initiative total is kept for reference only; there is still no turn order without the tracker (refines D42) | No separate start step, and a hit outside a fight stays possible |
 | D295 | 2026-12-21 | Took a hit applies every recorded resistance, immunity and vulnerability (features, worn infusions, effects on you). When a defense does not fit this hit, such as a magic weapon against a nonmagical resistance, the player unticks it for that damage type. Amounts are entered after other reductions such as Uncanny Dodge. Plain Damage stays untyped | The app computes what it can; conditional rules stay a table call |
 | D294 | 2026-12-21 | An accepted undo is logged as a DM change, so the player's normal Undo stops at it too. "The DM changed N things" and Seen are kept per device | Undoing an accepted undo would bring the DM's change back without the DM; Seen is a reading aid, not a record |
@@ -357,9 +360,6 @@ Each has a default the agent uses until the user answers. Defaults must be easy 
 | Q56 | Monster pack leftovers after Q55: stat lines still leak into about 10 lore entries (for example the Firenewts and the Morkoth), a few blocks show a sidebar, another creature's lair action or a damaged title, and many printed skill and attack slips are only in the review report. Fix them in the page review? | Q53 review | Ship as is; the review report lists them | User |
 | Q57 | Phone map fog: phones hold the full map image, so fog drawn on top only stops casual peeking. Is that enough, or must hidden areas be cut out of the image? | DM phase D | Fog on top is enough for friends; hidden objects and tokens are still filtered on the server | User |
 | Q58 | If Supabase's 1 GB fills up, Cloudflare R2 (10 GB free) may ask for a payment method first. Is a card on file acceptable with no spending? | DM phase D, only if storage runs out | No; keep Supabase and fall back to device storage | User |
-| Q59 | The game clock counts days only. How long is a month for upkeep? | M59 | 30 days, like the Forgotten Realms calendar; a campaign setting can change it later | User |
-| Q60 | Ship stats (AC, HP, damage threshold) are in the DMG, not the SRD. Should the app offer DMG ship presets, or does the DM type the numbers? | M60 | The DM or a player types them; no presets | User |
-| Q61 | Who may change party assets: every member, or only the DM? | M60 | Every member, each change shows its author, and the DM can lock them | User |
 
 ### Q55 checklist
 

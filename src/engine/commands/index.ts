@@ -16,6 +16,7 @@ export * from './inspiration';
 export * from './items';
 export * from './inventory';
 export * from './currency';
+export * from './upkeep';
 export * from './edit-build';
 export * from './custom-origin';
 export * from './value-overrides';

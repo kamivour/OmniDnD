@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 13:33 — Recurring costs in the rules engine (M59 T1–T2)
+
+- The app can now track recurring costs such as guild dues: a name, a coin cost, and a period of a day, a week or a month (30 days).
+- Paying takes the coins from your purse and moves the due date one period; skipping moves it without paying. Both are logged and can be undone.
+- Missed payments add up into one reminder with a count. The screens for this come next.
+- Checks pass.
+
 ## 2026-12-22 11:00 — Artificer replicas stop triggering book warnings
 
 - A magic item made with Replicate Magic Item, such as a Bag of Holding, no longer shows "which the campaign no longer allows" when the DMG is off. The infusion makes it, not the book.
