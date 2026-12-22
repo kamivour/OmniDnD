@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:29 — Shared treasury and loot (M60 T6)
+
+- Party assets now have a Treasury. Put in and Take out move coins between your character's purse and the pool, and both sides are logged. The DM can add or remove coins directly.
+- Loot lists items nobody has claimed. Claiming a catalogue item, like Potion of Healing, adds it to your inventory; Return frees it again but leaves your inventory as it is.
+- Undo your own last coin move to get the coins back on both sides.
+- Checks pass.
+
 ## 2026-12-22 18:23 — Shared vehicles on the Party screen (M60 T5)
 
 - Shared campaigns now have Party assets on the Party screen. Add the party's boat or wagon with AC, HP and damage threshold, then log Damage and Repair.

@@ -18,6 +18,8 @@ import { DmOverview } from './DmOverview';
 import { DmSeat } from './DmSeat';
 import { UndoReview } from './UndoReview';
 import { PartyAssets } from './PartyAssets';
+import { TreasuryAndLoot } from './TreasuryLoot';
+import { reverseTreasuryOnCharacter } from './asset-character';
 
 /** One card per party character: the numbers a table asks for. Read only. */
 export function PartyScreen() {
@@ -83,7 +85,14 @@ export function PartyScreen() {
           })}
         </ul>
       )}
-      {campaign.shared && <PartyAssets campaignId={campaign.id} isDm={isDm} />}
+      {campaign.shared && (
+        <PartyAssets
+          campaignId={campaign.id}
+          isDm={isDm}
+          extra={(actions) => <TreasuryAndLoot actions={actions} />}
+          beforeUndo={reverseTreasuryOnCharacter}
+        />
+      )}
     </section>
   );
 }

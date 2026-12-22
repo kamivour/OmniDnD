@@ -177,6 +177,8 @@ describe('replayAssets', () => {
       ],
       ctx,
     );
+    // Undo again pops the next own change, not the undo itself.
+    expect(canUndo(twice.history, twice.history[1]!, 'mira', ctx)).toBe(true);
     expect(twice.history.at(-1)).toMatchObject({
       status: 'rejected',
       reason: 'That change is not in effect',

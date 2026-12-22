@@ -6,6 +6,7 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D301 | 2026-12-22 | Put in and Take out change your character's purse and the treasury together, and undoing your own move gives the coins back on both sides. A claim adds a catalogue item to your inventory, but Return or an undone claim does not take it out. When the DM undoes a player's move, only the treasury changes | The app never removes items or coins from a character without that player doing it |
 | D300 | 2026-12-22 | Party assets follow the reviewed mockups. Damage below a vehicle's threshold can still be logged ("Log anyway") and shows as no damage in the history. The DM may add or remove treasury coins without a character. An undo is refused when a later change touched the same vehicle, loot or coin | Keeps a record of the hit without changing HP; the DM hands out rewards; undo never breaks a later change |
 | D299 | 2026-12-22 | Every party member may change party assets; each change shows its author, and the DM can lock them so only the DM changes them (was Q61) | Friends share the boat; the DM keeps a brake |
 | D298 | 2026-12-22 | No DMG ship presets: the DM or a player types a vehicle's AC, HP and damage threshold (was Q60) | Ship stats are not in the SRD, and tables often change them |

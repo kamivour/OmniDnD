@@ -854,3 +854,65 @@ test('members share a boat: damage below the threshold, a hit from another membe
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('party-assets.png'), fullPage: true });
 });
+
+test('treasury and loot move coins and items through the character', async ({ page }) => {
+  const server = await backend(page);
+  await page.goto('/join/INVITE-TEST');
+  await page.getByRole('button', { name: 'Join campaign', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bring a character', exact: true })).toBeVisible();
+  await page.goto('/campaigns/shared-test/party');
+  await page.getByRole('button', { name: 'Add my character', exact: true }).click();
+  const bring = page.getByRole('dialog', { name: 'Add my character', exact: true });
+  await bring.getByRole('button', { name: 'Copy The Fool', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Confirm change', exact: true })
+    .getByRole('button', { name: 'Do anyway', exact: true })
+    .click();
+  await expect(bring).toHaveCount(0);
+
+  const treasury = page.getByRole('region', { name: 'Treasury', exact: true });
+  const coins = page.getByRole('dialog', { name: /the treasury$/ });
+  const moveCoins = async (label: 'Put in' | 'Take out', amount: string) => {
+    await treasury.getByRole('button', { name: label, exact: true }).click();
+    await coins.getByLabel('Amount', { exact: true }).fill(amount);
+    await coins.getByRole('button', { name: label, exact: true }).click();
+    await expect(coins).toHaveCount(0);
+  };
+  const purse = async (expected: string) => {
+    await treasury.getByRole('button', { name: 'Put in', exact: true }).click();
+    await coins.getByLabel('Amount', { exact: true }).fill('1000');
+    await expect(coins.getByRole('status', { name: 'Before moving' })).toContainText(expected);
+    await coins.getByRole('button', { name: 'Cancel', exact: true }).click();
+  };
+  await moveCoins('Put in', '10');
+  await expect(treasury).toContainText('Total 10 gp');
+  await purse('The Fool has only 39 gp');
+  await moveCoins('Take out', '4');
+  await expect(treasury).toContainText('Total 6 gp');
+  await purse('The Fool has only 43 gp');
+
+  // Undoing my last move gives the coins back on both sides.
+  const history = page.getByRole('region', { name: 'Asset history', exact: true });
+  await history
+    .getByRole('button', { name: 'Undo: Took 4 gp from the treasury by The Fool', exact: true })
+    .click();
+  await expect(treasury).toContainText('Total 10 gp');
+  await purse('The Fool has only 39 gp');
+
+  const loot = page.getByRole('region', { name: 'Loot', exact: true });
+  await loot.getByRole('button', { name: 'Add loot', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Add loot', exact: true });
+  await add.getByLabel('Item', { exact: true }).fill('Potion of Healing');
+  await expect(add).toContainText('Catalogue item');
+  await add.getByLabel('Quantity', { exact: true }).fill('2');
+  await add.getByRole('button', { name: 'Add loot', exact: true }).click();
+  await loot.getByRole('button', { name: 'Claim Potion of Healing', exact: true }).click();
+  const claim = page.getByRole('dialog', { name: 'Claim Potion of Healing', exact: true });
+  await expect(claim).toContainText('Potion of Healing ×2 goes into the inventory.');
+  await claim.getByRole('button', { name: 'Claim', exact: true }).click();
+  await expect(loot).toContainText('Potion of Healing ×2 · claimed by The Fool');
+  await expect(history).toContainText('You: The Fool claimed Potion of Healing');
+  await expect.poll(() => server.assetEvents.length).toBe(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('treasury-loot.png'), fullPage: true });
+});

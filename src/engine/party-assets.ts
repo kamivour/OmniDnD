@@ -327,7 +327,12 @@ function undoBlock(
     if (target.event.authorId !== authorId) return 'You can undo only your own changes';
     const last = [...history]
       .reverse()
-      .find((entry) => entry.status === 'applied' && entry.event.authorId === authorId);
+      .find(
+        (entry) =>
+          entry.status === 'applied' &&
+          entry.event.authorId === authorId &&
+          entry.event.change.kind !== 'undo',
+      );
     if (last !== target) return 'You can undo only your last change';
   }
   const keys = new Set(assetKeys(target.event.change));

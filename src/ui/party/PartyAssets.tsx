@@ -36,9 +36,16 @@ export type AssetActions = {
   /** What the change would do now, as the history would show it. */
   preview: (change: AssetChange) => AssetHistoryEntry;
   act: (change: AssetChange) => Promise<void>;
+  /** Undo the character side of a change first; a reason when that fails. */
+  beforeUndo?: (change: AssetChange) => string | undefined;
 };
 
-function useAssetActions(campaignId: string, userId: string, isDm: boolean): AssetActions {
+function useAssetActions(
+  campaignId: string,
+  userId: string,
+  isDm: boolean,
+  beforeUndo?: AssetActions['beforeUndo'],
+): AssetActions {
   const state = usePartyAssets();
   const { members } = usePartyState();
   const dmIds = campaignDmIds(members, campaignId);
@@ -51,6 +58,7 @@ function useAssetActions(campaignId: string, userId: string, isDm: boolean): Ass
     userId,
     isDm,
     dmIds,
+    beforeUndo,
     canChange: isDm || !view.assets.locked,
     preview: (change) =>
       previewAssetChange(
@@ -80,11 +88,13 @@ export function PartyAssets({
   campaignId,
   isDm,
   extra,
+  beforeUndo,
 }: {
   campaignId: string;
   isDm: boolean;
   /** Treasury and loot panels (M60 T6). */
   extra?: (actions: AssetActions) => ReactNode;
+  beforeUndo?: AssetActions['beforeUndo'];
 }) {
   const { account } = useAccountSession();
   useEffect(() => {
@@ -99,7 +109,15 @@ export function PartyAssets({
         </p>
       </section>
     );
-  return <AssetsBody campaignId={campaignId} userId={account.id} isDm={isDm} extra={extra} />;
+  return (
+    <AssetsBody
+      campaignId={campaignId}
+      userId={account.id}
+      isDm={isDm}
+      extra={extra}
+      beforeUndo={beforeUndo}
+    />
+  );
 }
 
 function AssetsBody({
@@ -107,13 +125,15 @@ function AssetsBody({
   userId,
   isDm,
   extra,
+  beforeUndo,
 }: {
   campaignId: string;
   userId: string;
   isDm: boolean;
   extra?: (actions: AssetActions) => ReactNode;
+  beforeUndo?: AssetActions['beforeUndo'];
 }) {
-  const actions = useAssetActions(campaignId, userId, isDm);
+  const actions = useAssetActions(campaignId, userId, isDm, beforeUndo);
   const { error } = usePartyAssets();
   const [adding, setAdding] = useState(false);
   const { view } = actions;
@@ -450,6 +470,7 @@ function AssetHistory({ actions }: { actions: AssetActions }) {
   const { members } = usePartyState();
   const { view, userId } = actions;
   const ctx = { dmIds: actions.dmIds };
+  const [error, setError] = useState('');
   const entries = [...view.history].reverse().slice(0, SHOWN);
   return (
     <section aria-label="Asset history" className={panel}>
@@ -488,7 +509,15 @@ function AssetHistory({ actions }: { actions: AssetActions }) {
                   <button
                     type="button"
                     aria-label={`Undo: ${entry.text}`}
-                    onClick={() => void actions.act({ kind: 'undo', eventId: entry.event.id })}
+                    onClick={() => {
+                      // A coin move by my own character gives the purse back first.
+                      const failed =
+                        entry.event.authorId === userId
+                          ? actions.beforeUndo?.(entry.event.change)
+                          : undefined;
+                      setError(failed ?? '');
+                      if (!failed) void actions.act({ kind: 'undo', eventId: entry.event.id });
+                    }}
                     className={button}
                   >
                     Undo
@@ -499,6 +528,7 @@ function AssetHistory({ actions }: { actions: AssetActions }) {
           })}
         </ul>
       )}
+      {error && <p className="text-sm text-warn">Not undone: {error}</p>}
       <p className="text-xs text-text-muted">
         {actions.isDm
           ? 'As DM you can undo any change that nothing later depends on.'
