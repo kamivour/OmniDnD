@@ -1,3 +1,4 @@
+import type { AssetEvent } from '../engine/party-assets';
 import type { SyncKind } from '../db/sync-metadata';
 import type { CharacterLinkOwner } from './character-links';
 
@@ -143,6 +144,11 @@ export interface RemoteDmEdit extends DmEditInput {
   result?: { status: DmEditStatus; reason: string };
 }
 
+/** A party asset change as the server keeps it, with its server order (M60). */
+export interface RemoteAssetEvent extends AssetEvent {
+  seq: number;
+}
+
 export type DmUndoStatus = 'undone' | 'blocked';
 
 /** A player's request to undo DM changes from one group (M58, D291). */
@@ -235,6 +241,10 @@ export interface PartyProvider {
   pullDmUndos(): Promise<RemoteUndoRequest[]>;
   /** Owner records what happened to an accepted undo. False when another device already did. */
   recordDmUndoResult(requestId: string, status: DmUndoStatus, reason: string): Promise<boolean>;
+  /** Add party asset changes as this account, in order. An id already sent is skipped (M60). */
+  sendAssetEvents(events: readonly AssetEvent[]): Promise<void>;
+  /** Party asset changes of every campaign this account reads, in server order (M60). */
+  pullAssetEvents(): Promise<RemoteAssetEvent[]>;
   pullParty(): Promise<PartySnapshot>;
   /** Write the campaign record (DM, or owner while nobody is DM). */
   pushSharedCampaign(campaign: {

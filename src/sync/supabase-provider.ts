@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { SyncKindSchema } from '../db/sync-metadata';
+import { AssetEventSchema, type AssetEvent } from '../engine/party-assets';
 import { authErrorText } from './auth-errors';
 import { avatarProblem, isAvatar } from './avatar';
 import { CharacterLinkSchema, type CharacterLinkOwner } from './character-links';
@@ -21,11 +22,14 @@ import type {
   RemoteDmEdit,
   DmUndoStatus,
   RemoteUndoRequest,
+  RemoteAssetEvent,
 } from './provider';
 
 const TABLE = 'sync_entities';
 /** Newest DM changes and results read per sync; older ones are long applied. */
 const DM_EDIT_LIMIT = 1000;
+/** Party asset changes read per sync, oldest first, across all campaigns. */
+const ASSET_EVENT_LIMIT = 10000;
 
 /** True when PostgREST reports a table the server does not have yet. */
 const missingTable = (error: { code?: string } | null) =>
@@ -565,6 +569,53 @@ export class SupabaseProvider implements SyncProvider {
     return true;
   }
 
+  async sendAssetEvents(events: readonly AssetEvent[]) {
+    // One at a time, in order: a retry after a lost reply skips the ones already sent.
+    for (const event of events) {
+      const { error } = await this.client.from('party_asset_events').insert({
+        id: event.id,
+        campaign_id: event.campaignId,
+        author_id: event.authorId,
+        change: event.change,
+      });
+      if (error?.code === '23505') continue;
+      if (missingTable(error))
+        throw new Error('This server needs an update before the party can share assets.');
+      if (error) throw new Error(error.message);
+    }
+  }
+
+  async pullAssetEvents(): Promise<RemoteAssetEvent[]> {
+    type Row = {
+      id: string;
+      seq: number;
+      campaign_id: string;
+      author_id: string;
+      change: unknown;
+      created_at: string;
+    };
+    const { data, error } = await this.client
+      .from('party_asset_events')
+      .select('id, seq, campaign_id, author_id, change, created_at')
+      .order('seq', { ascending: true })
+      .limit(ASSET_EVENT_LIMIT)
+      .returns<Row[]>();
+    // A server without the M60 table simply has no party assets.
+    if (missingTable(error)) return [];
+    if (error) throw new Error(error.message);
+    return (data ?? []).flatMap((row) => {
+      const parsed = AssetEventSchema.safeParse({
+        id: row.id,
+        campaignId: row.campaign_id,
+        authorId: row.author_id,
+        createdAt: row.created_at,
+        change: row.change,
+      });
+      // A change this app version cannot read is left out rather than breaking the party.
+      return parsed.success ? [{ ...parsed.data, seq: row.seq }] : [];
+    });
+  }
+
   /** Names and pictures of visible profiles; a server without the avatar column gives names only. */
   private async memberProfiles() {
     type Profile = { user_id: string; display_name: string; avatar?: string | null };
@@ -689,6 +740,7 @@ export class SupabaseProvider implements SyncProvider {
       'shared_campaigns',
       'campaign_members',
       'campaign_join_requests',
+      'party_asset_events',
     ])
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
     channel.subscribe();

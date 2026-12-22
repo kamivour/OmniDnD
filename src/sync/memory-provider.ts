@@ -1,3 +1,4 @@
+import type { AssetEvent } from '../engine/party-assets';
 import { avatarProblem } from './avatar';
 import { cleanName, NAME_TAKEN, nameKey, nameProblem } from './display-name';
 import type {
@@ -17,6 +18,7 @@ import type {
   DmEditStatus,
   DmUndoStatus,
   RemoteUndoRequest,
+  RemoteAssetEvent,
   SignInResult,
   SyncProvider,
   MemberRole,
@@ -47,6 +49,8 @@ export class MemoryCloud {
   /** DM changes and their results (M57); nobody edits or deletes them. */
   readonly dmEdits: RemoteDmEdit[] = [];
   readonly dmUndos: RemoteUndoRequest[] = [];
+  /** Party asset changes (M60), append-only. */
+  readonly assetEvents: RemoteAssetEvent[] = [];
   private nextCode = 1;
 
   key(accountId: string, kind: string, entityId: string) {
@@ -554,6 +558,26 @@ export class MemoryProvider implements SyncProvider {
     request.result = { status, reason };
     this.cloud.notifyParty();
     return Promise.resolve(true);
+  }
+
+  sendAssetEvents(events: readonly AssetEvent[]) {
+    const me = this.require().id;
+    for (const event of events) {
+      if (event.authorId !== me || !this.member(event.campaignId))
+        return Promise.reject(new Error('new row violates row-level security policy'));
+      if (this.cloud.assetEvents.some((row) => row.id === event.id)) continue;
+      this.cloud.assetEvents.push(
+        structuredClone({ ...event, seq: this.cloud.assetEvents.length + 1 }),
+      );
+    }
+    this.cloud.notifyParty();
+    return Promise.resolve();
+  }
+
+  pullAssetEvents(): Promise<RemoteAssetEvent[]> {
+    return Promise.resolve(
+      structuredClone(this.cloud.assetEvents.filter((event) => this.member(event.campaignId))),
+    );
   }
 
   pullParty(): Promise<PartySnapshot> {

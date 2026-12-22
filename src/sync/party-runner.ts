@@ -3,6 +3,7 @@ import { database, parseStoredRecord, storedRecord } from '../db/database';
 import { SyncRecordSchema } from '../db/sync-metadata';
 import { characterStore } from '../state/character-store';
 import { partyStore } from '../state/party-store';
+import { loadPartyAssets, syncPartyAssets } from '../state/party-assets';
 import { applyDmRebase, dmEditStore, loadDmEdits, withDmBases } from '../state/dm-edits';
 import { flushPersistence } from '../state/persistence';
 import { SCHEMA_VERSION } from '../engine/schema';
@@ -34,6 +35,7 @@ async function readState(): Promise<z.infer<typeof StateSchema>> {
 /** Load the saved member list, so names show before the first sync of a session. */
 export async function hydrateParty() {
   partyStore.setState({ members: (await readState()).members });
+  await loadPartyAssets();
 }
 
 export interface PartyReport {
@@ -121,6 +123,8 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause);
   }
+  // Party assets (M60): send this device's waiting changes, then replay everyone's.
+  await syncPartyAssets(provider, account.id);
   partyStore.setState({
     members,
     error,

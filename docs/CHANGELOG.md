@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:16 — Party assets sync (M60 T4)
+
+- Changes to shared assets wait on the device when offline and go out on the next sync, in the order you made them.
+- Every member's app replays the same changes in the same order, so everyone sees the same boat HP and treasury.
+- The migration file now also turns on live updates for asset changes; apply the latest version of 20261222120000_party_assets.sql.
+- Checks pass.
+
 ## 2026-12-22 18:11 — Server table for party assets (M60 T3)
 
 - New Supabase migration 20261222120000_party_assets.sql: add it to your project before using party assets online.

@@ -37,6 +37,7 @@ describe('Supabase schema', () => {
       'dm_undo_requests',
       'dm_undo_decisions',
       'dm_undo_results',
+      'party_asset_events',
     ]);
   });
 

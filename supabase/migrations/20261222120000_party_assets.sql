@@ -45,3 +45,13 @@ revoke all on public.party_asset_events from anon;
 revoke all on public.party_asset_events from authenticated;
 grant select on public.party_asset_events to authenticated;
 grant insert (id, campaign_id, author_id, change) on public.party_asset_events to authenticated;
+
+-- Other members' apps sync as soon as someone damages the boat or claims loot.
+do $$
+begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime')
+    and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='party_asset_events') then
+    alter publication supabase_realtime add table public.party_asset_events;
+  end if;
+end;
+$$;
