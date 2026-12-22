@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M60 Party assets. T1 mockups wait for the owner's review. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** Review the M60 mockups. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** M60 Party assets. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** M60 T2–T8. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -492,7 +492,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M60 — Party assets
 
-- [ ] T1: Design review
+- [x] T1: Design review
 - [ ] T2: Engine module for asset events
 - [ ] T3: Server events table and policies
 - [ ] T4: Sync with offline queue
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M60 T1: owner approved the party assets mockups; keep Log anyway for damage below the threshold.
 - 2026-12-22 — M59 T5: full browser run at 375 and 1440 px passes; four manual QA items for dues, reminders and the 30-day month. M60 mockups ready for review.
 - 2026-12-22 — M59 T4: Guild Membership summary names 5 gp monthly dues; a custom item named like a feature gets a note that it may be a duplicate.
 - 2026-12-22 — M59 T3: Recurring costs on Inventory (add, change, remove, Guild dues offer); Costs due with Pay and Skip on Home and To do; badge counts them.

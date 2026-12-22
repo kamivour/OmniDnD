@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:07 — Party assets design approved
+
+- The party assets mockups are approved. Damage below a vehicle's threshold can still be logged and shows as no damage.
+- Building the shared boat, treasury and loot comes next.
+- Checks pass.
+
 ## 2026-12-22 13:55 — Guild dues done; party assets mockups ready
 
 - Recurring costs are finished. Manual QA lists four things to judge, including whether a 30-day month suits your table.
