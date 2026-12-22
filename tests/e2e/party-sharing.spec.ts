@@ -916,3 +916,45 @@ test('treasury and loot move coins and items through the character', async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('treasury-loot.png'), fullPage: true });
 });
+
+test('the DM locks party assets, a player change is refused, and a removal can be undone', async ({
+  page,
+}) => {
+  const server = await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/campaigns/shared-test/party');
+  const assets = page.getByRole('region', { name: 'Party assets', exact: true });
+  await assets.getByRole('button', { name: 'Add vehicle', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Add vehicle', exact: true });
+  await form.getByLabel('Name', { exact: true }).fill('Wagon');
+  await form.getByLabel('AC', { exact: true }).fill('11');
+  await form.getByLabel('Max HP', { exact: true }).fill('30');
+  await form.getByRole('button', { name: 'Add vehicle', exact: true }).click();
+  await assets.getByRole('button', { name: 'Lock: only the DM changes', exact: true }).click();
+  await expect(assets).toContainText('Locked: only the DM changes them');
+  await expect.poll(() => server.assetEvents.length).toBe(2);
+
+  // Friend, a player, was offline and still sends a hit; every app refuses it.
+  const wagonId = (server.assetEvents[0]!.change as { vehicleId: string }).vehicleId;
+  server.assetEvents.push({
+    id: 'late-hit',
+    seq: 3,
+    campaign_id: 'shared-test',
+    author_id: friend,
+    change: { kind: 'damageVehicle', vehicleId: wagonId, amount: 5 },
+    created_at: now,
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  const history = assets.getByRole('region', { name: 'Asset history', exact: true });
+  await expect(history).toContainText('not applied: Assets are locked');
+  const wagon = assets.getByRole('article', { name: 'Wagon', exact: true });
+  await expect(wagon).toContainText('HP 30 / 30');
+
+  await wagon.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(wagon).toHaveCount(0);
+  await history.getByRole('button', { name: 'Undo: Removed Wagon', exact: true }).click();
+  await expect(wagon).toContainText('HP 30 / 30');
+  await assets.getByRole('button', { name: 'Unlock for everyone', exact: true }).click();
+  await expect(assets).toContainText('Open to all');
+});

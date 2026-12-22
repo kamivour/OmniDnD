@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:31 — DM lock for party assets (M60 T7)
+
+- The DM can lock party assets so only the DM and co-DMs change them, and unlock them again.
+- A player's change sent while assets are locked shows in the history as not applied.
+- The DM can remove a vehicle or unclaimed loot, and undo the removal from the history.
+- Checks pass.
+
 ## 2026-12-22 18:29 — Shared treasury and loot (M60 T6)
 
 - Party assets now have a Treasury. Put in and Take out move coins between your character's purse and the pool, and both sides are logged. The DM can add or remove coins directly.

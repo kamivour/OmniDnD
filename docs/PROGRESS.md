@@ -498,7 +498,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4: Sync with offline queue
 - [x] T5: Assets UI with vehicles and history
 - [x] T6: Treasury and loot
-- [ ] T7: DM lock and remove
+- [x] T7: DM lock and remove
 - [ ] T8: Gate and live check
 
 ### M52–M55 — DM tools (later)
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M60 T7: DM locks or unlocks party assets; player changes made while locked show as not applied; DM removes vehicles and loot, undoable.
 - 2026-12-22 — M60 T6: Treasury with Put in and Take out paired with the character's purse (undo refunds both); DM adds or removes coins; loot with Claim into inventory and Return.
 - 2026-12-22 — M60 T5: Party assets on the Party screen: add, damage, repair and change vehicles; history with authors and Undo; waiting-to-send line; Find entry.
 - 2026-12-22 — M60 T4: asset changes queue on the device, send in order on sync (a resend is skipped), pull in server order; realtime wakes other members.

@@ -158,6 +158,16 @@ function AssetsBody({
         >
           Add vehicle
         </button>
+        {isDm && (
+          <button
+            type="button"
+            aria-pressed={view.assets.locked}
+            onClick={() => void actions.act({ kind: 'lock', locked: !view.assets.locked })}
+            className={button}
+          >
+            {view.assets.locked ? 'Unlock for everyone' : 'Lock: only the DM changes'}
+          </button>
+        )}
       </div>
       {(waiting > 0 || error) && (
         <p role="status" className="text-sm text-text-muted">
