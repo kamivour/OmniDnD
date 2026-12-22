@@ -493,7 +493,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 ### M60 — Party assets
 
 - [x] T1: Design review
-- [ ] T2: Engine module for asset events
+- [x] T2: Engine module for asset events
 - [ ] T3: Server events table and policies
 - [ ] T4: Sync with offline queue
 - [ ] T5: Assets UI with vehicles and history
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M60 T2: party assets engine replays append-only events: vehicles with damage threshold, treasury, loot claims, DM lock and remove, undo with overlap check.
 - 2026-12-22 — M60 T1: owner approved the party assets mockups; keep Log anyway for damage below the threshold.
 - 2026-12-22 — M59 T5: full browser run at 375 and 1440 px passes; four manual QA items for dues, reminders and the 30-day month. M60 mockups ready for review.
 - 2026-12-22 — M59 T4: Guild Membership summary names 5 gp monthly dues; a custom item named like a feature gets a note that it may be a duplicate.

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:11 — Party assets rules engine (M60 T2)
+
+- The rules for shared assets are in place: a vehicle ignores damage below its threshold, the treasury never goes below zero, and the first claim on loot wins.
+- Two players damaging the boat at the same moment both count; nothing is overwritten.
+- Undo: players undo their own last change, the DM any change, unless a later change touched the same thing.
+- Checks pass.
+
 ## 2026-12-22 18:07 — Party assets design approved
 
 - The party assets mockups are approved. Damage below a vehicle's threshold can still be logged and shows as no damage.
