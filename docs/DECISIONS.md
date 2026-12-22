@@ -357,6 +357,9 @@ Each has a default the agent uses until the user answers. Defaults must be easy 
 | Q56 | Monster pack leftovers after Q55: stat lines still leak into about 10 lore entries (for example the Firenewts and the Morkoth), a few blocks show a sidebar, another creature's lair action or a damaged title, and many printed skill and attack slips are only in the review report. Fix them in the page review? | Q53 review | Ship as is; the review report lists them | User |
 | Q57 | Phone map fog: phones hold the full map image, so fog drawn on top only stops casual peeking. Is that enough, or must hidden areas be cut out of the image? | DM phase D | Fog on top is enough for friends; hidden objects and tokens are still filtered on the server | User |
 | Q58 | If Supabase's 1 GB fills up, Cloudflare R2 (10 GB free) may ask for a payment method first. Is a card on file acceptable with no spending? | DM phase D, only if storage runs out | No; keep Supabase and fall back to device storage | User |
+| Q59 | The game clock counts days only. How long is a month for upkeep? | M59 | 30 days, like the Forgotten Realms calendar; a campaign setting can change it later | User |
+| Q60 | Ship stats (AC, HP, damage threshold) are in the DMG, not the SRD. Should the app offer DMG ship presets, or does the DM type the numbers? | M60 | The DM or a player types them; no presets | User |
+| Q61 | Who may change party assets: every member, or only the DM? | M60 | Every member, each change shows its author, and the DM can lock them | User |
 
 ### Q55 checklist
 

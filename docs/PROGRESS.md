@@ -83,6 +83,8 @@ Build for multiple campaigns and characters, including friends' future character
 | M56 | Backstory, Wishlist and Inspiration count | 5 | done | Optional Story step in creation, Backstory screen linked from the Sheet, Wishlist side notes, Inspiration count as a campaign house rule; see [PLAN.md](PLAN.md) |
 | M57 | DM edits party characters | 7 | doing | DM and co-DMs change party characters; every change is recorded and nobody can edit the record; see [PLAN.md](PLAN.md) |
 | M58 | Undo requests for DM changes | 7 | doing | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
+| M59 | Guild dues and other upkeep | 5 | todo | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
+| M60 | Party assets | 8 | todo | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.

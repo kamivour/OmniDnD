@@ -486,6 +486,64 @@ Requested 2026-12-21; decision D291. Needs M57.
 | T4 — Apply | Accepted undo runs on the owner's app with an overlap check | No later change is ever overwritten; blocked undos are reported to both sides |
 | T5 — Gate | Live check with two accounts on a throwaway project, both widths, at most ten human QA items | Request, accept, reject and a blocked undo all pass |
 
+## M59 — Guild dues and other upkeep
+
+Requested 2026-12-22. Guild Membership is the PHB 2014 feature of the Guild Artisan and Guild Merchant backgrounds, and its dues are 5 gp a month. The app has the feature, but nothing tracks the payment, so a player recorded it as a homebrew item, which then raised a book warning.
+
+### What changes
+
+- **Upkeep list** on the Inventory screen: a name, a cost in coins, and a period (day, week, month). Each entry stores its next due date in game time.
+- **Suggested entry.** A character with Guild Membership is offered "Guild dues, 5 gp a month". The player adds it with one tap, or dismisses the offer.
+- **Due reminders.** When the game clock passes a due date, Home and the To do list show "Guild dues due: 5 gp". **Pay** takes the coins through the normal currency command and moves the date forward one period. **Skip** moves the date without paying and logs it. Nothing is paid automatically.
+- **Custom item note.** A homebrew item named like a known feature shows "This is the Guild Membership feature" with a link, so the player can remove the duplicate.
+
+### Tasks
+
+| Task | Deliverable |
+|---|---|
+| T1 | Upkeep schema in the character's live state and the `addUpkeep`, `editUpkeep`, `removeUpkeep`, `payUpkeep` and `skipUpkeep` commands, logged and undoable, with tests |
+| T2 | Due check against the game clock: several missed periods show as one reminder with a count |
+| T3 | Upkeep section on Inventory, the Guild dues offer, and the Home and To do reminders; Find entry |
+| T4 | Feature summary names the 5 gp monthly dues; note on a custom item that matches a feature name |
+| T5 | Gate: tests, both widths, at most ten QA items |
+
+### Boundaries
+
+Whether dues lapse, and what happens then, stays the DM's call. The app only reminds and records.
+
+## M60 — Party assets: shared vehicles, treasury and loot
+
+Requested 2026-12-22. Some things belong to the whole party: a keelboat with its own HP, a common gold pool, loot nobody has claimed yet. Today every number lives on one character.
+
+### What changes
+
+- **Party screen gains an Assets section**, visible to every member and the DM.
+- **Vehicles and objects.** A name, AC, max HP, current HP, damage threshold, speed, and a note (crew, cargo). **Damage** and **Repair** are entered like a character's HP. Damage below the threshold does nothing (DMG 2014 object rules), and the preview says so. At 0 HP the vehicle is marked wrecked; what that means stays the DM's call.
+- **Treasury.** A shared coin pool. **Put in** and **Take out** move coins between a character and the pool in one step, so both sides are logged.
+- **Loot.** Shared items nobody owns yet. **Claim** moves an item into a character's inventory; **Return** gives it back.
+- **History.** Every change shows who made it and when. The author can undo their own last change; the DM can undo any change.
+
+### How it syncs
+
+Shared assets cannot use the "last copy wins" sync that characters use: two players damaging the ship at once would overwrite each other. Instead, every change is an append-only event in Supabase (the same pattern as DM changes in M57): "ship takes 12 damage", not "ship HP is 48". Each app replays the events in server order to get the current values, and an undo is a new event. Offline changes wait in a queue and are sent on the next sync.
+
+### Tasks
+
+| Task | Deliverable |
+|---|---|
+| T1 | Design review: mockups of the Assets section at 375 px and 1440 px, reviewed by the owner |
+| T2 | Pure engine module for party assets: vehicle, treasury and loot events, replay, damage threshold, undo events; unit tests |
+| T3 | Supabase migration: `party_assets` events table, insert by campaign members, no update or delete, row-level security tests (PGlite) |
+| T4 | Sync: send queued events, pull and replay in server order, offline queue, conflict tests |
+| T5 | Assets UI on the Party screen: vehicles with Damage and Repair, history with Undo; Find entry |
+| T6 | Treasury and loot: Put in, Take out, Claim and Return, each paired with the character's own logged command |
+| T7 | DM controls: lock assets so only the DM changes them; remove an asset |
+| T8 | Gate: tests, both widths, party e2e with the mock backend, at most ten QA items; live check on a throwaway Supabase project |
+
+### Boundaries
+
+Only shared campaigns have assets. The app records damage and repairs that the table decided; it does not run ship combat, crews or travel. 2014 rules only.
+
 ## M52–M55 — DM tools (later)
 
 Not scheduled. These start only after the user's go-ahead and after M51 (D173, D277). Research, numbers and risks are in [DM_RESEARCH.md](DM_RESEARCH.md). The setup: the DM's laptop shows the map on a TV, players use phones, budget 0 USD. DM screens target laptop and tablet; the player phone view works at 375 px.
