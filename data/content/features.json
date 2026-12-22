@@ -3021,7 +3021,7 @@
     "srd": false,
     "summaryReviewed": false,
     "summary": {
-      "effect": "Your guild gives you lodging, legal backing, and contacts. You pay dues, and fellow members may help you or open doors with local rulers."
+      "effect": "Your guild gives you lodging, legal backing, and contacts. You pay dues of 5 gp a month, and fellow members may help you or open doors with local rulers."
     },
     "origin": "background",
     "activation": "passive"

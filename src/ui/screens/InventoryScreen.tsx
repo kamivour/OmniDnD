@@ -23,10 +23,12 @@ import { InventoryAttunement } from '../inventory/InventoryAttunement';
 import { InventoryRechargesDue } from '../inventory/InventoryCharges';
 import { InventoryUpkeep } from '../inventory/InventoryUpkeep';
 import { useDetail } from '../layout/detail-context';
+import { Link } from 'react-router';
+import { featureTwins } from '../inventory/custom-item-model';
 
 /** Instance identity and live counts are shared with equipment calculations and character exports. */
 export function InventoryScreen() {
-  const { state, sheet } = useCharacter();
+  const { characterId, state, sheet } = useCharacter();
   useTourAutostart('inventory');
   const { pin } = useDetail();
   const [editor, setEditor] = useState<InventoryEditorRequest | null>(null);
@@ -37,6 +39,11 @@ export function InventoryScreen() {
   const conflict = useStore(storageStatusStore, (status) => status.conflict);
   const groups = inventoryGroups(state, registry);
   const notes = armorEquipmentNotes(state, registry, sheet);
+  const twins = featureTwins(
+    customItems,
+    registry,
+    sheet.features.map(({ def }) => def.id),
+  );
   return (
     <div className="mx-auto flex min-w-0 max-w-5xl flex-col gap-6 px-4 py-4 lg:px-6">
       <header data-tour="inventory-header">
@@ -196,6 +203,27 @@ export function InventoryScreen() {
               </li>
             ))}
           </ul>
+          {twins.map((twin) => (
+            <p key={twin.itemName} className="text-sm">
+              <span className="font-semibold">{twin.itemName}</span>{' '}
+              {twin.owned ? (
+                <>
+                  is already your {twin.featureName} feature (
+                  <Link
+                    to={`/characters/${characterId}/features`}
+                    className="text-accent underline"
+                  >
+                    Features
+                  </Link>
+                  ), so this item may be a duplicate you can remove.
+                </>
+              ) : (
+                <>shares its name with the {twin.featureName} feature from the books.</>
+              )}
+              {twin.featureName === 'Guild Membership' &&
+                ' Track its 5 gp monthly dues under Recurring costs.'}
+            </p>
+          ))}
         </section>
       )}
       {custom && (

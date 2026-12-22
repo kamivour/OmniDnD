@@ -63,3 +63,20 @@ test('a recurring cost is due on Home and To do; Pay and Skip are logged and und
   );
   await noOverflow(page);
 });
+
+test('a custom item named like a feature gets a duplicate note', async ({ page }) => {
+  await page.goto('/characters/the-fool/inventory');
+  await saved(page);
+  await main(page).getByRole('button', { name: 'Create item', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Create custom item' });
+  await form.getByLabel('Name', { exact: true }).fill('Guild Membership');
+  await form.getByRole('button', { name: 'Create item', exact: true }).click();
+  await expect(form).toBeHidden();
+  await saved(page);
+  const custom = main(page).getByRole('region', { name: 'Custom items', exact: true });
+  await expect(custom).toContainText(
+    'Guild Membership shares its name with the Guild Membership feature from the books.',
+  );
+  await expect(custom).toContainText('Track its 5 gp monthly dues under Recurring costs.');
+  await noOverflow(page);
+});

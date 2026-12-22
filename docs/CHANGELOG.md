@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 13:45 — Guild Membership dues and duplicate item note
+
+- The Guild Membership feature now says the dues are 5 gp a month.
+- A custom item named like a feature (for example a homemade "Guild Membership") shows a note under Custom items: it may duplicate the feature, and the dues can go under Recurring costs.
+- Checks pass.
+
 ## 2026-12-22 13:42 — Recurring costs on Inventory, reminders on Home
 
 - Inventory has a new Recurring costs section: add dues, rent or wages with a cost and a period. A character with Guild Membership is offered "Guild dues: 5 gp a month" with one tap.

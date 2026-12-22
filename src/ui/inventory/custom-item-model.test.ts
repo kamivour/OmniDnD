@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { registry } from '../../data/registry';
 import { characterRegistry } from '../../engine/registry';
 import {
+  featureTwins,
   baseItemOptions,
   buildCustomItem,
   customItemFields,
@@ -158,5 +159,15 @@ describe('custom item ids and base options', () => {
     expect(options.some((entry) => entry.id === 'item.dagger')).toBe(true);
     expect(options.some((entry) => entry.id === id)).toBe(false);
     expect(baseItemOptions(scoped, 'magic')).toEqual([]);
+  });
+});
+
+describe('featureTwins', () => {
+  it('flags a custom item named like a feature, owned or not', () => {
+    const items = [{ name: ' guild  membership ' }, { name: 'Lucky coin' }];
+    expect(featureTwins(items, registry, ['feature.guild-membership'])).toEqual([
+      { itemName: ' guild  membership ', featureName: 'Guild Membership', owned: true },
+    ]);
+    expect(featureTwins(items, registry, [])[0]?.owned).toBe(false);
   });
 });

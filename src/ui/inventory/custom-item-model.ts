@@ -207,3 +207,28 @@ export function buildCustomItem(
     return { errors: parsed.error.issues.map((issue) => issue.message).slice(0, 3) };
   return { item: parsed.data, errors: [] };
 }
+
+const sameName = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export type FeatureTwin = { itemName: string; featureName: string; owned: boolean };
+
+/**
+ * Custom items named like a feature, such as a homemade "Guild Membership": the feature
+ * already exists, so the item may be a duplicate the player can remove.
+ */
+export function featureTwins(
+  items: readonly { name: string }[],
+  registry: Pick<Registry, 'entries'>,
+  ownedFeatureIds: readonly string[],
+): FeatureTwin[] {
+  const features = new Map<string, { id: string; name: string }>();
+  for (const entry of registry.entries.values())
+    if (entry.kind === 'feature') features.set(sameName(entry.name), entry);
+  const owned = new Set(ownedFeatureIds);
+  return items.flatMap((item) => {
+    const feature = features.get(sameName(item.name));
+    return feature
+      ? [{ itemName: item.name, featureName: feature.name, owned: owned.has(feature.id) }]
+      : [];
+  });
+}

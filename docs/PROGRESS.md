@@ -487,7 +487,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T1: Upkeep schema and commands
 - [x] T2: Due check against the game clock
 - [x] T3: Upkeep section, Guild dues offer, reminders
-- [ ] T4: Feature summary and duplicate item note
+- [x] T4: Feature summary and duplicate item note
 - [ ] T5: Gate
 
 ### M60 — Party assets
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M59 T4: Guild Membership summary names 5 gp monthly dues; a custom item named like a feature gets a note that it may be a duplicate.
 - 2026-12-22 — M59 T3: Recurring costs on Inventory (add, change, remove, Guild dues offer); Costs due with Pay and Skip on Home and To do; badge counts them.
 - 2026-12-22 — M59 T1–T2: recurring costs (upkeep) with add, edit, remove, pay and skip, logged and undoable; due check counts missed periods; month is 30 days.
 - 2026-12-22 — Fix: items made by an artificer's Replicate Magic Item no longer count as disallowed books in campaign and move warnings.
