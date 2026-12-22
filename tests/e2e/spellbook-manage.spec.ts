@@ -604,3 +604,28 @@ test('skipped spell picks wait under their section and open Manage to finish', a
     level1.getByRole('button', { name: 'Pending Bard spells known: 6 to pick', exact: true }),
   ).toBeVisible();
 });
+
+test('a long spell card in Manage spells scrolls with the mouse wheel', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones open the card as its own sheet');
+  await page.setViewportSize({ width: 1440, height: 520 });
+  await page.goto('/characters/the-fool/spells');
+  await expectSaved(page);
+  await main(page).getByRole('button', { name: 'Manage', exact: true }).click();
+  await manage(page)
+    .getByRole('searchbox', { name: 'Search available spells' })
+    .fill('Enhance Ability');
+  await manage(page).getByRole('button', { name: 'About Enhance Ability', exact: true }).hover();
+  const card = page.getByRole('tooltip');
+  await expect(card).toContainText('Enhance Ability');
+  // The card lives inside the dialog, which only lets its own content scroll.
+  expect(await card.evaluate((el) => !!el.closest('[role="dialog"]'))).toBe(true);
+  expect(await card.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 10, { steps: 5 });
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => card.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(card).toBeVisible();
+});

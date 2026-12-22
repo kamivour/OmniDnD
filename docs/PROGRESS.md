@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — Fix: spell cards opened from pick lists inside dialogs now scroll with the mouse wheel.
 - 2026-12-22 — Fix: character builder has its own Hit points step, so HP rolls no longer sit under Choices.
 - 2026-12-22 — M60 T8 partly: full browser run passes at both widths, party mock run passes except the known Bench link test; seven QA items. Live check waits for a throwaway Supabase project.
 - 2026-12-22 — M60 T7: DM locks or unlocks party assets; player changes made while locked show as not applied; DM removes vehicles and loot, undoable.

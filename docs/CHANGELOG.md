@@ -4,6 +4,11 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 19:53 — Long spell descriptions scroll while picking
+
+- When you hover a spell name in Manage spells or level up, a long description now scrolls with the mouse wheel instead of being cut off.
+- Checks pass.
+
 ## 2026-12-22 19:53 — Hit points get their own step in the character builder
 
 - Step by step creation now has a Hit points step after Abilities. Choices holds only skills, starting gear and spells.

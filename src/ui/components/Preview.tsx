@@ -103,6 +103,14 @@ export function Preview({ title, content, sheetFooter, onPin, children }: Previe
     return () => window.removeEventListener('keydown', onKey, true);
   }, [popoverOpen, context]);
 
+  // Inside a dialog, the popover must live in the dialog too: the dialog blocks wheel and
+  // touch scrolling everywhere else, so a long spell card outside it could not be scrolled.
+  const reference = elements.domReference;
+  const dialogRoot =
+    reference instanceof HTMLElement
+      ? (reference.closest<HTMLElement>('[role="dialog"]') ?? undefined)
+      : undefined;
+
   const onClick = () => {
     if (sidebar && onPin) {
       setOpen(false);
@@ -119,7 +127,7 @@ export function Preview({ title, content, sheetFooter, onPin, children }: Previe
         props: getReferenceProps({ onClick }),
       })}
       {popover && isMounted && (
-        <FloatingPortal>
+        <FloatingPortal root={dialogRoot}>
           <div
             ref={setFloating}
             style={floatingStyles}
