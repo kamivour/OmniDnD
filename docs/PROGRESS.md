@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — Fix: character builder has its own Hit points step, so HP rolls no longer sit under Choices.
 - 2026-12-22 — M60 T8 partly: full browser run passes at both widths, party mock run passes except the known Bench link test; seven QA items. Live check waits for a throwaway Supabase project.
 - 2026-12-22 — M60 T7: DM locks or unlocks party assets; player changes made while locked show as not applied; DM removes vehicles and loot, undoable.
 - 2026-12-22 — M60 T6: Treasury with Put in and Take out paired with the character's purse (undo refunds both); DM adds or removes coins; loot with Claim into inventory and Return.

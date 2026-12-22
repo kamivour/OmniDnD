@@ -47,6 +47,8 @@ test('step by step builds a level 1 Fighter and keeps entries when switching mod
     await page.getByLabel(`${ability} base`, { exact: true }).fill(String(score));
   }
   await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Step \d+ of .*Hit points$/ })).toBeFocused();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
 
   // The Story step is optional: Skip moves on, typed text is kept for the character.
@@ -149,6 +151,7 @@ test('a level 4 Fighter picks a subclass and an ability increase during creation
   for (const at of [2, 3, 4]) {
     await page.getByLabel(`Level ${at} roll (d10)`).fill('6');
   }
+  await next.click();
   await next.click();
 
   // Level choices: subclass at 3, ability increase at 4.

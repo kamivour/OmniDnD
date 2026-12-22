@@ -58,7 +58,7 @@ describe('stepProblems', () => {
   });
 
   it('needs every HP roll before the choices step is done', () => {
-    expect(stepProblems('choices', input({ complete: false }))).toEqual(['Fill in every HP roll.']);
+    expect(stepProblems('hp', input({ complete: false }))).toEqual(['Fill in every HP roll.']);
     expect(stepProblems('review', input({ complete: false }))).toEqual([]);
   });
 });

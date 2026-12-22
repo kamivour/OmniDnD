@@ -103,6 +103,7 @@ test('a beginner builds a level 5 Wizard step by step', async ({ page }) => {
     await page.getByLabel(`Level ${at} roll (d6)`).fill('4');
   }
   await next.click();
+  await next.click();
   // Level 4 ability increase is the only forced pick; subclass comes at level 2.
   await page.locator('input[type="radio"][value="subclass.wizard.evocation"]').check();
   await page.getByRole('radio', { name: 'Raise ability scores' }).check();

@@ -823,7 +823,7 @@ function NewCharacterForm({
         </div>
       </section>
 
-      <section aria-labelledby="nc-hp" hidden={!show('choices')} className="flex flex-col gap-3">
+      <section aria-labelledby="nc-hp" hidden={!show('hp')} className="flex flex-col gap-3">
         <SectionLabel>
           <span id="nc-hp">Hit points</span>
         </SectionLabel>

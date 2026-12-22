@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 19:53 — Hit points get their own step in the character builder
+
+- Step by step creation now has a Hit points step after Abilities. Choices holds only skills, starting gear and spells.
+- A character you were building may open one step earlier than before; press Next to continue.
+- Checks pass.
+
 ## 2026-12-22 18:44 — Party assets ready for a live check
 
 - Shared vehicles, treasury and loot are built and pass all browser checks on phone and desktop.

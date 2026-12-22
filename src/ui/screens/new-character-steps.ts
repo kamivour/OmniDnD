@@ -12,6 +12,7 @@ export const STEPS = [
   { id: 'background', label: 'Background' },
   { id: 'level', label: 'Level' },
   { id: 'abilities', label: 'Abilities' },
+  { id: 'hp', label: 'Hit points' },
   { id: 'choices', label: 'Choices' },
   { id: 'levels', label: 'Levels' },
   { id: 'story', label: 'Story' },
@@ -78,7 +79,7 @@ export function stepProblems(step: StepId, input: StepInput): string[] {
       }
       break;
     }
-    case 'choices':
+    case 'hp':
       if (!input.complete) problems.push('Fill in every HP roll.');
       break;
     default:
