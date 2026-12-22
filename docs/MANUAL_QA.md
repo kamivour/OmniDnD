@@ -450,6 +450,16 @@ Needs the same throwaway Supabase project with the M58 migration.
 - [ ] Let two or three months pass, then pay one and skip one. Judge whether the count of missed payments matches how your table handles dues.
 - [ ] Ask your DM whether a 30-day month and "Skip without paying" fit the campaign.
 
+## M60 — Party assets
+
+- [ ] Apply migration 20261222120000_party_assets.sql to a throwaway Supabase project. With two accounts, damage the same boat at the same time on two phones and check that both hits count.
+- [ ] Turn one phone offline, log a repair, then reconnect. Judge whether "waiting to send" and the later history entry are clear.
+- [ ] Log damage below the threshold. Judge whether the preview and Log anyway make the rule clear.
+- [ ] Put coins in and take some out, then undo. Check both your purse and the treasury.
+- [ ] Add a catalogue item as loot and claim it. Judge whether the note that Return does not remove it from your inventory is clear enough.
+- [ ] As DM, lock assets and ask a player to try a change. Judge whether the disabled buttons and the "not applied" history line explain what happened.
+- [ ] At 375 px and 1440 px, judge whether the assets sit well under the party cards.
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.

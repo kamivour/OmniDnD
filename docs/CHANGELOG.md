@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:44 — Party assets ready for a live check
+
+- Shared vehicles, treasury and loot are built and pass all browser checks on phone and desktop.
+- Before using them online, apply the new migration 20261222120000_party_assets.sql to Supabase.
+- Manual QA lists seven checks, including two phones damaging the same boat at once.
+- Checks pass, except one older link test that already failed before this work.
+
 ## 2026-12-22 18:31 — DM lock for party assets (M60 T7)
 
 - The DM can lock party assets so only the DM and co-DMs change them, and unlock them again.

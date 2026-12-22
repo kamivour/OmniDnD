@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M60 Party assets. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** M60 T2–T8. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** M60 Party assets is built; only the live check on a throwaway Supabase project remains. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** Apply the party assets migration and run the M60 live check. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -570,6 +570,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-22 — M60 T8 partly: full browser run passes at both widths, party mock run passes except the known Bench link test; seven QA items. Live check waits for a throwaway Supabase project.
 - 2026-12-22 — M60 T7: DM locks or unlocks party assets; player changes made while locked show as not applied; DM removes vehicles and loot, undoable.
 - 2026-12-22 — M60 T6: Treasury with Put in and Take out paired with the character's purse (undo refunds both); DM adds or removes coins; loot with Claim into inventory and Return.
 - 2026-12-22 — M60 T5: Party assets on the Party screen: add, damage, repair and change vehicles; history with authors and Undo; waiting-to-send line; Find entry.
