@@ -75,15 +75,16 @@ export async function queueAssetChange(
 export async function syncPartyAssets(provider: SyncProvider, accountId: string): Promise<void> {
   try {
     const sending = partyAssetsStore.getState().pending.filter((e) => e.authorId === accountId);
-    if (sending.length > 0) {
-      await provider.sendAssetEvents(sending);
-      const sent = new Set(sending.map((event) => event.id));
-      partyAssetsStore.setState((state) => ({
-        pending: state.pending.filter((event) => !sent.has(event.id)),
-      }));
-    }
+    if (sending.length > 0) await provider.sendAssetEvents(sending);
     const events = await provider.pullAssetEvents();
-    partyAssetsStore.setState({ events, error: '' });
+    const done = new Set([...sending, ...events].map((event) => event.id));
+    // One update: a sent change moves from the queue to the server list without a gap, so
+    // open dialogs on its vehicle or loot stay open.
+    partyAssetsStore.setState((state) => ({
+      events,
+      pending: state.pending.filter((event) => !done.has(event.id)),
+      error: '',
+    }));
   } catch (cause) {
     partyAssetsStore.setState({ error: cause instanceof Error ? cause.message : String(cause) });
   }
@@ -121,4 +122,12 @@ export function campaignAssets(
     events,
     pendingIds: new Set(pending.map((event) => event.id)),
   };
+}
+
+let loading: Promise<void> | undefined;
+
+/** Load the saved assets once per session, before the first sync reaches the screen. */
+export function ensurePartyAssetsLoaded(): Promise<void> {
+  loading ??= loadPartyAssets();
+  return loading;
 }

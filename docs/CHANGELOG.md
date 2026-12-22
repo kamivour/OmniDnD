@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 18:23 — Shared vehicles on the Party screen (M60 T5)
+
+- Shared campaigns now have Party assets on the Party screen. Add the party's boat or wagon with AC, HP and damage threshold, then log Damage and Repair.
+- Damage below the threshold shows as no damage before you log it; Log anyway still records the hit.
+- History shows who changed what. You can undo your own last change; the DM can undo any change that nothing later depends on.
+- Checks pass.
+
 ## 2026-12-22 18:16 — Party assets sync (M60 T4)
 
 - Changes to shared assets wait on the device when offline and go out on the next sync, in the order you made them.

@@ -75,6 +75,28 @@ export function campaignPlaces(campaignId: string): FindEntry[] {
       },
     },
     {
+      id: 'go.party-assets',
+      group: 'go',
+      title: 'Party assets',
+      detail: 'Party: shared boat or wagon HP, treasury and loot',
+      synonyms: [
+        'ship',
+        'boat',
+        'vehicle',
+        'wagon',
+        'airship',
+        'treasury',
+        'party gold',
+        'loot',
+        'shared items',
+      ],
+      target: {
+        kind: 'go',
+        path: `/campaigns/${encodeURIComponent(campaignId)}/party`,
+        anchor: 'party-assets',
+      },
+    },
+    {
       id: 'go.undo-requests',
       group: 'go',
       title: 'Undo requests',

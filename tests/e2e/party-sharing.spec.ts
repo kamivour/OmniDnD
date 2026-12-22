@@ -33,6 +33,7 @@ async function backend(
   const undoRequests: Record<string, unknown>[] = [];
   const undoDecisions: Record<string, unknown>[] = [];
   const undoResults: Record<string, unknown>[] = [];
+  const assetEvents: Record<string, unknown>[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
   let friendRole = !host && dmTaken ? 'dm' : 'player';
   let dmCanEdit = true;
@@ -154,6 +155,11 @@ async function backend(
     else if (path.endsWith('/dm_undo_results')) {
       if (request.method() === 'POST') undoResults.push(...(Array.isArray(body) ? body : [body]));
       data = request.method() === 'POST' ? null : undoResults;
+    } else if (path.endsWith('/party_asset_events')) {
+      if (request.method() === 'POST')
+        for (const row of Array.isArray(body) ? body : [body])
+          assetEvents.push({ ...row, seq: assetEvents.length + 1, created_at: now });
+      data = request.method() === 'POST' ? null : assetEvents;
     } else if (path.endsWith('/dm_edits')) data = dmQueue;
     else if (path.endsWith('/dm_edit_results')) {
       if (request.method() === 'POST') dmResults.push(...(Array.isArray(body) ? body : [body]));
@@ -270,6 +276,7 @@ async function backend(
     undoRequests,
     undoDecisions,
     undoResults,
+    assetEvents,
     updateWand: (charges?: number) => {
       friendWand = charges;
       friendRevision++;
@@ -786,4 +793,64 @@ test('an account without a display name must choose a free one', async ({ page }
   await page.screenshot({ path: test.info().outputPath('profile.png'), fullPage: true });
   await page.getByRole('button', { name: 'Remove' }).click();
   await expect(topBar.locator('[data-avatar="mask"]')).toBeVisible();
+});
+
+test('members share a boat: damage below the threshold, a hit from another member, history and undo', async ({
+  page,
+}) => {
+  const server = await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/campaigns/shared-test/party');
+  const assets = page.getByRole('region', { name: 'Party assets', exact: true });
+  await expect(assets).toContainText('Open to all');
+  await assets.getByRole('button', { name: 'Add vehicle', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Add vehicle', exact: true });
+  await form.getByLabel('Name', { exact: true }).fill("Mermaid's Kiss");
+  await form.getByLabel('Type (keelboat, wagon…)', { exact: true }).fill('keelboat');
+  await form.getByLabel('AC', { exact: true }).fill('15');
+  await form.getByLabel('Max HP', { exact: true }).fill('100');
+  await form.getByLabel('Damage threshold', { exact: true }).fill('10');
+  await form.getByRole('button', { name: 'Add vehicle', exact: true }).click();
+  const boat = assets.getByRole('article', { name: "Mermaid's Kiss", exact: true });
+  await expect(boat).toContainText('HP 100 / 100');
+
+  await boat.getByRole('button', { name: 'Damage', exact: true }).click();
+  const hit = page.getByRole('dialog', { name: "Damage Mermaid's Kiss", exact: true });
+  await hit.getByLabel('Damage', { exact: true }).fill('8');
+  await expect(hit.getByRole('status', { name: 'Before logging' })).toContainText(
+    '8 damage is below the threshold of 10: no damage',
+  );
+  await hit.getByRole('button', { name: 'Log anyway', exact: true }).click();
+  await boat.getByRole('button', { name: 'Damage', exact: true }).click();
+  await hit.getByLabel('Damage', { exact: true }).fill('14');
+  await hit.getByRole('button', { name: 'Log damage', exact: true }).click();
+  await expect(boat).toContainText('HP 86 / 100');
+  await expect.poll(() => server.assetEvents.length).toBe(3);
+
+  // Friend hits the boat from another device; this app replays it on the next sync.
+  server.assetEvents.push({
+    id: 'dm-hit',
+    seq: 4,
+    campaign_id: 'shared-test',
+    author_id: friend,
+    change: {
+      kind: 'damageVehicle',
+      vehicleId: (server.assetEvents[0]!.change as { vehicleId: string }).vehicleId,
+      amount: 20,
+    },
+    created_at: now,
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(boat).toContainText('HP 66 / 100');
+  const history = assets.getByRole('region', { name: 'Asset history', exact: true });
+  await expect(history).toContainText("Friend: Mermaid's Kiss: took 20 damage (HP 86 → 66)");
+  // Mine all have a later hit on the same boat; as DM I can undo only that last hit.
+  const undo = history.getByRole('button', { name: /^Undo/ });
+  await expect(undo).toHaveCount(1);
+  await undo.click();
+  await expect(boat).toContainText('HP 86 / 100');
+  await expect(history).toContainText('You: Undid: Mermaid');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('party-assets.png'), fullPage: true });
 });
