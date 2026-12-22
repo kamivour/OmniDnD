@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-22 11:00 — Artificer replicas stop triggering book warnings
+
+- A magic item made with Replicate Magic Item, such as a Bag of Holding, no longer shows "which the campaign no longer allows" when the DMG is off. The infusion makes it, not the book.
+- Items added by hand from a book the campaign does not use still show the warning.
+- Checks pass.
+
 ## 2026-12-22 09:42 — DM can rest and level a party character
 
 - While editing a player's character as DM, Long Rest, Short Rest, Level up, Advance time and the coin form now show their preview and can be applied. Before, they said "view only".

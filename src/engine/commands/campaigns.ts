@@ -63,10 +63,10 @@ export const updateCampaign: ManagementCommand<{
         },
       ];
     // Choices an optional rule no longer allows stay on the character; the player decides what to replace.
-    return Object.values(ctx.characters).flatMap(({ build }) => {
+    return Object.values(ctx.characters).flatMap(({ build, live }) => {
       if (build.campaignId !== campaignId) return [];
-      const before = new Set(sourceConflicts(current, build, ctx.registry));
-      const added = sourceConflicts(campaign, build, ctx.registry).filter(
+      const before = new Set(sourceConflicts(current, build, ctx.registry, live));
+      const added = sourceConflicts(campaign, build, ctx.registry, live).filter(
         (note) => !before.has(note),
       );
       return added.length > 0

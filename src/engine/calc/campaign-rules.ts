@@ -3,6 +3,7 @@ import {
   SourcePartSchema,
   type Campaign,
   type CharacterBuild,
+  type LiveState,
   type RefEntry,
   type Source,
   type SourcePart,
@@ -206,8 +207,15 @@ export function sourceConflicts(
   campaign: SourceRules & Partial<Pick<Campaign, 'optionalRules'>>,
   build: CharacterBuild,
   registry: Registry,
+  live?: Pick<LiveState, 'infusions'>,
 ): string[] {
   const refs = characterRegistry(registry, build);
+  // Replicate Magic Item makes the item through the artificer's own feature, not the item's book.
+  const replicas = new Set(
+    (live?.infusions ?? []).flatMap(({ instanceId, replicaBaseItemId }) =>
+      replicaBaseItemId ? [instanceId] : [],
+    ),
+  );
   const ids = [
     build.raceId,
     build.subraceId,
@@ -215,7 +223,7 @@ export function sourceConflicts(
     ...build.classes.flatMap(({ classId, subclassId }) => [classId, subclassId]),
     ...build.spells.flatMap(({ known, prepared }) => [...known, ...(prepared ?? [])]),
     ...build.featureIds,
-    ...build.items.map(({ itemId }) => itemId),
+    ...build.items.flatMap(({ itemId, instanceId }) => (replicas.has(instanceId) ? [] : [itemId])),
   ];
   const notes = new Set<string>();
   for (const id of ids) {

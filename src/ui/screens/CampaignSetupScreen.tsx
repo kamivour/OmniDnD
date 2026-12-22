@@ -125,7 +125,7 @@ function CampaignForm({ existing }: { existing?: Campaign }) {
   const conflicts = characters.flatMap((record) => {
     const notes = [
       ...campaignMethodConflicts(proposal, record.build),
-      ...sourceConflicts(proposal, record.build, registry).map(
+      ...sourceConflicts(proposal, record.build, registry, record.live).map(
         (choice) => `Keeps ${choice}, which the campaign no longer allows.`,
       ),
     ];

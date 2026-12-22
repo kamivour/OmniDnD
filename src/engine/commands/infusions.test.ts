@@ -18,6 +18,7 @@ import {
 } from '../calc/infusions';
 import { computeSheet } from '../calc/sheet';
 import { replicaItem } from '../calc/infusion-replicas';
+import { sourceConflicts } from '../calc/campaign-rules';
 import { levelUp } from './level';
 import { commandCompanion, damageCompanion } from './companions';
 import { startCombat, startTurn } from './combat';
@@ -110,6 +111,13 @@ describe('infusing inventory', () => {
       instanceId: 'bag',
       replicaBaseItemId: 'item.backpack',
     });
+    // A DMG item made by Replicate Magic Item is not a book the campaign must allow.
+    expect(
+      sourceConflicts(session.state.campaign, session.state.build, registry, session.live),
+    ).toEqual([]);
+    expect(sourceConflicts(session.state.campaign, session.state.build, registry)).toContain(
+      'Bag of Holding (DMG)',
+    );
     const replicated = structuredClone(session.state);
     session.run(levelUp, {
       classId: 'class.artificer',

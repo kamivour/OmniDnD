@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import { sourceConflicts } from '../calc/campaign-rules';
-import type { Campaign, CharacterBuild } from '../schema';
+import type { Campaign, CharacterBuild, LiveState } from '../schema';
 import { duplicateCharacter, type ManagementCommand, type ManagementContext } from './management';
 
 /** Warns about choices the destination campaign's books or optional rules do not allow. */
-function bookWarnings(ctx: ManagementContext, build: CharacterBuild, target: Campaign) {
-  const missing = sourceConflicts(target, build, ctx.registry);
+function bookWarnings(
+  ctx: ManagementContext,
+  { build, live }: { build: CharacterBuild; live: LiveState },
+  target: Campaign,
+) {
+  const missing = sourceConflicts(target, build, ctx.registry, live);
   return missing.length
     ? [
         {
@@ -48,7 +52,7 @@ export const copyToCampaign: ManagementCommand<z.infer<typeof CopySchema>> = {
       ...(target.shared
         ? [{ level: 'warn' as const, reason: `Members of ${target.name} will see the copy.` }]
         : []),
-      ...bookWarnings(ctx, source.build, target),
+      ...bookWarnings(ctx, source, target),
     ];
   },
   apply: (draft, { sourceId, id, campaignId, name }, ctx) => {
@@ -98,7 +102,7 @@ export const moveToCampaign: ManagementCommand<z.infer<typeof MoveSchema>> = {
             },
           ]
         : []),
-      ...bookWarnings(ctx, record.build, target),
+      ...bookWarnings(ctx, record, target),
     ];
   },
   apply: (draft, { characterId, campaignId }, ctx) => {
