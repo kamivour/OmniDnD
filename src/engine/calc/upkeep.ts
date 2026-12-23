@@ -1,3 +1,4 @@
+import { dayNumber } from '../clock';
 import { SECONDS_PER_DAY } from '../rules2014';
 import type { LiveState, Upkeep } from '../schema';
 
@@ -36,14 +37,18 @@ export type DueUpkeep = {
   count: number;
 };
 
-/** Upkeep whose due date the game clock has reached, oldest first. */
+/** Upkeep whose due day has come, oldest first. */
 export function dueUpkeep(live: Pick<LiveState, 'upkeep' | 'clock'>): DueUpkeep[] {
-  const now = live.clock.seconds;
+  const today = dayNumber(live.clock.seconds);
   return (live.upkeep ?? [])
-    .filter((upkeep) => upkeep.dueAt <= now)
+    .filter((upkeep) => dayNumber(upkeep.dueAt) <= today)
     .map((upkeep) => ({
       upkeep,
-      count: Math.floor((now - upkeep.dueAt) / UPKEEP_PERIOD_SECONDS[upkeep.period]) + 1,
+      count:
+        Math.floor(
+          ((today - dayNumber(upkeep.dueAt)) * SECONDS_PER_DAY) /
+            UPKEEP_PERIOD_SECONDS[upkeep.period],
+        ) + 1,
     }))
     .sort((a, b) => a.upkeep.dueAt - b.upkeep.dueAt);
 }

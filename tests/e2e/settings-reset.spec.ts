@@ -298,7 +298,6 @@ test('hub selection opens the correct reset preview; Cancel and Escape keep ever
     ['Combat', 'In combat · round 3 → Not in combat'],
   ] as const)
     await expect(change(page, label)).toHaveText(text);
-  await expect(change(page, 'Game clock')).toContainText('Day 2, 03:26');
   await expect(preview(page)).toContainText('Invisibility');
   await expect(preview(page)).toContainText('Camp ward');
   await expect(preview(page)).toContainText('poisoned');

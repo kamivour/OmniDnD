@@ -4,16 +4,19 @@ import { SpellManage } from '../spells/SpellManage';
 import { RestContext } from './rest-context';
 import { ShortRestForm } from './ShortRestForm';
 import { LongRestForm } from './LongRestForm';
+import { NewDayStep } from './NewDayStep';
 import { InfusionPanel } from '../features/InfusionPanel';
 import { useCharacter } from '../hooks/useCharacter';
 import { restDurations } from '../../engine/calc/rests';
 import { formatDuration } from '../../engine/clock';
 
+type RestStep = 'short' | 'long' | 'manage' | 'infusions' | 'new-day';
+
 /** HUD, tablet toolbar, and mobile More share one rest draft and return-focus owner. */
 export function RestProvider({ children }: { children: ReactNode }) {
   const { state } = useCharacter();
   const durations = restDurations(state.campaign);
-  const [kind, setKind] = useState<'short' | 'long' | 'manage' | 'infusions' | null>(null);
+  const [kind, setKind] = useState<RestStep | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [preparedClass, setPreparedClass] = useState<string | undefined>(undefined);
   const manageContainer = useRef<HTMLDivElement>(null);
@@ -34,29 +37,35 @@ export function RestProvider({ children }: { children: ReactNode }) {
       {children}
       <Sheet
         open={kind !== null}
-        onOpenChange={(next) => !next && setKind(null)}
+        onOpenChange={(next) =>
+          !next && setKind(kind === 'manage' || kind === 'infusions' ? 'new-day' : null)
+        }
         className={kind === 'manage' ? 'lg:flex lg:max-h-[90dvh] lg:w-4xl lg:flex-col' : undefined}
         title={
-          kind === 'infusions'
-            ? 'Review infusions'
-            : kind === 'manage'
-              ? 'Manage spells'
-              : kind === 'long'
-                ? 'Long Rest'
-                : 'Short Rest'
+          kind === 'new-day'
+            ? 'New day?'
+            : kind === 'infusions'
+              ? 'Review infusions'
+              : kind === 'manage'
+                ? 'Manage spells'
+                : kind === 'long'
+                  ? 'Long Rest'
+                  : 'Short Rest'
         }
         description={
-          kind === 'infusions'
-            ? 'Assign infusions after resting. Each change is logged and undoable.'
-            : kind === 'manage'
-              ? 'Review prepared spells after resting. Changes are separate logged commands.'
-              : `${
-                  durations.variant === 'standard'
-                    ? kind === 'long'
-                      ? 'Eight hours'
-                      : 'One hour'
-                    : formatDuration(kind === 'long' ? durations.long : durations.short)
-                } of game time. Review changes before applying.`
+          kind === 'new-day'
+            ? 'The long rest is done. Is it the next day at your table?'
+            : kind === 'infusions'
+              ? 'Assign infusions after resting. Each change is logged and undoable.'
+              : kind === 'manage'
+                ? 'Review prepared spells after resting. Changes are separate logged commands.'
+                : `${
+                    durations.variant === 'standard'
+                      ? kind === 'long'
+                        ? 'Eight hours'
+                        : 'One hour'
+                      : formatDuration(kind === 'long' ? durations.long : durations.short)
+                  }. Review changes before applying.`
         }
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -80,20 +89,27 @@ export function RestProvider({ children }: { children: ReactNode }) {
               if (infusions) setKind('infusions');
               else if (classId) {
                 setKind('manage');
-              } else setKind(null);
+              } else setKind('new-day');
             }}
           />
         )}
         {kind === 'manage' && (
           <div ref={manageContainer} tabIndex={-1} className="lg:flex lg:min-h-0 lg:flex-col">
-            <SpellManage initialClassId={preparedClass} desktopWide onClose={() => setKind(null)} />
+            <SpellManage
+              initialClassId={preparedClass}
+              desktopWide
+              onClose={() => setKind('new-day')}
+            />
           </div>
         )}
         {kind === 'infusions' && (
           <InfusionPanel
-            onDone={() => setKind(preparedClass ? 'manage' : null)}
+            onDone={() => setKind(preparedClass ? 'manage' : 'new-day')}
             onNavigate={() => setKind(null)}
           />
+        )}
+        {kind === 'new-day' && (
+          <NewDayStep onDone={() => setKind(null)} returnFocusTo={() => opener} />
         )}
       </Sheet>
     </RestContext>

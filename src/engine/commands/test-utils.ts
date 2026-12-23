@@ -2,13 +2,16 @@ import seed from '../../../data/characters/the-fool.json';
 import { registry } from '../../data/registry';
 import { computeSheet, type CharacterState } from '../calc/sheet';
 import { ExportFileSchema, type LiveState, type LogEvent } from '../schema';
+import { dayNumber, formatClock, formatDuration } from '../clock';
 import { appendEvent, runCommand, undo, type Command, type RunResult } from './runner';
+import { minCheck, passTime, timeRangeChecks, withNotes } from './shared';
+import { advanceDay } from './time';
 
 /** Test-only helpers for command tests. Not imported by app code. */
 
 const fool = ExportFileSchema.parse(seed);
 
-/** The Fool as seeded: HP 11/19, L1 slots 0/4, L2 2/2, Bardic Inspiration 3/5, Day 1 08:00. */
+/** The Fool as seeded: HP 11/19, L1 slots 0/4, L2 2/2, Bardic Inspiration 3/5, Day 1. */
 export const seedState: CharacterState = {
   campaign: fool.campaign,
   build: fool.build,
@@ -25,6 +28,22 @@ export const freshState: CharacterState = withLive(seedState, {
 export function withLive(state: CharacterState, live: Partial<LiveState>): CharacterState {
   return { ...state, live: { ...state.live, ...live } };
 }
+
+/** Lets time pass within the day without a rest or a fight. The app has no such button (D302). */
+export const advanceTime: Command<{ seconds: number }> = {
+  name: 'advanceTime',
+  check: ({ live }, { seconds }) => [
+    ...minCheck('Seconds', seconds, 1),
+    ...timeRangeChecks(live.clock.seconds, seconds),
+  ],
+  apply: ({ live }, { seconds }, ctx) => {
+    const notes = passTime(live, seconds, ctx);
+    return withNotes(
+      `Time +${formatDuration(seconds)} (${formatClock(live.clock.seconds)})`,
+      notes,
+    );
+  },
+};
 
 /** A character with its event log: runs commands like the app will, and undoes them. */
 export class Session {
@@ -70,6 +89,11 @@ export class Session {
   preview<P>(command: Command<P>, payload: P) {
     const { result, reasons } = runCommand(command, this.state, payload, registry, this.nextIds());
     return { result, reasons };
+  }
+
+  /** Moves to the morning `days` later and returns the log text. */
+  nextDay(days = 1): string {
+    return this.run(advanceDay, { day: dayNumber(this.live.clock.seconds) + days });
   }
 
   undo(): string {

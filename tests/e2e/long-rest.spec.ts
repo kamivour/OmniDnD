@@ -6,7 +6,7 @@ import {
   type LiveState,
   type LogEvent,
 } from '../../src/engine/schema';
-import { expect, test, type Page } from './fixtures';
+import { expect, stayOnDay, test, type Page } from './fixtures';
 
 interface SavedCharacter {
   build: CharacterBuild;
@@ -216,12 +216,12 @@ test('the acceptance long rest applies one durable command with exact reload and
   const before = await readSaved(page, file.build.id);
   const opener = await openRest(page);
   await expect(change(page, 'HP')).toHaveText('18 / 19 → 19 / 19');
-  await expect(change(page, 'Game clock')).toHaveText('Day 1, 08:00 → Day 1, 16:00');
+  await expect(change(page, 'Game clock')).toHaveCount(0);
   await expect(change(page, 'd8 Hit Dice')).toHaveText('2 / 3 → 3 / 3');
   await expect(change(page, 'Level 1 slots')).toHaveText('2 / 4 → 4 / 4');
   await expect(change(page, 'Level 2 slots')).toHaveText('1 / 2 → 2 / 2');
   await expect(change(page, 'Bardic Inspiration')).toHaveText('4 / 5 → 5 / 5');
-  await expect(change(page, 'Last long rest')).toHaveText('Never → Day 1, 16:00');
+  await expect(change(page, 'Last long rest')).toHaveText('Never → Day 1');
   expect(await readSaved(page, file.build.id)).toEqual(before);
   await apply(page).scrollIntoViewIfNeeded();
   await page.screenshot({
@@ -229,6 +229,7 @@ test('the acceptance long rest applies one durable command with exact reload and
   });
   await apply(page).click();
   await expect(rest(page)).toBeHidden();
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   await saved(page);
   const after = await readSaved(page, file.build.id);
@@ -401,7 +402,7 @@ test('surviving concentration and pending checks remain after a shorter linked e
   await undoAfterReload(page, file.build.id, before);
 });
 
-test('short-rest feature pools and Pact Magic recover while the clock crosses dawn', async ({
+test('short-rest feature pools and Pact Magic recover, and a late rest stays on its day', async ({
   page,
 }) => {
   const file = restFile('long-rest-recharge');
@@ -421,13 +422,13 @@ test('short-rest feature pools and Pact Magic recover while the clock crosses da
   await importCharacter(page, file);
   const before = await readSaved(page, file.build.id);
   await openRest(page);
-  await expect(change(page, 'Game clock')).toHaveText('Day 1, 23:00 → Day 2, 07:00');
   await expect(change(page, 'Pact slots (level 1)')).toHaveText('0 / 2 → 2 / 2');
   await expect(change(page, 'Bardic Inspiration')).toHaveText('3 / 5 → 5 / 5');
   await expect(change(page, 'Level 1 slots')).toHaveText('2 / 4 → 4 / 4');
   await apply(page).click();
   await saved(page);
   const after = await readSaved(page, file.build.id);
+  expect(after.live.clock.seconds).toBe(24 * 3600 - 1);
   expect(after.live.pactSlotsUsed).toBeUndefined();
   expect(after.live.slotsUsed).toEqual(Array<number>(10).fill(0));
   expect(after.live.featureUsesSpent).toEqual({});
@@ -446,13 +447,13 @@ test('a second long rest keeps its preview and focus through warning Cancel, Esc
   await importCharacter(page, file);
   const before = await readSaved(page, file.build.id);
   const opener = await openRest(page);
-  await expect(rest(page).getByRole('note')).toContainText('Less than 24 h since last long rest');
+  await expect(rest(page).getByRole('note')).toContainText('Already took a long rest on this day');
   await expect(change(page, 'HP')).toHaveText('18 / 19 → 19 / 19');
   await expect(apply(page)).toBeEnabled();
   expect(await readSaved(page, file.build.id)).toEqual(before);
   await apply(page).click();
   await expect(warning(page)).toBeVisible();
-  await expect(warning(page)).toContainText('Less than 24 h since last long rest');
+  await expect(warning(page)).toContainText('Already took a long rest on this day');
   expect(await readSaved(page, file.build.id)).toEqual(before);
   await page.screenshot({
     path: test.info().outputPath(`long-rest-warning-${isMobile ? 375 : 1440}.png`),
@@ -474,6 +475,7 @@ test('a second long rest keeps its preview and focus through warning Cancel, Esc
   await warning(page).getByRole('button', { name: 'Do anyway', exact: true }).click();
   await expect(warning(page)).toBeHidden();
   await expect(rest(page)).toBeHidden();
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   await saved(page);
   const after = await readSaved(page, file.build.id);
@@ -483,12 +485,10 @@ test('a second long rest keeps its preview and focus through warning Cancel, Esc
   await undoAfterReload(page, file.build.id, before);
 });
 
-test('a nightly rest is allowed exactly 24 hours from the previous rest end to the new end', async ({
-  page,
-}) => {
+test('a rest on the day after the last one needs no confirmation', async ({ page }) => {
   const file = restFile('long-rest-interval-boundary');
   file.live.clock.seconds += 24 * 3600;
-  file.live.lastLongRestEnd = file.live.clock.seconds - 16 * 3600;
+  file.live.lastLongRestEnd = file.live.clock.seconds - 9 * 3600;
   await importCharacter(page, file);
   await openRest(page);
   await expect(rest(page).getByRole('note')).toHaveCount(0);
@@ -499,7 +499,6 @@ test('a nightly rest is allowed exactly 24 hours from the previous rest end to t
   const after = await readSaved(page, file.build.id);
   expect(after.events).toHaveLength(1);
   expect(after.events[0]?.override).toBeUndefined();
-  expect(after.live.lastLongRestEnd! - file.live.lastLongRestEnd).toBe(24 * 3600);
 });
 
 for (const blockedBy of ['zero HP', 'combat', 'death'] as const) {
@@ -722,6 +721,7 @@ test('prepared-caster review opens the existing manager on the first prepared cl
   });
   await manage(page).getByRole('button', { name: 'Done', exact: true }).click();
   await expect(manage(page)).toBeHidden();
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   expect(await readSaved(page, file.build.id)).toEqual(after);
   await undoAfterReload(page, file.build.id, before);
@@ -747,6 +747,7 @@ test('a warned repeated rest retains focus inside prepared review after the warn
   await expect(manage(page)).toBeVisible();
   await managerFocusTrap(page);
   await manage(page).getByRole('button', { name: 'Done', exact: true }).click();
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   await saved(page);
   const first = await readSaved(page, file.build.id);
@@ -767,7 +768,8 @@ test('a warned repeated rest retains focus inside prepared review after the warn
   await saved(page);
   const after = await readSaved(page, file.build.id);
   expect(after.build).toEqual(before.build);
-  expect(after.live.clock.seconds).toBe(before.live.clock.seconds + 16 * 3600);
+  // The second rest reaches the end of Day 1 and stays there.
+  expect(after.live.clock.seconds).toBe(86400 - 1);
   expect(after.events.map((event) => event.command)).toEqual([
     'completeLongRest',
     'completeLongRest',
@@ -778,6 +780,7 @@ test('a warned repeated rest retains focus inside prepared review after the warn
     path: test.info().outputPath(`long-rest-prepared-warning-${isMobile ? 375 : 1440}.png`),
   });
   await manage(page).getByRole('button', { name: 'Done', exact: true }).click();
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   await page.reload();
   await saved(page);
@@ -813,11 +816,37 @@ test('unchecking prepared review closes normally and leaves all prepared choices
   await apply(page).click();
   await expect(rest(page)).toBeHidden();
   await expect(manage(page)).toHaveCount(0);
+  await stayOnDay(page);
   await expect(opener).toBeFocused();
   await saved(page);
   const after = await readSaved(page, file.build.id);
   expect(after.build).toEqual(before.build);
   expect(after.events).toHaveLength(1);
+});
+
+test('"New day?" after a long rest moves to the next morning as its own undoable step', async ({
+  page,
+}) => {
+  const file = restFile('long-rest-new-day');
+  await importCharacter(page, file);
+  const opener = await openRest(page);
+  await apply(page).click();
+  const question = page.getByRole('dialog', { name: 'New day?', exact: true });
+  await expect(question).toBeVisible();
+  const rested = await readSaved(page, file.build.id);
+  await question.getByRole('button', { name: 'Go to Day 2', exact: true }).click();
+  await expect(question).toBeHidden();
+  await expect(opener).toBeFocused();
+  await saved(page);
+  const after = await readSaved(page, file.build.id);
+  expect(after.live.clock.seconds).toBe(32 * 3600);
+  expect(after.events.map((event) => event.command)).toEqual(['completeLongRest', 'advanceDay']);
+  await page
+    .getByRole('region', { name: 'Character log', exact: true })
+    .getByRole('button', { name: 'Undo last command', exact: true })
+    .click();
+  await saved(page);
+  expect((await readSaved(page, file.build.id)).live).toEqual(rested.live);
 });
 
 test('a first-level Paladin and an unowned imported preparation list do not offer prepared review', async ({

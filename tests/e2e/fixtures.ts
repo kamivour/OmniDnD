@@ -27,6 +27,13 @@ export async function importPartyFool(page: Page, role: 'dm' | 'player') {
   await expect(dialog).toHaveCount(0);
 }
 
+/** Answers "New day?", the last step after a long rest, without changing the day. */
+export async function stayOnDay(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'New day?', exact: true });
+  await dialog.getByRole('button', { name: /^Stay on Day/ }).click();
+  await expect(dialog).toBeHidden();
+}
+
 /** Chapters the tutorial spec sets to be seen; every other spec starts with the tour already done. */
 const ALL_CHAPTERS = [
   'welcome',

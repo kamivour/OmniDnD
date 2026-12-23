@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDuration } from './clock';
+import { dayNumber, dayStart, formatClock, formatDuration, MAX_DAY } from './clock';
 
 describe('formatClock', () => {
-  it('shows the day and time of day', () => {
-    expect(formatClock(0)).toBe('Day 1, 00:00');
-    expect(formatClock(8 * 3600)).toBe('Day 1, 08:00');
-    expect(formatClock(24 * 3600 + 6 * 3600 + 90)).toBe('Day 2, 06:01');
+  it('shows the day only', () => {
+    expect(formatClock(0)).toBe('Day 1');
+    expect(formatClock(24 * 3600 - 1)).toBe('Day 1');
+    expect(formatClock(24 * 3600)).toBe('Day 2');
+  });
+
+  it('starts each day at a time that belongs to it', () => {
+    expect(dayNumber(dayStart(1))).toBe(1);
+    expect(dayNumber(dayStart(MAX_DAY))).toBe(MAX_DAY);
   });
 });
 

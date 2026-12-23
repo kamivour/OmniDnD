@@ -1,4 +1,4 @@
-import { crossesDawn, formatDuration } from '../clock';
+import { dayNumber, formatDuration } from '../clock';
 import { restDurations } from '../calc/rests';
 import { featureResource, writeFeatureResource } from '../calc/features';
 import { MYSTIC_ARCANUM } from '../calc/feat-spells';
@@ -7,7 +7,6 @@ import { dedicatedWeaponOptions } from '../calc/monk-weapons';
 import type { ArmorModel } from '../calc/arcane-armor';
 import { armorModelChecks, changeArmorModel } from './arcane-armor';
 import { elixirRestChecks, restElixirs } from './experimental-elixirs';
-import { LONG_REST_INTERVAL_SECONDS } from '../rules2014';
 import type { HitDieName } from '../schema';
 import type { Check, Command, CommandContext } from './runner';
 import {
@@ -48,20 +47,11 @@ export function wizardRestCantrips(
   };
 }
 
-export function arcaneRecoveryOptions({
-  campaign,
-  sheet,
-  live,
-}: Pick<CommandContext, 'campaign' | 'sheet' | 'live'>) {
+export function arcaneRecoveryOptions({ sheet, live }: Pick<CommandContext, 'sheet' | 'live'>) {
   const feature = sheet.features.find(({ def }) => def.id === ARCANE_RECOVERY);
   if (!feature) return undefined;
-  const start = live.clock.seconds;
   const uses = featureResource(sheet.features, live, ARCANE_RECOVERY);
-  const available = Boolean(
-    uses &&
-    uses.max > 0 &&
-    (uses.remaining > 0 || crossesDawn(start, start + restDurations(campaign).short)),
-  );
+  const available = Boolean(uses && uses.max > 0 && uses.remaining > 0);
   const budget = Math.ceil(feature.level / 2);
   const expended = sheet.slots.max.flatMap((max, level) => {
     if (level < 1 || level > 5) return [];
@@ -227,8 +217,8 @@ export const completeShortRest: Command<ShortRestPayload> = {
 };
 
 /**
- * Campaign-length long rest. Needs at least 1 HP at the start. One per 24 hours: the warning
- * compares this rest's end with the last one's (start to start, so a nightly rest is fine).
+ * Campaign-length long rest. Needs at least 1 HP at the start. PHB 2014 allows one per 24 hours;
+ * the app only knows days, so it warns about a second one on the same day (D302).
  */
 export interface LongRestChoices {
   cantripSwap?: { remove: string; add: string };
@@ -267,8 +257,8 @@ export const completeLongRest: Command<LongRestChoices | null> = {
     const duration = restDurations(ctx.campaign).long;
     if (live.hp === 0 && checks.length === 0) checks.push(block("Can't long rest at 0 HP"));
     const last = live.lastLongRestEnd;
-    if (last !== undefined && live.clock.seconds + duration - last < LONG_REST_INTERVAL_SECONDS) {
-      checks.push(warn('Less than 24 h since last long rest'));
+    if (last !== undefined && dayNumber(last) === dayNumber(live.clock.seconds)) {
+      checks.push(warn('Already took a long rest on this day'));
     }
     if (choices?.cantripSwap) {
       const { remove, add } = choices.cantripSwap;

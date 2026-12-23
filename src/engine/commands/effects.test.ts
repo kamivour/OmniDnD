@@ -5,8 +5,7 @@ import { addEffect, editEffect, removeEffect, setExhaustion, toggleCondition } f
 import { completeLongRest, completeShortRest } from './rest';
 import { applyDamage } from './hp';
 import { castSpell } from './spells';
-import { advanceTime } from './time';
-import { freshState, Session, withLive } from './test-utils';
+import { advanceTime, freshState, Session, withLive } from './test-utils';
 
 describe('toggleCondition', () => {
   it('adds and removes a condition', () => {
@@ -78,7 +77,7 @@ describe('addEffect and removeEffect', () => {
       { id: 'effect.shield-of-faith-cleric', endsAt: freshState.live.clock.seconds + 60 },
     ]);
     expect(session.run(advanceTime, { seconds: 60 })).toBe(
-      'Time +1 min (Day 1, 08:01); Shield of Faith (cleric) ended',
+      'Time +1 min (Day 1); Shield of Faith (cleric) ended',
     );
   });
 
@@ -146,7 +145,7 @@ describe('addEffect and removeEffect', () => {
       const before = session.state;
 
       expect(session.run(advanceTime, { seconds: 1 })).toBe(
-        'Time +1 s (Day 1, 08:00); Invisibility ended',
+        'Time +1 s (Day 1); Invisibility ended',
       );
       expect(session.live.concentration).toEqual(concentration);
       expect(session.live.effects).toEqual([live.effects[1]]);
@@ -163,7 +162,7 @@ describe('addEffect and removeEffect', () => {
     const before = session.state;
 
     expect(session.run(advanceTime, { seconds: 3600 })).toBe(
-      'Time +1 h (Day 1, 09:00); Invisibility ended',
+      'Time +1 h (Day 1); Invisibility ended',
     );
     expect(session.live.concentration).toBeUndefined();
     expect(session.live.effects).toEqual([]);

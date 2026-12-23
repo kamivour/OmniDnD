@@ -6,7 +6,7 @@ import {
   type LiveState,
   type LogEvent,
 } from '../../src/engine/schema';
-import { expect, test, type Page } from './fixtures';
+import { expect, stayOnDay, test, type Page } from './fixtures';
 
 interface SavedCharacter {
   build: CharacterBuild;
@@ -33,8 +33,6 @@ const change = (page: Page, kind: 'Short' | 'Long', label: string) =>
     .locator('dd');
 const warning = (page: Page) =>
   page.getByRole('dialog', { name: 'Check this action', exact: true });
-const clockDialog = (page: Page) =>
-  page.getByRole('dialog', { name: 'Advance game time', exact: true });
 
 async function saved(page: Page) {
   await expect(page.getByRole('status', { name: 'Save status', exact: true })).toContainText(
@@ -130,8 +128,6 @@ async function expectShared(page: Page, state: SavedCharacter) {
       : 'Invisibility'
     : 'None';
   const day = Math.floor(live.clock.seconds / 86400) + 1;
-  const hours = String(Math.floor((live.clock.seconds % 86400) / 3600)).padStart(2, '0');
-  const minutes = String(Math.floor((live.clock.seconds % 3600) / 60)).padStart(2, '0');
   for (const suffix of ['', '/spells', '/combat', '/explore', '/sheet']) {
     await page.goto(`/characters/${state.build.id}${suffix}`);
     await saved(page);
@@ -183,7 +179,7 @@ async function expectShared(page: Page, state: SavedCharacter) {
     if (suffix === '' || suffix === '/explore')
       await expect(
         main(page).getByRole('region', { name: 'Game clock', exact: true }),
-      ).toContainText(`Day ${day}, ${hours}:${minutes}`);
+      ).toContainText(`Day ${day}`);
     if (suffix === '/spells') {
       for (const [level, left, max] of [
         [1, l1, 4],
@@ -275,16 +271,17 @@ async function applyRest(page: Page, kind: 'Short' | 'Long') {
     .getByRole('button', { name: `Apply ${kind} Rest`, exact: true })
     .click();
   await expect(rest(page, kind)).toBeHidden();
+  if (kind === 'Long') await stayOnDay(page);
   await expect(warning(page)).toHaveCount(0);
   await saved(page);
 }
 
-async function openClock(page: Page) {
+async function nextDay(page: Page) {
   await page
     .getByRole('region', { name: 'Game clock', exact: true })
-    .getByRole('button', { name: 'Advance time', exact: true })
+    .getByRole('button', { name: '+1 day', exact: true })
     .click();
-  await expect(clockDialog(page)).toBeVisible();
+  await saved(page);
 }
 
 async function undo(page: Page) {
@@ -527,7 +524,7 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
   expect(await readSaved(page, id)).toEqual(afterStepEight);
   await expectShared(page, afterStepEight);
 
-  // 9. End combat, advance an hour without resting, then spend one Hit Die and Song of Rest.
+  // 9. End combat, move to Day 2 without resting, then spend one Hit Die and Song of Rest.
   await page.goto(`/characters/${id}/combat`);
   await saved(page);
   await main(page).getByRole('button', { name: 'End combat', exact: true }).click();
@@ -538,16 +535,13 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
   expect(ended.live).toEqual(withoutCombat);
   expect(ended.events.at(-1)?.command).toBe('endCombat');
   await expectShared(page, ended);
-  await openClock(page);
-  await clockDialog(page).getByRole('button', { name: '+1 h', exact: true }).click();
-  await expect(clockDialog(page)).toBeHidden();
-  await saved(page);
+  await nextDay(page);
   const expired = await readSaved(page, id);
-  const withoutConcentration = { ...ended.live, clock: { seconds: 9 * 3600 + 18 } };
+  const withoutConcentration = { ...ended.live, clock: { seconds: 32 * 3600 } };
   delete withoutConcentration.concentration;
   expect(expired.live).toEqual(withoutConcentration);
   expect(expired.events.at(-1)).toMatchObject({
-    command: 'advanceTime',
+    command: 'advanceDay',
     gameSeconds: ended.live.clock.seconds,
   });
   expect(expired.events.at(-1)?.text).toContain('Invisibility ended');
@@ -578,7 +572,7 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     ...expired.live,
     hp: 18,
     hitDiceSpent: { d8: 1 },
-    clock: { seconds: 10 * 3600 + 18 },
+    clock: { seconds: 33 * 3600 },
   });
   await expectShared(page, short);
 
@@ -590,7 +584,6 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     ['Level 2 slots', '1 / 2 → 2 / 2'],
     ['Bardic Inspiration', '4 / 5 → 5 / 5'],
     ['d8 Hit Dice', '2 / 3 → 3 / 3'],
-    ['Game clock', 'Day 1, 10:00 → Day 1, 18:00'],
   ])
     await expect(change(page, 'Long', label!)).toHaveText(expected!);
   expect(await readSaved(page, id)).toEqual(short);
@@ -607,22 +600,22 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     slotsUsed: Array<number>(10).fill(0),
     featureUsesSpent: {},
     hitDiceSpent: {},
-    clock: { seconds: 18 * 3600 + 18 },
-    lastLongRestEnd: 18 * 3600 + 18,
+    clock: { seconds: 41 * 3600 },
+    lastLongRestEnd: 41 * 3600,
   });
   await expectShared(page, firstLong);
 
   // 11. An immediate second rest warns; cancelling both dialogs has no side effects.
   await openRest(page, 'Long');
   await rest(page, 'Long').getByRole('button', { name: 'Apply Long Rest', exact: true }).click();
-  await expect(warning(page)).toContainText('Less than 24 h since last long rest');
+  await expect(warning(page)).toContainText('Already took a long rest on this day');
   await warning(page).getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(rest(page, 'Long')).toBeVisible();
   await rest(page, 'Long').getByRole('button', { name: 'Cancel', exact: true }).click();
   expect(await readSaved(page, id)).toEqual(firstLong);
   await expectShared(page, firstLong);
 
-  // 12. Spend all three dice after 15 damage; advance to 24 h after the previous rest through custom time.
+  // 12. Spend all three dice after 15 damage; then move to the next day.
   await hud(page).getByRole('button', { name: 'Adjust hit points', exact: true }).click();
   const hp = page.getByRole('dialog', { name: 'Hit points', exact: true });
   await hp.getByRole('tab', { name: 'Damage', exact: true }).click();
@@ -642,20 +635,11 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     ...firstLong.live,
     hp: 10,
     hitDiceSpent: { d8: 3 },
-    clock: { seconds: 19 * 3600 + 18 },
+    clock: { seconds: 42 * 3600 },
   });
-  await openClock(page);
-  await clockDialog(page).getByLabel('Hours', { exact: true }).fill('23');
-  await expect(
-    clockDialog(page).getByRole('region', { name: 'Time preview', exact: true }),
-  ).toContainText('Day 2, 18:00');
-  expect(await readSaved(page, id)).toEqual(spent);
-  await clockDialog(page).getByRole('button', { name: 'Advance time', exact: true }).click();
-  await expect(clockDialog(page)).toBeHidden();
-  await saved(page);
+  await nextDay(page);
   const beforeLastRest = await readSaved(page, id);
-  expect(beforeLastRest.live).toEqual({ ...spent.live, clock: { seconds: 42 * 3600 + 18 } });
-  expect(beforeLastRest.live.clock.seconds - beforeLastRest.live.lastLongRestEnd!).toBe(24 * 3600);
+  expect(beforeLastRest.live).toEqual({ ...spent.live, clock: { seconds: 56 * 3600 } });
   await openRest(page, 'Long');
   await expect(change(page, 'Long', 'd8 Hit Dice')).toHaveText('0 / 3 → 1 / 3');
   await applyRest(page, 'Long');
@@ -664,8 +648,8 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     ...beforeLastRest.live,
     hp: 19,
     hitDiceSpent: { d8: 2 },
-    clock: { seconds: 50 * 3600 + 18 },
-    lastLongRestEnd: 50 * 3600 + 18,
+    clock: { seconds: 64 * 3600 },
+    lastLongRestEnd: 64 * 3600,
   });
   expect(capped.events.at(-1)?.text).toContain('1 Hit Die back');
   await page.reload();
@@ -743,12 +727,12 @@ test('full Phase 1 acceptance stays synchronized through combat, spells, reactio
     'castSpell',
     'castSpell',
     'endCombat',
-    'advanceTime',
+    'advanceDay',
     'completeShortRest',
     'completeLongRest',
     'applyDamage',
     'completeShortRest',
-    'advanceTime',
+    'advanceDay',
     'completeLongRest',
     'undo',
     'adjustSlot',

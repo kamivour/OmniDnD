@@ -10,10 +10,7 @@ import {
   spendItemCharges,
 } from './items';
 import { completeShortRest } from './rest';
-import { advanceTime } from './time';
 import { freshState, Session } from './test-utils';
-
-const HOUR = 3600;
 
 function withItem(itemId: string, instanceId = 'charged', quantity = 1) {
   const session = new Session(structuredClone(freshState));
@@ -96,10 +93,7 @@ describe('item charges', () => {
   it('flags a dice regain at dawn and applies the entered roll plus bonus, capped at maximum', () => {
     const session = withItem('item.wand-of-magic-missiles');
     session.run(spendItemCharges, { instanceId: 'charged', count: 6 });
-    // Day 1 08:00 + 23 h passes 06:00 on Day 2.
-    expect(session.run(advanceTime, { seconds: 23 * HOUR })).toMatch(
-      /roll to recharge Wand of Magic Missiles/,
-    );
+    expect(session.nextDay()).toMatch(/roll to recharge Wand of Magic Missiles/);
     expect(session.live.items.charged!.rechargePending).toBe(true);
     expect(session.preview(rechargeItem, { instanceId: 'charged' }).result).toBe('blocked');
     expect(session.preview(rechargeItem, { instanceId: 'charged', roll: 7 }).result).toBe(
@@ -110,7 +104,7 @@ describe('item charges', () => {
     );
     expect(session.live.items.charged).not.toHaveProperty('rechargePending');
     session.run(spendItemCharges, { instanceId: 'charged', count: 1 });
-    session.run(advanceTime, { seconds: 24 * HOUR });
+    session.nextDay();
     session.run(rechargeItem, { instanceId: 'charged', roll: 6 });
     expect(session.live.items.charged!.charges).toBe(7);
     session.undo();
@@ -131,7 +125,7 @@ describe('item charges', () => {
     });
     session.run(spendItemCharges, { instanceId: 'eyes', count: 2 }, true);
     session.run(spendItemCharges, { instanceId: 'gem', count: 5 });
-    expect(session.run(advanceTime, { seconds: 23 * HOUR })).toMatch(/recharged Eyes of Charming/);
+    expect(session.nextDay()).toMatch(/recharged Eyes of Charming/);
     expect(session.live.items.eyes!.charges).toBe(3);
     expect(session.live.items.gem!.charges).toBe(45);
     expect(session.live.items.full).not.toHaveProperty('rechargePending');
@@ -145,14 +139,14 @@ describe('item charges', () => {
     const empty = withItem('item.wand-of-magic-missiles', 'charged', 1);
     empty.run(spendItemCharges, { instanceId: 'charged', count: 2 });
     empty.run(adjustItemQuantity, { instanceId: 'charged', quantity: 0 });
-    empty.run(advanceTime, { seconds: 23 * HOUR });
+    empty.nextDay();
     expect(empty.live.items.charged).not.toHaveProperty('rechargePending');
   });
 
   it('skips a due regain, corrects counts, and drops the flag with the item', () => {
     const session = withItem('item.wand-of-magic-missiles');
     session.run(spendItemCharges, { instanceId: 'charged', count: 2 });
-    session.run(advanceTime, { seconds: 23 * HOUR });
+    session.nextDay();
     expect(session.run(skipItemRecharge, { instanceId: 'charged' })).toBe(
       'Wand of Magic Missiles: recharge skipped',
     );
@@ -160,7 +154,7 @@ describe('item charges', () => {
     expect(session.preview(setItemCharges, { instanceId: 'charged', charges: 8 }).result).toBe(
       'blocked',
     );
-    session.run(advanceTime, { seconds: 24 * HOUR });
+    session.nextDay();
     session.run(setItemCharges, { instanceId: 'charged', charges: 7 });
     expect(session.live.items.charged).toEqual({
       qty: 1,
@@ -169,7 +163,7 @@ describe('item charges', () => {
       charges: 7,
     });
     session.run(spendItemCharges, { instanceId: 'charged', count: 1 });
-    session.run(advanceTime, { seconds: 24 * HOUR });
+    session.nextDay();
     session.run(removeInventoryItem, { instanceId: 'charged' });
     expect(session.live.items).not.toHaveProperty('charged');
   });
@@ -177,7 +171,7 @@ describe('item charges', () => {
   it('keeps charge state through export validation', () => {
     const session = withItem('item.wand-of-magic-missiles');
     session.run(spendItemCharges, { instanceId: 'charged', count: 2 });
-    session.run(advanceTime, { seconds: 23 * HOUR });
+    session.nextDay();
     const live = ExportFileSchema.shape.live.parse(session.live);
     expect(live.items.charged).toMatchObject({ charges: 5, rechargePending: true });
   });

@@ -4,6 +4,19 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 11:44 — “New day?” after a long rest
+
+- The Game clock has “+1 day” and “Choose a day”. The preview names what ends before you confirm.
+- After a long rest the app asks “New day?”. Say no to stay on the same day; the new day is its own step in Undo.
+- Next: the shared campaign day that the DM moves for everyone.
+- Checks pass.
+
+## 2026-12-23 11:44 — Game time in days
+
+- Game time is now just “Day 5”: no hours to keep track of.
+- Short and long rests restore everything at once but never change the day. Items that recharge at dawn wait for a new day.
+- Checks pass.
+
 ## 2026-12-23 11:14 — Plan for one campaign day
 
 - Planned: the app will show only "Day 12", without hours, and a shared campaign will have one day that the DM sets.

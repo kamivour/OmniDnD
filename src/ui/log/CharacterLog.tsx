@@ -37,7 +37,7 @@ export function CharacterToolbar() {
     text: event.text,
     ...(scope === 'character'
       ? {
-          time: `${formatClock(event.gameSeconds)}:${String(event.gameSeconds % 60).padStart(2, '0')}`,
+          time: formatClock(event.gameSeconds),
         }
       : {}),
     override: event.override === true,

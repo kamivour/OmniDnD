@@ -162,7 +162,7 @@ The Combat screen tracks **this character's** turn: what they can still do, what
 - One tracker per character, saved with it, and logged and undoable like any command.
 
 ### Exploration (basic in Phase 1)
-- Reuse Dashboard's shared Game Clock control and saved clock (D91): `Day N, HH:MM`, with `+1 min · +10 min · +1 h · +8 h · custom`. No second clock or real-world timer.
+- Reuse Dashboard's shared Game Clock control and saved clock (D91): `Day N`, with `+1 day` and `Choose day` (D302). No second clock or real-world timer.
 - Spells with any effective Utility tag, plus rituals; keep class associations and unavailable choices visible. Casting uses the same controls and slot pool as Combat; a ritual label alone does not grant ritual eligibility.
 - Skill list with modifiers + passives.
 - Active effects with remaining time; they persist into Combat until expired or ended.
@@ -178,7 +178,7 @@ Opened from HUD. Always shows a **preview diff** before applying, e.g. `HP 12 �
 - Restore short-rest features only. Slots (except Pact Magic) and long-rest features unchanged.
 
 **Long Rest (≥8 h game time)**
-- Blocked if HP is 0 at the start. Warns if <24 h game time since the last long rest.
+- Blocked if HP is 0 at the start. Warns after another long rest on the same day. A rest never changes the day; afterwards the app asks "New day?" (D302).
 - HP to max. Recover spent Hit Dice up to half the total (minimum 1).
 - Restore all slots and long-rest features. Reduce exhaustion by 1.
 - Prompt for prepared-spell changes (prepared casters only).
@@ -254,7 +254,7 @@ Separate module (`src/engine/`). Pure functions + commands. UI calls commands; e
 | Level | When | UI |
 |---|---|---|
 | Block | No resource left (0 slots, 0 uses, 0 quantity), 4th attunement, long rest at 0 HP | Disabled button + reason. Fix via manual adjust. |
-| Warn | Rule restriction: reaction already used, bonus-action-spell rule, action already used, long rest <24 h | Confirm dialog: Cancel / Do anyway. "Do anyway" logs an override. |
+| Warn | Rule restriction: reaction already used, bonus-action-spell rule, action already used, second long rest on one day | Confirm dialog: Cancel / Do anyway. "Do anyway" logs an override. |
 | Info | Reminders: concentration save DC, may provoke opportunity attacks | Inline note, no dialog |
 
 Manual automation level turns Warn into nothing and Info into nothing; Block still prevents negative values.
@@ -281,7 +281,7 @@ Manual automation level turns Warn into nothing and Info into nothing; Block sti
 - Ritual casting is class-specific (Bard: known spells with the ritual tag).
 - Feature-specific rules override general rules.
 
-**Commands (initial set):** `castSpell`, `endConcentration`, `adjustSlot`, `useFeature`, `adjustFeatureUses`, `applyDamage`, `heal`, `setTempHp`, `rollDeathSave`, `toggleCondition`, `setExhaustion`, `addEffect`, `removeEffect`, `startCombat`, `startTurn`, `endTurn`, `useEconomy` (action / bonus / reaction / movement), `endCombat`, `advanceTime`, `spendHitDie`, `completeShortRest`, `completeLongRest`, `consumeItem`, `equipItem`, `overrideValue`, `undo`.
+**Commands (initial set):** `castSpell`, `endConcentration`, `adjustSlot`, `useFeature`, `adjustFeatureUses`, `applyDamage`, `heal`, `setTempHp`, `rollDeathSave`, `toggleCondition`, `setExhaustion`, `addEffect`, `removeEffect`, `startCombat`, `startTurn`, `endTurn`, `useEconomy` (action / bonus / reaction / movement), `endCombat`, `advanceDay`, `spendHitDie`, `completeShortRest`, `completeLongRest`, `consumeItem`, `equipItem`, `overrideValue`, `undo`.
 
 Schemas and event log: [DATA.md](DATA.md).
 

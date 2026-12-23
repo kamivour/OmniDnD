@@ -36,7 +36,6 @@ describe('Short Rest preview', () => {
     expect(changes).toEqual(
       expect.arrayContaining([
         { label: 'HP', before: '13 / 19', after: '18 / 19' },
-        { label: 'Game clock', before: 'Day 1, 08:00', after: 'Day 1, 09:00' },
         { label: 'd8 Hit Dice', before: '3 / 3', after: '2 / 3' },
         { label: 'Level 1 slots', before: '4 / 4', after: '4 / 4' },
         { label: 'Level 2 slots', before: '1 / 2', after: '1 / 2' },
@@ -115,7 +114,6 @@ describe('Long Rest preview', () => {
     expect(changes).toEqual(
       expect.arrayContaining([
         { label: 'HP', before: '8 / 9', after: '19 / 19' },
-        { label: 'Game clock', before: 'Day 1, 08:00', after: 'Day 1, 16:00' },
         { label: 'd8 Hit Dice', before: '0 / 3', after: '1 / 3' },
         { label: 'Level 1 slots', before: '0 / 4', after: '4 / 4' },
         { label: 'Level 2 slots', before: '1 / 2', after: '2 / 2' },
@@ -127,7 +125,7 @@ describe('Long Rest preview', () => {
           before: '1 success / 1 failure',
           after: '0 successes / 0 failures',
         },
-        { label: 'Last long rest', before: 'Never', after: 'Day 1, 16:00' },
+        { label: 'Last long rest', before: 'Never', after: 'Day 1' },
         { label: 'Concentration', before: 'Invisibility', after: 'None' },
         { label: 'Pending concentration checks', before: '1', after: '0' },
         { label: 'Invisibility', before: 'Active', after: 'Ended' },
@@ -146,7 +144,7 @@ describe('Long Rest preview', () => {
     expect(session.state).toEqual(before.state);
   });
 
-  it('retains the 24-hour warning alongside a pure complete preview without forcing actual Apply', () => {
+  it('retains the same-day warning alongside a pure complete preview without forcing actual Apply', () => {
     const session = new Session(
       withLive(seedState, { lastLongRestEnd: 0, hitDiceSpent: { d8: 3 } }),
     );
@@ -154,14 +152,14 @@ describe('Long Rest preview', () => {
     const preview = previewLongRest(session.state, registry);
     expect(preview.result).toBe('ok');
     if (preview.result !== 'ok') return;
-    expect(preview.warnings).toEqual(['Less than 24 h since last long rest']);
+    expect(preview.warnings).toEqual(['Already took a long rest on this day']);
     expect(preview.next.live.hp).toBe(19);
     expect(preview.next.live.hitDiceSpent).toEqual({ d8: 2 });
     expect(preview.next.live.clock.seconds).toBe(before.state.live.clock.seconds + 8 * 3600);
     expect({ state: session.state, events: session.events }).toEqual(before);
     expect(session.try(completeLongRest, null)).toEqual({
       result: 'warn',
-      reasons: ['Less than 24 h since last long rest'],
+      reasons: ['Already took a long rest on this day'],
     });
     expect({ state: session.state, events: session.events }).toEqual(before);
     session.run(completeLongRest, null, true);
@@ -172,7 +170,7 @@ describe('Long Rest preview', () => {
     expect(session.state).toEqual(before.state);
   });
 
-  it('Manual omits the 24-hour warning in both preview and actual execution', () => {
+  it('Manual omits the same-day warning in both preview and actual execution', () => {
     const state = withLive(seedState, { lastLongRestEnd: 0 });
     const before = structuredClone(state);
     const preview = previewLongRest(state, registry, 'manual');

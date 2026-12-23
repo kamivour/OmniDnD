@@ -216,7 +216,6 @@ test('the acceptance short rest previews and applies one durable command with ex
   );
   await rest(page).getByLabel('Song of Rest roll', { exact: true }).fill('2');
   await expect(change(page, 'HP')).toHaveText('13 / 19 → 18 / 19');
-  await expect(change(page, 'Game clock')).toHaveText('Day 1, 08:00 → Day 1, 09:00');
   await expect(change(page, 'd8 Hit Dice')).toHaveText('3 / 3 → 2 / 3');
   await expect(change(page, 'Level 1 slots')).toHaveText('2 / 4 → 2 / 4');
   await expect(change(page, 'Level 2 slots')).toHaveText('1 / 2 → 1 / 2');

@@ -229,8 +229,8 @@ export function SettingsScreen() {
           Show game clock
         </label>
         <p className="text-sm text-text-muted">
-          Adds the in-game time card to Home and Explore so you can move time by hand. Rests, spell
-          durations and the log keep time either way. Stored on this device only.
+          Adds the game day card to Home and Explore so you can change the day by hand. After a long
+          rest the app asks for a new day either way. Stored on this device only.
         </p>
       </section>
       <TutorialSection />

@@ -142,12 +142,10 @@ export const SECONDS_PER_ROUND = 6;
 export const SECONDS_PER_MINUTE = 60;
 export const SECONDS_PER_HOUR = 3600;
 export const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
-/** Features that recharge "at dawn" recover when the clock passes 06:00. */
-export const DAWN_SECONDS = 6 * SECONDS_PER_HOUR;
+/** Where a new day starts on the stored clock, before rests and rounds move it on. */
+export const DAY_START_SECONDS = 8 * SECONDS_PER_HOUR;
 export const SHORT_REST_SECONDS = SECONDS_PER_HOUR;
 export const LONG_REST_SECONDS = 8 * SECONDS_PER_HOUR;
-/** One long rest per 24 hours (PHB 2014). */
-export const LONG_REST_INTERVAL_SECONDS = SECONDS_PER_DAY;
 
 /** Conditions that set speed to 0 (grappled, restrained) or stop all movement. */
 export const SPEED_ZERO_CONDITIONS: readonly Condition[] = [

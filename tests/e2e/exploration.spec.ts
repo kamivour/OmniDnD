@@ -39,9 +39,9 @@ interface SavedCharacter {
 const main = (page: Page) => page.getByRole('main');
 const clock = (page: Page) => main(page).getByRole('region', { name: 'Game clock', exact: true });
 const clockButton = (page: Page) =>
-  clock(page).getByRole('button', { name: 'Advance time', exact: true });
+  clock(page).getByRole('button', { name: '+1 day', exact: true });
 const clockDialog = (page: Page) =>
-  page.getByRole('dialog', { name: 'Advance game time', exact: true });
+  page.getByRole('dialog', { name: 'Choose the day', exact: true });
 const utility = (page: Page) =>
   main(page).getByRole('region', { name: 'Utility spells and rituals', exact: true });
 const concentration = (page: Page) =>
@@ -118,8 +118,7 @@ async function go(page: Page, id: string, screen = 'explore') {
 }
 
 async function openClock(page: Page) {
-  await clockButton(page).focus();
-  await page.keyboard.press('Enter');
+  await clock(page).getByRole('button', { name: 'Choose day', exact: true }).click();
   await expect(clockDialog(page)).toBeVisible();
 }
 
@@ -233,7 +232,7 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
   file.live.concentration = {
     spellId: 'spell.invisibility',
     effectId: 'explore-invisibility',
-    endsAt: start + 600,
+    endsAt: start + 2 * 86400,
   };
   file.live.effects = [
     {
@@ -243,7 +242,7 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
       concentration: true,
       conditions: ['invisible'],
       modifiers: [],
-      endsAt: start + 600,
+      endsAt: start + 2 * 86400,
     },
     {
       id: 'explore-ward',
@@ -265,7 +264,7 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
   await go(page, file.build.id);
   const before = await readSaved(page, file.build.id);
   await expect(clock(page)).toHaveCount(1);
-  await expect(clock(page)).toContainText('Day 1, 08:00');
+  await expect(clock(page)).toContainText('Day 1');
   await oneUndo(page);
   await touchTarget(clockButton(page));
   await noOverflow(page);
@@ -273,36 +272,33 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
     path: test.info().outputPath('explore-top.png'),
     animations: 'disabled',
   });
-  await openClock(page);
-  await touchTarget(clockDialog(page).getByRole('button', { name: '+1 min', exact: true }));
-  await clockDialog(page).getByRole('button', { name: '+1 min', exact: true }).click();
-  await expect(clockDialog(page)).toBeHidden();
+  await clockButton(page).click();
+  await expect(clock(page)).toContainText('Day 2');
   await saved(page);
   const preset = await readSaved(page, file.build.id);
   expect(preset.build).toEqual(before.build);
   expect(preset.live).toEqual({
     ...before.live,
-    clock: { seconds: start + 60 },
+    clock: { seconds: 32 * 3600 },
     effects: before.live.effects.filter(({ id }) => id !== 'explore-ward'),
   });
   expect(preset.events).toHaveLength(before.events.length + 1);
   await expect(effects(page)).not.toContainText('Borrowed ward');
   await expect(concentration(page)).toContainText('Invisibility');
   await openClock(page);
-  await clockDialog(page).getByLabel('Hours', { exact: true }).fill('0');
-  await clockDialog(page).getByLabel('Minutes', { exact: true }).fill('9');
+  await clockDialog(page).getByLabel('Day', { exact: true }).fill('4');
   await expect(
-    clockDialog(page).getByRole('region', { name: 'Time preview', exact: true }),
-  ).toContainText('Day 1, 08:10');
+    clockDialog(page).getByRole('region', { name: 'Day preview', exact: true }),
+  ).toContainText('Day 2 → Day 4');
   await clockDialog(page)
-    .getByRole('button', { name: 'Advance time', exact: true })
+    .getByRole('button', { name: 'Go to Day 4', exact: true })
     .scrollIntoViewIfNeeded();
   await noOverflow(page);
   await page.screenshot({
     path: test.info().outputPath('explore-clock-preview.png'),
     animations: 'disabled',
   });
-  await clockDialog(page).getByRole('button', { name: 'Advance time', exact: true }).click();
+  await clockDialog(page).getByRole('button', { name: 'Go to Day 4', exact: true }).click();
   await expect(clockDialog(page)).toBeHidden();
   await saved(page);
   const expired = await readSaved(page, file.build.id);
@@ -310,7 +306,7 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
   delete withoutConcentration.concentration;
   expect(expired.live).toEqual({
     ...withoutConcentration,
-    clock: { seconds: start + 600 },
+    clock: { seconds: 80 * 3600 },
     effects: [before.live.effects[2]],
   });
   expect(expired.events).toHaveLength(before.events.length + 2);
@@ -321,11 +317,11 @@ test('Explore and Dashboard use one saved clock with preset and custom expiry an
   expect(await readSaved(page, file.build.id)).toEqual(expired);
   await undoTo(page, file.build.id, preset);
   await go(page, file.build.id, 'dashboard');
-  await expect(clock(page)).toContainText('Day 1, 08:01');
+  await expect(clock(page)).toContainText('Day 2');
   await expect(concentration(page)).toContainText('Invisibility');
   await undoTo(page, file.build.id, before);
   await go(page, file.build.id);
-  await expect(clock(page)).toContainText('Day 1, 08:00');
+  await expect(clock(page)).toContainText('Day 1');
 });
 
 test('utility casting spends the shared slot and its self effect survives Spells, Combat and reload', async ({
@@ -410,7 +406,7 @@ test('a Wizard can ritual-cast a known unprepared utility spell with all slots e
   expect(cast.events).toHaveLength(before.events.length + 1);
   await expect(concentration(page)).toContainText('Detect Magic');
   await go(page, file.build.id, 'dashboard');
-  await expect(clock(page)).toContainText('Day 1, 08:10');
+  await expect(clock(page)).toContainText('Day 1');
   await undoTo(page, file.build.id, before);
 });
 
@@ -547,9 +543,7 @@ test('self and ally utility casts keep concentration separate from effects on yo
   await saved(page);
   const ended = await readSaved(page, file.build.id);
   await go(page, file.build.id);
-  await openClock(page);
-  await clockDialog(page).getByRole('button', { name: '+1 h', exact: true }).click();
-  await expect(clockDialog(page)).toBeHidden();
+  await clockButton(page).click();
   await saved(page);
   await expect(concentration(page)).toContainText('None');
   await undoTo(page, file.build.id, ended);
@@ -584,7 +578,7 @@ test('Explore preserves active combat and shares the ritual block and manual-clo
   );
   await oneUndo(page);
   await openClock(page);
-  await clockDialog(page).getByRole('button', { name: '+1 min', exact: true }).click();
+  await clockDialog(page).getByRole('button', { name: 'Go to Day 2', exact: true }).click();
   const warning = page.getByRole('dialog', { name: 'Check this action', exact: true });
   await expect(warning).toBeVisible();
   await warning.getByRole('button', { name: 'Cancel', exact: true }).click();

@@ -573,8 +573,8 @@ export const PLACES: readonly FindEntry[] = [
     id: 'go.game-clock',
     group: 'go',
     title: 'Game clock',
-    detail: 'Settings: show the in-game time card',
-    synonyms: ['clock', 'time', 'advance time', 'in-game time', 'day', 'hour'],
+    detail: 'Settings: show the game day card',
+    synonyms: ['clock', 'time', 'advance day', 'in-game time', 'day', 'new day'],
     target: { kind: 'go', path: 'settings', anchor: 'settings-clock-section' },
   },
   {

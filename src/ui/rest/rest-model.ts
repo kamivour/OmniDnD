@@ -80,11 +80,6 @@ export function restChanges(
       before: `${before.live.hp} / ${previous.maxHp.value}`,
       after: `${after.live.hp} / ${next.maxHp.value}`,
     },
-    {
-      label: 'Game clock',
-      before: formatClock(before.live.clock.seconds),
-      after: formatClock(after.live.clock.seconds),
-    },
   ];
   if (before.live.tempHp !== after.live.tempHp)
     rows.push({
@@ -110,17 +105,13 @@ export function restChanges(
       after: saves(after.live.deathSaves),
     });
   }
-  if (before.live.lastLongRestEnd !== after.live.lastLongRestEnd)
+  const lastRest = ({ live }: CharacterState) =>
+    live.lastLongRestEnd === undefined ? 'Never' : formatClock(live.lastLongRestEnd);
+  if (lastRest(before) !== lastRest(after))
     rows.push({
       label: 'Last long rest',
-      before:
-        before.live.lastLongRestEnd === undefined
-          ? 'Never'
-          : formatClock(before.live.lastLongRestEnd),
-      after:
-        after.live.lastLongRestEnd === undefined
-          ? 'Never'
-          : formatClock(after.live.lastLongRestEnd),
+      before: lastRest(before),
+      after: lastRest(after),
     });
   for (const pool of previous.hitDice) {
     rows.push({

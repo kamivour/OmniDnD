@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { dueUpkeep, upkeepOffers, UPKEEP_PERIOD_SECONDS } from '../calc/upkeep';
 import { SECONDS_PER_DAY } from '../rules2014';
 import { LiveStateSchema } from '../schema';
-import { advanceTime } from './time';
 import { addUpkeep, editUpkeep, payUpkeep, removeUpkeep, skipUpkeep } from './upkeep';
 import { freshState, Session } from './test-utils';
 
@@ -76,7 +75,7 @@ describe('dueUpkeep', () => {
     const s = session(100);
     s.run(addUpkeep, { ...DUES, dueAt: s.live.clock.seconds + SECONDS_PER_DAY });
     expect(dueUpkeep(s.live)).toEqual([]);
-    s.run(advanceTime, { seconds: 61 * SECONDS_PER_DAY });
+    s.nextDay(61);
     expect(dueUpkeep(s.live).map((d) => d.count)).toEqual([3]);
     s.run(payUpkeep, { id: 'upkeep.guild-dues' });
     s.run(skipUpkeep, { id: 'upkeep.guild-dues' });

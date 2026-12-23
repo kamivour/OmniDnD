@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTime, startCombat, startTurn, useEconomy } from '../../engine/commands';
+import { startCombat, startTurn, useEconomy } from '../../engine/commands';
 import { freshState, Session, withLive } from '../../engine/commands/test-utils';
 import { canUndoCommand, characterLogEntries } from './log-model';
 
@@ -20,13 +20,13 @@ describe('saved command log', () => {
     expect(session.events).toEqual(before);
   });
 
-  it('uses saved pre-command times including seconds and day boundaries', () => {
+  it('uses the saved day before each command', () => {
     const session = new Session(withLive(freshState, { clock: { seconds: 86399 } }));
-    session.run(advanceTime, { seconds: 2 });
-    session.run(advanceTime, { seconds: 6 });
+    session.nextDay();
+    session.nextDay();
     expect(characterLogEntries(session.events).map((entry) => entry.time)).toEqual([
-      'Day 2, 00:00:01',
-      'Day 1, 23:59:59',
+      'Day 2',
+      'Day 1',
     ]);
   });
 

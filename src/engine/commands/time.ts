@@ -1,25 +1,24 @@
-import { formatClock, formatDuration } from '../clock';
+import { dayNumber, formatClock, MAX_DAY } from '../clock';
 import type { Command } from './runner';
-import { minCheck, passTime, timeRangeChecks, warn, withNotes } from './shared';
+import { block, passToDay, rangeCheck, warn, withNotes } from './shared';
 
-export interface AdvanceTimePayload {
-  seconds: number;
+export interface AdvanceDayPayload {
+  /** The day to move to, not a number of days to add. */
+  day: number;
 }
 
-/** Exploration clock buttons (+1 min, +10 min, +1 h, +8 h, custom). Never real-world time. */
-export const advanceTime: Command<AdvanceTimePayload> = {
-  name: 'advanceTime',
-  check: ({ live }, { seconds }) => {
-    const checks = minCheck('Seconds', seconds, 1);
-    if (checks.length === 0) checks.push(...timeRangeChecks(live.clock.seconds, seconds));
-    if (live.combat) checks.push(warn('In combat: Start Turn advances the clock'));
+/** The player or the DM says a new day has come. Never real-world time. */
+export const advanceDay: Command<AdvanceDayPayload> = {
+  name: 'advanceDay',
+  check: ({ live }, { day }) => {
+    const checks = rangeCheck('Day', day, 1, MAX_DAY);
+    if (checks.length === 0 && day <= dayNumber(live.clock.seconds))
+      checks.push(block(`Choose a day after ${formatClock(live.clock.seconds)}`));
+    if (live.combat) checks.push(warn('In combat: end combat before a new day'));
     return checks;
   },
-  apply: ({ live }, { seconds }, ctx) => {
-    const notes = passTime(live, seconds, ctx);
-    return withNotes(
-      `Time +${formatDuration(seconds)} (${formatClock(live.clock.seconds)})`,
-      notes,
-    );
+  apply: ({ live }, { day }, ctx) => {
+    const before = formatClock(live.clock.seconds);
+    return withNotes(`${before} → Day ${day}`, passToDay(live, day, ctx));
   },
 };

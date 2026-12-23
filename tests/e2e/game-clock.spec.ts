@@ -15,15 +15,15 @@ interface SavedCharacter {
 }
 
 const clock = (page: Page) => page.getByRole('region', { name: 'Game clock', exact: true });
-const opener = (page: Page) =>
-  clock(page).getByRole('button', { name: 'Advance time', exact: true });
-const dialog = (page: Page) => page.getByRole('dialog', { name: 'Advance game time', exact: true });
-const custom = (page: Page) =>
-  dialog(page).getByRole('button', { name: 'Advance time', exact: true });
+const opener = (page: Page) => clock(page).getByRole('button', { name: 'Choose day', exact: true });
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Choose the day', exact: true });
+const day = (page: Page) => dialog(page).getByRole('textbox', { name: 'Day', exact: true });
+const submit = (page: Page) => dialog(page).locator('button[type=submit]');
+const morning = (value: number) => (value - 1) * 86400 + 8 * 3600;
 const warning = (page: Page) =>
   page.getByRole('dialog', { name: 'Check this action', exact: true });
-const timePreview = (page: Page) =>
-  dialog(page).getByRole('region', { name: 'Time preview', exact: true });
+const preview = (page: Page) =>
+  dialog(page).getByRole('region', { name: 'Day preview', exact: true });
 
 async function saved(page: Page) {
   await expect(page.getByRole('status', { name: 'Save status', exact: true })).toContainText(
@@ -117,53 +117,46 @@ async function noOverflow(page: Page) {
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
-for (const [label, seconds, display] of [
-  ['+1 min', 60, 'Day 1, 08:01'],
-  ['+10 min', 600, 'Day 1, 08:10'],
-  ['+1 h', 3600, 'Day 1, 09:00'],
-  ['+8 h', 28800, 'Day 1, 16:00'],
-] as const) {
-  test(`${label} advances only game time, logs its original timestamp, survives reload and exactly undoes`, async ({
-    page,
-  }) => {
-    await page.goto('/characters/the-fool');
-    await saved(page);
-    const before = await readSaved(page, 'the-fool');
-    await expect(clock(page)).toContainText('Day 1, 08:00');
-    await openClock(page);
-    await dialog(page).getByRole('button', { name: label, exact: true }).click();
-    await expect(dialog(page)).toBeHidden();
-    await expect(opener(page)).toBeFocused();
-    await saved(page);
-    const after = await readSaved(page, 'the-fool');
-    expect(after.build).toEqual(before.build);
-    expect(after.live).toEqual({
-      ...before.live,
-      clock: { seconds: before.live.clock.seconds + seconds },
-    });
-    expect(after.events).toHaveLength(before.events.length + 1);
-    expect(after.events.at(-1)).toMatchObject({
-      command: 'advanceTime',
-      gameSeconds: before.live.clock.seconds,
-    });
-    expect(after.events.at(-1)?.override).toBeUndefined();
-    await expect(clock(page)).toContainText(display);
-    await page.reload();
-    await saved(page);
-    expect(await readSaved(page, 'the-fool')).toEqual(after);
-    await undo(page);
-    const undone = await readSaved(page, 'the-fool');
-    expect(undone.build).toEqual(before.build);
-    expect(undone.live).toEqual(before.live);
-    expect(undone.events.at(-2)?.undoneBy).toBe(undone.events.at(-1)?.id);
-    await expect(clock(page)).toContainText('Day 1, 08:00');
-    await page.reload();
-    await saved(page);
-    expect(await readSaved(page, 'the-fool')).toEqual(undone);
-  });
-}
+const combat = (round: number): LiveState['combat'] => ({
+  round,
+  turnActive: false,
+  economy: {
+    actionUsed: true,
+    bonusUsed: false,
+    reactionUsed: true,
+    movementUsed: 10,
+    objectInteractionUsed: false,
+    bonusActionSpellCast: false,
+    otherSpellCast: false,
+  },
+});
 
-test('custom drafts validate whole units, remain read-only, and Cancel or Escape restores focus', async ({
+test('+1 day moves to the next morning, survives reload and undoes exactly', async ({ page }) => {
+  await page.goto('/characters/the-fool');
+  await saved(page);
+  const before = await readSaved(page, 'the-fool');
+  await expect(clock(page).getByText('Day 1', { exact: true })).toBeVisible();
+  await clock(page).getByRole('button', { name: '+1 day', exact: true }).click();
+  await expect(clock(page).getByText('Day 2', { exact: true })).toBeVisible();
+  await saved(page);
+  const after = await readSaved(page, 'the-fool');
+  expect(after.build).toEqual(before.build);
+  expect(after.live.clock).toEqual({ seconds: morning(2) });
+  expect(after.events).toHaveLength(before.events.length + 1);
+  expect(after.events.at(-1)).toMatchObject({
+    command: 'advanceDay',
+    gameSeconds: before.live.clock.seconds,
+  });
+  expect(after.events.at(-1)?.override).toBeUndefined();
+  await page.reload();
+  await saved(page);
+  expect(await readSaved(page, 'the-fool')).toEqual(after);
+  await undo(page);
+  expect((await readSaved(page, 'the-fool')).live).toEqual(before.live);
+  await expect(clock(page).getByText('Day 1', { exact: true })).toBeVisible();
+});
+
+test('the chosen day is checked, changes nothing on its own, and Cancel or Escape restores focus', async ({
   page,
   isMobile,
 }, info) => {
@@ -171,33 +164,24 @@ test('custom drafts validate whole units, remain read-only, and Cancel or Escape
   await saved(page);
   const before = await readSaved(page, 'the-fool');
   await openClock(page);
-  await expect(dialog(page).getByLabel('Days', { exact: true })).toHaveValue('0');
-  await expect(dialog(page).getByLabel('Hours', { exact: true })).toHaveValue('1');
-  await expect(dialog(page).getByLabel('Minutes', { exact: true })).toHaveValue('0');
-  await expect(timePreview(page)).toContainText('Day 1, 08:00');
-  await expect(timePreview(page)).toContainText('Day 1, 09:00');
-  await dialog(page).getByLabel('Hours', { exact: true }).fill('0');
-  await expect(custom(page)).toBeDisabled();
-  await expect(dialog(page)).toContainText('Choose a positive amount of game time.');
-  for (const invalid of ['-1', '0.5']) {
-    await dialog(page).getByLabel('Minutes', { exact: true }).fill(invalid);
-    await expect(custom(page)).toBeDisabled();
-    await expect(dialog(page)).toContainText(
-      'Use non-negative whole numbers for days, hours and minutes.',
-    );
+  await expect(day(page)).toHaveValue('2');
+  for (const [text, message] of [
+    ['1', 'Choose a day after Day 1.'],
+    ['-3', 'Use a whole number.'],
+    ['2.5', 'Use a whole number.'],
+    ['', 'Use a whole number.'],
+    ['999999', 'The last day is Day 100000.'],
+  ] as const) {
+    await day(page).fill(text);
+    await expect(dialog(page).getByRole('alert')).toHaveText(message);
+    await expect(submit(page)).toBeDisabled();
   }
-  await dialog(page).getByLabel('Minutes', { exact: true }).fill('');
-  await expect(custom(page)).toBeDisabled();
-  for (const label of ['+1 min', '+10 min', '+1 h', '+8 h'])
-    await expect(dialog(page).getByRole('button', { name: label, exact: true })).toBeEnabled();
-  await dialog(page).getByLabel('Days', { exact: true }).fill('1');
-  await dialog(page).getByLabel('Hours', { exact: true }).fill('2');
-  await dialog(page).getByLabel('Minutes', { exact: true }).fill('3');
-  await expect(custom(page)).toBeEnabled();
-  await expect(timePreview(page)).toContainText('Day 2, 10:03');
+  await day(page).fill('5');
+  await expect(preview(page)).toContainText('Day 1 → Day 5');
+  await expect(submit(page)).toHaveText('Go to Day 5');
   expect(await readSaved(page, 'the-fool')).toEqual(before);
   await noOverflow(page);
-  for (const name of ['+1 min', '+10 min', '+1 h', '+8 h', 'Advance time', 'Cancel', 'Close']) {
+  for (const name of ['Go to Day 5', 'Cancel', 'Close']) {
     const bounds = await dialog(page).getByRole('button', { name, exact: true }).boundingBox();
     expect(bounds?.height).toBeGreaterThanOrEqual(44);
     expect(bounds?.width).toBeGreaterThanOrEqual(44);
@@ -209,36 +193,30 @@ test('custom drafts validate whole units, remain read-only, and Cancel or Escape
   await dialog(page).getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(dialog(page)).toBeHidden();
   await expect(opener(page)).toBeFocused();
-  expect(await readSaved(page, 'the-fool')).toEqual(before);
   await openClock(page);
-  await expect(dialog(page).getByLabel('Hours', { exact: true })).toHaveValue('1');
+  await expect(day(page)).toHaveValue('2');
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(opener(page)).toBeFocused();
   expect(await readSaved(page, 'the-fool')).toEqual(before);
 });
 
-test('custom time crosses midnight and expires only due concentration and effects with durable exact Undo', async ({
+test('a chosen day ends only what ran out, and longer effects keep the time they have left', async ({
   page,
-  isMobile,
-}, info) => {
-  const file = clockFile('clock-midnight-expiry');
-  file.live.clock.seconds = 23 * 3600 + 45 * 60;
-  const deadline = file.live.clock.seconds + 15 * 60;
-  file.live.concentration = { spellId: 'spell.invisibility', slotLevel: 2, endsAt: deadline };
+}) => {
+  const file = clockFile('clock-day-expiry');
+  const now = 23 * 3600;
+  file.live.clock.seconds = now;
+  file.live.concentration = {
+    spellId: 'spell.invisibility',
+    slotLevel: 2,
+    endsAt: now + 2 * 86400,
+  };
   file.live.effects = [
-    {
-      id: 'effect.due',
-      name: 'Midnight ward',
-      endsAt: deadline,
-      concentration: false,
-      conditions: [],
-      modifiers: [],
-    },
     {
       id: 'effect.later',
       name: 'Later ward',
-      endsAt: deadline + 1,
+      endsAt: now + 2 * 86400 + 60,
       concentration: false,
       conditions: [],
       modifiers: [],
@@ -247,128 +225,50 @@ test('custom time crosses midnight and expires only due concentration and effect
   await importCharacter(page, file);
   const before = await readSaved(page, file.build.id);
   await openClock(page);
-  await dialog(page).getByLabel('Hours', { exact: true }).fill('0');
-  await dialog(page).getByLabel('Minutes', { exact: true }).fill('15');
-  await expect(timePreview(page)).toContainText('Day 1, 23:45');
-  await expect(timePreview(page)).toContainText('Day 2, 00:00');
-  expect(await readSaved(page, file.build.id)).toEqual(before);
-  await custom(page).click();
-  await expect(dialog(page)).toBeHidden();
-  await saved(page);
-  const after = await readSaved(page, file.build.id);
-  const expected = {
-    ...before.live,
-    clock: { seconds: deadline },
-    effects: before.live.effects.filter(({ id }) => id === 'effect.later'),
-  };
-  delete expected.concentration;
-  expect(after.build).toEqual(before.build);
-  expect(after.live).toEqual(expected);
-  expect(after.events).toHaveLength(1);
-  expect(after.events[0]).toMatchObject({
-    command: 'advanceTime',
-    gameSeconds: before.live.clock.seconds,
-  });
-  expect(after.events[0]?.text).toContain('Invisibility ended');
-  expect(after.events[0]?.text).toContain('Midnight ward ended');
-  expect(after.events[0]?.text).not.toContain('Later ward ended');
-  await expect(clock(page)).toContainText('Day 2, 00:00');
-  await expect(
-    page.getByRole('main').getByRole('region', { name: 'Concentration', exact: true }),
-  ).toContainText('None');
-  await expect(
-    page.getByRole('main').getByRole('region', { name: 'Effects on you', exact: true }),
-  ).toContainText('Later ward');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 33)');
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({
-    path: info.outputPath(`game-clock-expiry-${isMobile ? 375 : 1440}.png`),
-    animations: 'disabled',
-  });
-  await page.reload();
-  await saved(page);
-  expect(await readSaved(page, file.build.id)).toEqual(after);
-  await undo(page);
-  const undone = await readSaved(page, file.build.id);
-  expect(undone.build).toEqual(before.build);
-  expect(undone.live).toEqual(before.live);
-  await page.reload();
-  await saved(page);
-  expect(await readSaved(page, file.build.id)).toEqual(undone);
-});
-
-test('combat warning Cancel retains the custom draft and keyboard focus; explicit override preserves combat state', async ({
-  page,
-  isMobile,
-}, info) => {
-  const file = clockFile('clock-combat-warning');
-  file.live.combat = {
-    round: 2,
-    turnActive: false,
-    economy: {
-      actionUsed: true,
-      bonusUsed: false,
-      reactionUsed: true,
-      movementUsed: 10,
-      objectInteractionUsed: false,
-      bonusActionSpellCast: false,
-      otherSpellCast: false,
-    },
-  };
-  await importCharacter(page, file);
-  const before = await readSaved(page, file.build.id);
-  await openClock(page);
-  await dialog(page).getByLabel('Hours', { exact: true }).fill('2');
-  await dialog(page).getByLabel('Minutes', { exact: true }).fill('5');
-  await expect(dialog(page)).toContainText('In combat: Start Turn advances the clock');
-  await custom(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(warning(page)).toContainText('In combat: Start Turn advances the clock');
-  await warning(page).getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(custom(page)).toBeFocused();
-  await expect(dialog(page).getByLabel('Hours', { exact: true })).toHaveValue('2');
-  await expect(dialog(page).getByLabel('Minutes', { exact: true })).toHaveValue('5');
-  expect(await readSaved(page, file.build.id)).toEqual(before);
-  await noOverflow(page);
-  await page.screenshot({
-    path: info.outputPath(`game-clock-warning-cancel-${isMobile ? 375 : 1440}.png`),
-    animations: 'disabled',
-  });
-  await custom(page).click();
-  await warning(page).getByRole('button', { name: 'Do anyway', exact: true }).click();
+  await day(page).fill('3');
+  await expect(preview(page)).toContainText('Invisibility ended');
+  await submit(page).click();
   await expect(dialog(page)).toBeHidden();
   await expect(opener(page)).toBeFocused();
   await saved(page);
   const after = await readSaved(page, file.build.id);
-  expect(after.live).toEqual({
-    ...before.live,
-    clock: { seconds: before.live.clock.seconds + 7500 },
-  });
-  expect(after.events.at(-1)).toMatchObject({ command: 'advanceTime', override: true });
-  await page.reload();
-  await saved(page);
-  expect(await readSaved(page, file.build.id)).toEqual(after);
+  expect(after.live.concentration).toBeUndefined();
+  expect(after.live.clock.seconds).toBe(morning(3));
+  expect(after.live.effects).toEqual([{ ...before.live.effects[0], endsAt: morning(3) + 60 }]);
+  expect(after.events[0]?.text).not.toContain('Later ward ended');
   await undo(page);
   expect((await readSaved(page, file.build.id)).live).toEqual(before.live);
 });
 
-test('Manual mode bypasses the combat warning while unsafe clock advances stay blocked', async ({
+test('a new day in combat asks first; Cancel keeps the draft and Do anyway keeps the combat', async ({
   page,
 }) => {
+  const file = clockFile('clock-combat-warning');
+  file.live.combat = combat(2);
+  await importCharacter(page, file);
+  const before = await readSaved(page, file.build.id);
+  await openClock(page);
+  await day(page).fill('4');
+  await submit(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(warning(page)).toContainText('In combat: end combat before a new day');
+  await warning(page).getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(submit(page)).toBeFocused();
+  await expect(day(page)).toHaveValue('4');
+  expect(await readSaved(page, file.build.id)).toEqual(before);
+  await submit(page).click();
+  await warning(page).getByRole('button', { name: 'Do anyway', exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  await saved(page);
+  const after = await readSaved(page, file.build.id);
+  expect(after.live.combat).toEqual(before.live.combat);
+  expect(after.live.clock.seconds).toBe(morning(4));
+  expect(after.events.at(-1)).toMatchObject({ command: 'advanceDay', override: true });
+});
+
+test('Manual mode skips the combat warning', async ({ page }) => {
   const file = clockFile('clock-manual');
-  file.live.combat = {
-    round: 0,
-    turnActive: false,
-    economy: {
-      actionUsed: false,
-      bonusUsed: false,
-      reactionUsed: false,
-      movementUsed: 0,
-      objectInteractionUsed: false,
-      bonusActionSpellCast: false,
-      otherSpellCast: false,
-    },
-  };
+  file.live.combat = combat(0);
   await importCharacter(page, file);
   await page.goto(`/characters/${file.build.id}/settings`);
   await saved(page);
@@ -376,38 +276,19 @@ test('Manual mode bypasses the combat warning while unsafe clock advances stay b
   await saved(page);
   await page.goto(`/characters/${file.build.id}`);
   await saved(page);
-  const before = await readSaved(page, file.build.id);
-  await openClock(page);
-  await expect(dialog(page)).not.toContainText('In combat: Start Turn advances the clock');
-  await dialog(page).getByRole('button', { name: '+1 min', exact: true }).click();
+  await clock(page).getByRole('button', { name: '+1 day', exact: true }).click();
+  await expect(clock(page).getByText('Day 2', { exact: true })).toBeVisible();
   await expect(warning(page)).toHaveCount(0);
-  await expect(dialog(page)).toBeHidden();
   await saved(page);
-  const after = await readSaved(page, file.build.id);
-  expect(after.live).toEqual({
-    ...before.live,
-    clock: { seconds: before.live.clock.seconds + 60 },
-  });
-  expect(after.events.at(-1)?.override).toBeUndefined();
-  await openClock(page);
-  await dialog(page).getByLabel('Days', { exact: true }).fill(String(Number.MAX_SAFE_INTEGER));
-  await expect(custom(page)).toBeDisabled();
-  expect(await readSaved(page, file.build.id)).toEqual(after);
+  expect((await readSaved(page, file.build.id)).events.at(-1)?.override).toBeUndefined();
 });
 
-test('an imported near-limit clock disables every overflowing preset and custom advance without a command', async ({
-  page,
-}) => {
-  const file = clockFile('clock-safe-integer-limit');
+test('an imported clock past the last day cannot go further', async ({ page }) => {
+  const file = clockFile('clock-limit');
   file.live.clock.seconds = Number.MAX_SAFE_INTEGER - 30;
   await importCharacter(page, file);
-  const before = await readSaved(page, file.build.id);
-  await openClock(page);
-  for (const label of ['+1 min', '+10 min', '+1 h', '+8 h'])
-    await expect(dialog(page).getByRole('button', { name: label, exact: true })).toBeDisabled();
-  await expect(custom(page)).toBeDisabled();
-  await dialog(page).getByRole('button', { name: 'Cancel', exact: true }).click();
-  expect(await readSaved(page, file.build.id)).toEqual(before);
+  await expect(clock(page).getByRole('button', { name: '+1 day', exact: true })).toBeDisabled();
+  await expect(opener(page)).toBeDisabled();
 });
 
 test.describe('new device', () => {

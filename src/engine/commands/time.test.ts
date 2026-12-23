@@ -4,11 +4,13 @@ import type { CharacterState } from '../calc/sheet';
 import { endCombat, startCombat, startTurn } from './combat';
 import { addEffect } from './effects';
 import { completeLongRest, completeShortRest } from './rest';
+import { dayNumber, dayStart, MAX_DAY } from '../clock';
+import { SECONDS_PER_DAY } from '../rules2014';
 import { runCommand, undo, type Command, type RunOptions } from './runner';
 import { freshEconomy } from './shared';
 import { castSpell } from './spells';
-import { advanceTime } from './time';
-import { freshState, Session, withLive } from './test-utils';
+import { advanceDay } from './time';
+import { advanceTime, freshState, Session, withLive } from './test-utils';
 
 describe('advanceTime numeric bounds', () => {
   it.each([
@@ -45,9 +47,11 @@ describe('advanceTime numeric bounds', () => {
   );
 
   it('accepts the exact safe clock limit and restores it with Undo', () => {
-    const session = new Session();
+    const seconds = 3600;
+    const session = new Session(
+      withLive(freshState, { clock: { seconds: Number.MAX_SAFE_INTEGER - seconds } }),
+    );
     const before = session.state;
-    const seconds = Number.MAX_SAFE_INTEGER - session.live.clock.seconds;
 
     session.run(advanceTime, { seconds });
     expect(session.live.clock.seconds).toBe(Number.MAX_SAFE_INTEGER);
@@ -149,7 +153,13 @@ describe('commands at the supported game clock boundary', () => {
     const result = testCase.run(state, clockOptions);
     expect(result.result).toBe('ok');
     if (result.result !== 'ok') throw new Error(result.reasons.join('; '));
-    expect(result.next.live.clock.seconds).toBe(state.live.clock.seconds + testCase.advanceSeconds);
+    // The clock never leaves its day, so a rest that would pass midnight stops just before it.
+    expect(result.next.live.clock.seconds).toBe(
+      Math.min(
+        state.live.clock.seconds + testCase.advanceSeconds,
+        dayNumber(state.live.clock.seconds) * SECONDS_PER_DAY - 1,
+      ),
+    );
     expect(
       undo(result.next, [result.event], { ...clockOptions, eventId: 'undo-boundary-clock' }),
     ).toMatchObject({ result: 'ok', next: testCase.prepare(state) });
@@ -201,6 +211,74 @@ describe('commands at the supported game clock boundary', () => {
     expect(session.try(addEffect, { name: 'Ward', durationSeconds: 0 })).toEqual({
       result: 'blocked',
       reasons: ['Duration in seconds must be a whole number of at least 1'],
+    });
+  });
+});
+
+describe('time within a day', () => {
+  it('never changes the day and keeps the time each effect has left', () => {
+    const session = new Session();
+    session.run(addEffect, { name: 'Short ward', durationSeconds: 8 * 3600 });
+    session.run(addEffect, { name: 'Long ward', durationSeconds: 24 * 3600 });
+    session.run(completeLongRest, null);
+    const first = session.live.lastLongRestEnd!;
+    session.run(completeLongRest, null, true);
+    expect(dayNumber(session.live.clock.seconds)).toBe(1);
+    expect(session.live.effects.map(({ name }) => name)).toEqual(['Long ward']);
+    expect(session.live.effects[0]!.endsAt! - session.live.clock.seconds).toBe(8 * 3600);
+    expect(session.live.lastLongRestEnd).toBe(session.live.clock.seconds);
+    expect(session.run(completeLongRest, null, true)).toContain('Long ward ended');
+    expect(first).toBeLessThan(session.live.clock.seconds);
+  });
+
+  it('keeps a stored spell tied to its own rest when a later rest stops at midnight', () => {
+    const state = withLive(freshState, {
+      clock: { seconds: 20 * 3600 },
+      lastLongRestEnd: 20 * 3600,
+      storedSpellItem: {
+        instanceId: 'x',
+        spellId: 'spell.faerie-fire',
+        limit: 2,
+        spent: 0,
+        restEnd: 20 * 3600,
+      },
+    });
+    const session = new Session(state);
+    session.run(advanceTime, { seconds: 8 * 3600 });
+    expect(session.live.storedSpellItem!.restEnd).toBe(session.live.lastLongRestEnd);
+    expect(session.live.clock.seconds - session.live.lastLongRestEnd!).toBe(8 * 3600);
+  });
+});
+
+describe('advanceDay', () => {
+  it('goes to a later day, spending 24 hours a day, and undoes exactly', () => {
+    const session = new Session();
+    session.run(completeShortRest, {});
+    session.run(castSpell, { spellId: 'spell.invisibility', slotLevel: 2 });
+    session.run(addEffect, { name: 'One-day ward', durationSeconds: 24 * 3600 });
+    session.run(addEffect, { name: 'Curse', durationSeconds: 3 * 24 * 3600 });
+    const before = session.state;
+    expect(session.run(advanceDay, { day: 3 })).toBe(
+      'Day 1 → Day 3; Invisibility ended; One-day ward ended',
+    );
+    expect(session.live.clock.seconds).toBe(dayStart(3));
+    expect(session.live.effects[0]!.endsAt! - session.live.clock.seconds).toBe(24 * 3600);
+    session.undo();
+    expect(session.state).toEqual(before);
+  });
+
+  it('only moves forward, and warns in combat', () => {
+    const session = new Session();
+    expect(session.preview(advanceDay, { day: 1 })).toEqual({
+      result: 'blocked',
+      reasons: ['Choose a day after Day 1'],
+    });
+    for (const day of [0, 1.5, MAX_DAY + 1])
+      expect(session.preview(advanceDay, { day }).result).toBe('blocked');
+    session.run(startCombat, null);
+    expect(session.preview(advanceDay, { day: 2 })).toEqual({
+      result: 'warn',
+      reasons: ['In combat: end combat before a new day'],
     });
   });
 });

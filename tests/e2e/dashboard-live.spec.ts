@@ -8,7 +8,7 @@ import {
   type LiveState,
   type LogEvent,
 } from '../../src/engine/schema';
-import { expect, test, type Page } from './fixtures';
+import { expect, stayOnDay, test, type Page } from './fixtures';
 
 interface SavedCharacter {
   build: CharacterBuild;
@@ -588,6 +588,7 @@ test('Dashboard recent history includes HP and rests, keeps five entries and res
   await expect(recent(page)).toContainText('Short rest (1 h)');
   const longRest = await openRest(page, 'Long');
   await longRest.getByRole('button', { name: 'Apply Long Rest', exact: true }).click();
+  await stayOnDay(page);
   await saved(page);
   await expect(pips(page, 'd8 Hit Dice', 3, 3)).toBeVisible();
   await expect(pips(page, 'Level 1 spell slots', 4, 4)).toBeVisible();
@@ -614,7 +615,7 @@ test('Dashboard recent history includes HP and rests, keeps five entries and res
     await expect(characterHistory.nth(index)).toContainText(event.text);
   }
   await expect(history.locator('[data-source="workspace"]')).toHaveCount(1);
-  await expect(history).toContainText('Day 1, 08:00');
+  await expect(history).toContainText('Day 1');
   await expect(history).toContainText(changed.events[0]!.text);
   await page.keyboard.press('Escape');
   await expect(view).toBeFocused();

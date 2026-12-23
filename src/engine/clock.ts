@@ -1,17 +1,26 @@
-import { DAWN_SECONDS, SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from './rules2014';
+import {
+  DAY_START_SECONDS,
+  SECONDS_PER_DAY,
+  SECONDS_PER_HOUR,
+  SECONDS_PER_MINUTE,
+} from './rules2014';
 
-export function crossesDawn(start: number, end: number): boolean {
-  const day = (time: number) => Math.floor((time - DAWN_SECONDS) / SECONDS_PER_DAY);
-  return day(end) > day(start);
+/** The highest day a player or DM can choose. */
+export const MAX_DAY = 100_000;
+
+/** 1 for the first day of the campaign. */
+export function dayNumber(seconds: number): number {
+  return Math.floor(seconds / SECONDS_PER_DAY) + 1;
 }
 
-/** Game clock as the UI shows it: "Day 1, 08:00" (D46). */
+/** The stored clock at the morning of a day. */
+export function dayStart(day: number): number {
+  return (day - 1) * SECONDS_PER_DAY + DAY_START_SECONDS;
+}
+
+/** Game clock as the UI shows it: "Day 1". The stored seconds only order timers (D302). */
 export function formatClock(seconds: number): string {
-  const day = Math.floor(seconds / SECONDS_PER_DAY) + 1;
-  const ofDay = seconds % SECONDS_PER_DAY;
-  const hours = Math.floor(ofDay / SECONDS_PER_HOUR);
-  const minutes = Math.floor((ofDay % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
-  return `Day ${day}, ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  return `Day ${dayNumber(seconds)}`;
 }
 
 /** A span of game time, largest units first: "1 h", "1 h 30 min", "6 s", "2 days". */

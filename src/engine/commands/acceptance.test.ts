@@ -4,8 +4,7 @@ import { useFeature } from './features';
 import { applyDamage, concentrationSaveDc, resolveConcentrationSave } from './hp';
 import { completeLongRest, completeShortRest } from './rest';
 import { adjustSlot, castSpell } from './spells';
-import { advanceTime } from './time';
-import { freshState, seedState, Session } from './test-utils';
+import { advanceTime, freshState, seedState, Session } from './test-utils';
 
 /** TEST_CHARACTER §6, engine side. Steps run in order on one session. */
 
@@ -144,12 +143,11 @@ describe('acceptance scenario (TEST_CHARACTER §6)', () => {
   it('11. a second long rest right away warns', () => {
     expect(session.preview(completeLongRest, null)).toEqual({
       result: 'warn',
-      reasons: ['Less than 24 h since last long rest'],
+      reasons: ['Already took a long rest on this day'],
     });
   });
 
-  it('12. Hit Dice cap: spend all 3, rest 24 h later, only 1 comes back', () => {
-    const lastRest = session.live.lastLongRestEnd ?? 0;
+  it('12. Hit Dice cap: spend all 3, rest the next day, only 1 comes back', () => {
     session.run(applyDamage, { amount: 15 });
     session.run(completeShortRest, {
       hitDice: [
@@ -159,7 +157,7 @@ describe('acceptance scenario (TEST_CHARACTER §6)', () => {
       ],
     });
     expect(hitDiceLeft()).toBe(0);
-    session.run(advanceTime, { seconds: lastRest + 24 * HOUR - session.live.clock.seconds });
+    session.nextDay();
     beforeLastRest = session.state;
     expect(session.run(completeLongRest, null)).toContain('1 Hit Die back');
     expect(hitDiceLeft()).toBe(1);

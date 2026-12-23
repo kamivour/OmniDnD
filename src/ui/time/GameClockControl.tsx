@@ -1,27 +1,19 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { registry } from '../../data/registry';
-import { editingAsDm } from '../../state/dm-edits';
-import { formatClock } from '../../engine/clock';
-import { advanceTime, runCommand } from '../../engine/commands';
-import { SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '../../engine/rules2014';
+import { dayNumber, formatClock, MAX_DAY } from '../../engine/clock';
+import { advanceDay, runCommand } from '../../engine/commands';
 import { characterStore } from '../../state/character-store';
 import { deviceStore } from '../../state/device-settings';
-import { useCommand, type CommandFocusTarget } from '../commands/command-context';
-import { inputClass } from '../components/fields';
+import { editingAsDm } from '../../state/dm-edits';
+import { useCommand } from '../commands/command-context';
 import { SectionLabel } from '../components/SectionLabel';
 import { Sheet } from '../components/Sheet';
 import { useCharacter } from '../hooks/useCharacter';
+import { DayPicker } from './DayPicker';
 
-const PRESETS = [
-  { label: '+1 min', seconds: SECONDS_PER_MINUTE },
-  { label: '+10 min', seconds: 10 * SECONDS_PER_MINUTE },
-  { label: '+1 h', seconds: SECONDS_PER_HOUR },
-  { label: '+8 h', seconds: 8 * SECONDS_PER_HOUR },
-];
-
-/** Explicit game-time choices; the saved clock never follows the device clock. */
-/** Shown on Home and Explore only when Settings "Show game clock" is on; engine time runs either way. */
+/** The game day follows only the player's choices, never the device clock. */
+/** Shown on Home and Explore only when Settings "Show game clock" is on. */
 export function GameClockControl() {
   const visible = useStore(deviceStore, (state) => state.gameClock);
   return visible ? <GameClockCard /> : null;
@@ -29,8 +21,10 @@ export function GameClockControl() {
 
 function GameClockCard() {
   const { state } = useCharacter();
+  const { run } = useCommand();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const today = dayNumber(state.live.clock.seconds);
   return (
     <section
       aria-label="Game clock"
@@ -40,179 +34,83 @@ function GameClockCard() {
         <SectionLabel>Game clock</SectionLabel>
         <p className="text-sm text-text">{formatClock(state.live.clock.seconds)}</p>
       </div>
-      <button
-        ref={opener}
-        type="button"
-        onClick={() => setOpen(true)}
-        className="min-h-11 rounded-btn border border-border px-3 text-sm text-accent"
-      >
-        Advance time
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={today >= MAX_DAY}
+          onClick={(event) => run(advanceDay, { day: today + 1 }, event.currentTarget)}
+          className="min-h-11 rounded-btn border border-border px-3 text-sm text-accent disabled:opacity-40"
+        >
+          +1 day
+        </button>
+        <button
+          ref={opener}
+          type="button"
+          disabled={today >= MAX_DAY}
+          onClick={() => setOpen(true)}
+          className="min-h-11 rounded-btn border border-border px-3 text-sm text-accent disabled:opacity-40"
+        >
+          Choose day
+        </button>
+      </div>
       <Sheet
         open={open}
         onOpenChange={setOpen}
-        title="Advance game time"
-        description="Choose elapsed game time. Turns and rests also advance this clock."
+        title="Choose the day"
+        description="Effects that run out end, and items that recharge at dawn recharge once."
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           opener.current?.focus();
         }}
       >
         {open && (
-          <ClockAdvanceForm onClose={() => setOpen(false)} returnFocusTo={() => opener.current} />
+          <DayPicker
+            after={today}
+            initial={today + 1}
+            submitLabel={(day) => (day === undefined ? 'Change day' : `Go to Day ${day}`)}
+            onCancel={() => setOpen(false)}
+            onSubmit={(day, control) => {
+              control.focus();
+              run(
+                advanceDay,
+                { day },
+                () => opener.current,
+                () => setOpen(false),
+              );
+            }}
+            preview={(day) => <DayPreview day={day} />}
+          />
         )}
       </Sheet>
     </section>
   );
 }
 
-function ClockAdvanceForm({
-  onClose,
-  returnFocusTo,
-}: {
-  onClose: () => void;
-  returnFocusTo: CommandFocusTarget;
-}) {
+/** What the day change would end and recharge, in the words of its log line. */
+function DayPreview({ day }: { day: number }) {
   const { state } = useCharacter();
-  const { run } = useCommand();
   const automation = useStore(characterStore, (store) => store.automation);
-  const [values, setValues] = useState({ Days: '0', Hours: '1', Minutes: '0' });
-  const inputId = useId();
-  const entries = Object.entries(values);
-  const invalid = entries.some(
-    ([, value]) =>
-      value.trim() !== '' &&
-      (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(Number(value.trim()))),
-  );
-  const seconds = invalid
-    ? NaN
-    : Number(values.Days || 0) * SECONDS_PER_DAY +
-      Number(values.Hours || 0) * SECONDS_PER_HOUR +
-      Number(values.Minutes || 0) * SECONDS_PER_MINUTE;
-  const customError = invalid
-    ? 'Use non-negative whole numbers for days, hours and minutes.'
-    : seconds === 0
-      ? 'Choose a positive amount of game time.'
-      : undefined;
-  const options = {
-    eventId: 'preview.advance-time',
+  const result = runCommand(advanceDay, state, { day }, registry, {
+    eventId: 'preview.advance-day',
     realTime: '1970-01-01T00:00:00.000Z',
     automation,
     dmPreview: editingAsDm(state.build.id),
-  };
-  const checked = runCommand(advanceTime, state, { seconds }, registry, options);
-  const projected =
-    checked.result === 'warn'
-      ? runCommand(advanceTime, state, { seconds }, registry, { ...options, force: true })
-      : checked;
-  const presets = PRESETS.map((preset) => ({
-    ...preset,
-    result: runCommand(advanceTime, state, { seconds: preset.seconds }, registry, options),
-  }));
-  const presetBlocks = [
-    ...new Set(
-      presets.flatMap(({ result }) => (result.result === 'blocked' ? result.reasons : [])),
-    ),
-  ];
-  const errors = [
-    ...new Set([
-      ...(customError ? [customError] : projected.result !== 'ok' ? projected.reasons : []),
-    ]),
-  ];
-  const apply = (amount: number, control: HTMLButtonElement) => {
-    control.focus();
-    run(advanceTime, { seconds: amount }, returnFocusTo, onClose);
-  };
+    force: true,
+  });
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <section className="flex flex-col gap-2" aria-label="Time presets">
-        <SectionLabel>Advance by</SectionLabel>
-        <div className="grid grid-cols-2 gap-2">
-          {presets.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              disabled={preset.result.result === 'blocked'}
-              onClick={(event) => apply(preset.seconds, event.currentTarget)}
-              className="min-h-11 rounded-btn border border-border px-3 text-sm text-accent disabled:opacity-40"
-            >
-              {preset.label}
-            </button>
+    <section
+      aria-label="Day preview"
+      className="rounded-card border border-border bg-surface p-3 text-sm"
+    >
+      {result.result === 'ok' ? (
+        <p className="text-text wrap-anywhere">{result.event.text}</p>
+      ) : (
+        <ul role="alert" className="space-y-1 text-warn">
+          {result.reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
           ))}
-        </div>
-        {presetBlocks.length > 0 && (
-          <p role="note" className="text-xs text-warn">
-            Some presets are unavailable: {presetBlocks.join(' · ')}
-          </p>
-        )}
-      </section>
-      <fieldset className="grid grid-cols-3 gap-2">
-        <legend className="mb-2 text-xs font-semibold text-text-muted uppercase">
-          Custom duration
-        </legend>
-        {entries.map(([label, value]) => (
-          <div key={label} className="flex min-w-0 flex-col gap-1">
-            <label htmlFor={`${inputId}-${label}`} className="text-xs text-text-muted">
-              {label}
-            </label>
-            <input
-              id={`${inputId}-${label}`}
-              type="text"
-              inputMode="numeric"
-              value={value}
-              onChange={(event) =>
-                setValues((current) => ({ ...current, [label]: event.target.value }))
-              }
-              className={inputClass}
-            />
-          </div>
-        ))}
-      </fieldset>
-      <section
-        aria-label="Time preview"
-        className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-sm"
-      >
-        <SectionLabel>Time preview</SectionLabel>
-        {errors.length > 0 ? (
-          <ul role="alert" className="space-y-1 text-warn">
-            {errors.map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        ) : (
-          projected.result === 'ok' && (
-            <p className="text-text">
-              {formatClock(state.live.clock.seconds)} →{' '}
-              {formatClock(projected.next.live.clock.seconds)}
-            </p>
-          )
-        )}
-        {checked.result === 'warn' && (
-          <div role="note" className="text-warn">
-            {checked.reasons.map((reason) => (
-              <p key={reason}>{reason}</p>
-            ))}
-            <p>Advancing manually will ask for confirmation.</p>
-          </div>
-        )}
-      </section>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-11 rounded-btn border border-border text-text"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          disabled={!!customError || projected.result !== 'ok'}
-          onClick={(event) => apply(seconds, event.currentTarget)}
-          className="min-h-14 rounded-btn bg-accent px-2 font-semibold text-bg disabled:opacity-40"
-        >
-          Advance time
-        </button>
-      </div>
-    </div>
+        </ul>
+      )}
+    </section>
   );
 }

@@ -7,7 +7,6 @@ import { applyDamage, setTempHp } from './hp';
 import { adjustHitDice, completeLongRest, completeShortRest } from './rest';
 import { runCommand } from './runner';
 import { castSpell } from './spells';
-import { advanceTime } from './time';
 import { freshState, seedState, Session, withLive } from './test-utils';
 
 const BARDIC_INSPIRATION = 'feature.bard.bardic-inspiration';
@@ -48,7 +47,7 @@ describe('campaign rest variants', () => {
     ['standard', 8 * 3600, '8 h'],
     ['unknown-legacy-value', 8 * 3600, '8 h'],
   ] as const)(
-    '%s long rest keeps normal recovery and undoes the full time span',
+    '%s long rest keeps normal recovery and undoes exactly',
     (variant, seconds, label) => {
       const state = structuredClone(seedState);
       state.campaign.optionalRules = { rests: variant };
@@ -60,8 +59,9 @@ describe('campaign rest variants', () => {
       session.run(addEffect, { name: 'Survives rest', durationSeconds: seconds + 1 });
       const before = structuredClone(session.state);
       expect(session.run(completeLongRest, null)).toContain(`Long rest (${label})`);
-      expect(session.live.clock.seconds).toBe(start + seconds);
-      expect(session.live.lastLongRestEnd).toBe(start + seconds);
+      const end = Math.min(start + seconds, 86400 - 1);
+      expect(session.live.clock.seconds).toBe(end);
+      expect(session.live.lastLongRestEnd).toBe(end);
       expect(session.live.hp).toBe(19);
       expect(session.live.tempHp).toBe(0);
       expect(session.live.exhaustion).toBe(1);
@@ -74,24 +74,20 @@ describe('campaign rest variants', () => {
     },
   );
 
-  it('keeps the 24-hour warning with epic rests and uses their actual duration at the boundary', () => {
+  it('keeps the same-day warning with epic rests', () => {
     const state = structuredClone(seedState);
     state.campaign.optionalRules = { rests: 'epic' };
-    state.live.lastLongRestEnd = start;
-    state.live.clock.seconds = start + 23 * 3600;
     const session = new Session(state);
-    expect(session.preview(completeLongRest, null).result).toBe('ok');
-    session.state = {
-      ...session.state,
-      live: { ...session.live, clock: { seconds: session.live.clock.seconds - 1 } },
-    };
+    session.run(completeLongRest, null);
     expect(session.preview(completeLongRest, null)).toEqual({
       result: 'warn',
-      reasons: ['Less than 24 h since last long rest'],
+      reasons: ['Already took a long rest on this day'],
     });
+    session.nextDay();
+    expect(session.preview(completeLongRest, null).result).toBe('ok');
   });
 
-  it('passes dawn during a gritty week without rolling item recovery or losing exact Undo', () => {
+  it('ends day-long effects in a gritty week but leaves dawn items to the new day', () => {
     const state = structuredClone(seedState);
     state.campaign.optionalRules = { rests: 'gritty' };
     state.build.items.push(
@@ -106,12 +102,16 @@ describe('campaign rest variants', () => {
     const text = session.run(completeLongRest, null);
     expect(text).toContain('Long rest (7 days)');
     expect(text).toContain('One-day ward ended');
-    expect(text).toContain('recharged Eyes of Charming');
-    expect(text).toContain('roll to recharge Wand of Magic Missiles');
-    expect(session.live.items.eyes).toMatchObject({ charges: 3 });
-    // Large time advances preserve one unresolved player roll rather than inventing rolls.
-    expect(session.live.items.wand).toMatchObject({ charges: 1, rechargePending: true });
     expect(session.live.effects).toEqual([]);
+    session.undo();
+    expect(session.state).toEqual(before);
+
+    const week = session.nextDay(7);
+    expect(week).toContain('recharged Eyes of Charming');
+    expect(week).toContain('roll to recharge Wand of Magic Missiles');
+    expect(session.live.items.eyes).toMatchObject({ charges: 3 });
+    // Several days at once preserve one unresolved player roll rather than inventing rolls.
+    expect(session.live.items.wand).toMatchObject({ charges: 1, rechargePending: true });
     expect(session.live.clock.seconds).toBe(start + 7 * 86400);
     session.undo();
     expect(session.state).toEqual(before);
@@ -346,20 +346,14 @@ describe('completeLongRest', () => {
     });
   });
 
-  it('warns for a second long rest within 24 hours', () => {
+  it('warns for a second long rest on the same day', () => {
     const session = new Session();
     session.run(completeLongRest, null);
     expect(session.preview(completeLongRest, null)).toEqual({
       result: 'warn',
-      reasons: ['Less than 24 h since last long rest'],
+      reasons: ['Already took a long rest on this day'],
     });
-    // Rest starts 24 h after the last one started (16 h after it ended): fine.
-    session.run(advanceTime, { seconds: 16 * 3600 - 1 });
-    expect(session.preview(completeLongRest, null)).toEqual({
-      result: 'warn',
-      reasons: ['Less than 24 h since last long rest'],
-    });
-    session.run(advanceTime, { seconds: 1 });
+    session.nextDay();
     expect(session.preview(completeLongRest, null)).toEqual({ result: 'ok', reasons: [] });
   });
 
@@ -405,7 +399,7 @@ describe('completeLongRest', () => {
     },
   );
 
-  it('Manual suppresses the 24-hour warning without marking an override', () => {
+  it('Manual suppresses the same-day warning without marking an override', () => {
     const session = new Session(seedState);
     session.run(completeLongRest, null);
     const before = structuredClone(session.state);
@@ -418,7 +412,7 @@ describe('completeLongRest', () => {
     if (result.result !== 'ok') return;
     expect(result.reasons).toEqual([]);
     expect(result.event.override).toBeUndefined();
-    expect(result.next.live.clock.seconds).toBe(before.live.clock.seconds + 8 * 3600);
+    expect(result.next.live.clock.seconds).toBe(86400 - 1);
     expect(session.state).toEqual(before);
   });
 

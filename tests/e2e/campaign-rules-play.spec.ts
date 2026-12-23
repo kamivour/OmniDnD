@@ -1,5 +1,5 @@
 import seed from '../../data/characters/the-fool.json' with { type: 'json' };
-import { formatClock, formatDuration } from '../../src/engine/clock';
+import { formatDuration } from '../../src/engine/clock';
 import {
   ExportFileSchema,
   type CharacterBuild,
@@ -7,7 +7,7 @@ import {
   type LiveState,
   type LogEvent,
 } from '../../src/engine/schema';
-import { expect, test, type Page } from './fixtures';
+import { expect, stayOnDay, test, type Page } from './fixtures';
 
 interface SavedCharacter {
   build: CharacterBuild;
@@ -182,11 +182,6 @@ for (const variant of [
       const dialog = await openRest(page, kind);
       const preview = dialog.getByRole('region', { name: 'Rest preview', exact: true });
       await expect(preview).toContainText(`Rest preview · +${formatDuration(duration)}`);
-      await expect(
-        preview.getByText('Game clock', { exact: true }).locator('..').locator('dd'),
-      ).toHaveText(
-        `${formatClock(before.live.clock.seconds)} → ${formatClock(before.live.clock.seconds + duration)}`,
-      );
       expect(await readSaved(page, id)).toEqual(before);
       await noOverflow(page);
       if (kind === 'Long')
@@ -196,9 +191,19 @@ for (const variant of [
         });
       await dialog.getByRole('button', { name: `Apply ${kind} Rest`, exact: true }).click();
       await expect(dialog).toBeHidden();
+      if (kind === 'Long') {
+        const next = variant.long > 86400 ? 8 : 2;
+        await expect(
+          page
+            .getByRole('dialog', { name: 'New day?', exact: true })
+            .getByRole('button', { name: `Go to Day ${next}`, exact: true }),
+        ).toBeVisible();
+        await stayOnDay(page);
+      }
       await saved(page);
+      // A rest never leaves its day.
       expect((await readSaved(page, id)).live.clock.seconds).toBe(
-        before.live.clock.seconds + duration,
+        Math.min(before.live.clock.seconds + duration, 86400 - 1),
       );
       await durableUndo(page, id, before, `complete${kind}Rest`);
     }

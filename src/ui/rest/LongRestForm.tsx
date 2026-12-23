@@ -64,7 +64,7 @@ export function LongRestForm({
       {durations.variant === 'epic' && (
         <p className="text-sm text-text-muted">
           Epic rests change duration only. Spell slots recover normally; extra spell-recovery limits
-          are a separate DM choice. The 24-hour rest reminder still applies.
+          are a separate DM choice. The reminder about two long rests on one day still applies.
         </p>
       )}
       {formulas && formulas.known.length > 0 && formulas.available.length > 0 && (

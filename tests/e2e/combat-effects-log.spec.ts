@@ -487,7 +487,7 @@ test('the full saved log includes older commands, warning overrides, and durable
     history(page).getByRole('list', { name: 'Command history', exact: true }),
     overridden.events,
   );
-  await expect(history(page)).toContainText('Day 1, 08:00');
+  await expect(history(page)).toContainText('Day 1');
   await noOverflow(page);
   await page.screenshot({
     path: info.outputPath(`combat-full-log-${isMobile ? '375' : '1440'}.png`),

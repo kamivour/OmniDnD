@@ -1,12 +1,13 @@
 import type { Draft } from 'immer';
 import { computeSheet, type Sheet } from '../calc/sheet';
 import type { Registry } from '../registry';
-import { crossesDawn } from '../clock';
+import { dayNumber, dayStart } from '../clock';
 import { SIGNATURE_SPELLS } from '../calc/feat-spells';
 import {
   DEATH_SAVES_NEEDED,
   INCAPACITATING_CONDITIONS,
   MAX_EXHAUSTION,
+  SECONDS_PER_DAY,
   type Condition,
 } from '../rules2014';
 import type { ActiveEffect, Economy, LiveState, Recharge } from '../schema';
@@ -342,19 +343,21 @@ export function timeRangeChecks(start: number, seconds: number): Check[] {
     : [block('Time advance exceeds the supported game clock range')];
 }
 
-/**
- * Moves the clock forward and ends what ran out: concentration, then timed effects (D46).
- * Passing 06:00 restores "at dawn" features. Returns log fragments.
- */
-export function passTime(live: Live, seconds: number, ctx: CommandContext) {
-  const { registry, sheet } = ctx;
-  const start = live.clock.seconds;
-  const end = start + seconds;
-  live.clock.seconds = end;
+/** Move every running timer by the same amount, so the time each has left does not change. */
+export function shiftTimers(live: Live, delta: number) {
+  if (delta === 0) return;
+  if (live.concentration?.endsAt !== undefined) live.concentration.endsAt += delta;
+  for (const effect of live.effects) if (effect.endsAt !== undefined) effect.endsAt += delta;
+  for (const companion of Object.values(live.companions ?? {}))
+    if (companion.endsAt !== undefined) companion.endsAt += delta;
+}
+
+/** Ends what ran out by `end`: concentration, timed effects, companions. Returns log fragments. */
+function expireTimers(live: Live, end: number, ctx: CommandContext) {
   const notes: string[] = [];
   const concentrationEnds = live.concentration?.endsAt;
   if (concentrationEnds !== undefined && concentrationEnds <= end) {
-    notes.push(`${dropConcentration(live, registry)} ended`);
+    notes.push(`${dropConcentration(live, ctx.registry)} ended`);
   }
   const expired = removeEffects(
     live,
@@ -369,13 +372,48 @@ export function passTime(live: Live, seconds: number, ctx: CommandContext) {
   }
   notes.push(...expired.map((name) => `${name} ended`));
   notes.push(...expireCompanions(live, ctx.build, end).map((name) => `${name} expired`));
-  if (crossesDawn(start, end)) {
-    const restored = restoreFeatures(live, sheet, ['dawn']);
-    if (restored.length > 0) notes.push(`dawn restored ${restored.join(', ')}`);
-    notes.push(...rechargeItems(live, ctx, ctx.live.items, ['dawn']));
-    const companionUses = restoreCompanionUses(live, ctx.build, ['dawn']);
-    if (companionUses.length > 0) notes.push(`dawn restored ${companionUses.join(', ')}`);
+  return notes;
+}
+
+/**
+ * Time passing within the day: rounds, casting times, rests. It never changes the day (D302).
+ * When the clock would run past midnight it stops at the last second, and running timers move
+ * back by the difference so they keep the time they have left. Returns log fragments.
+ */
+export function passTime(live: Live, seconds: number, ctx: CommandContext) {
+  const start = live.clock.seconds;
+  const end = start + seconds;
+  const notes = expireTimers(live, end, ctx);
+  const stop = Math.min(end, dayNumber(start) * SECONDS_PER_DAY - 1);
+  live.clock.seconds = stop;
+  if (stop === end) return notes;
+  shiftTimers(live, stop - end);
+  // Same-day rests stay in order: an earlier rest must not end "now" again.
+  const last = live.lastLongRestEnd;
+  if (last !== undefined && dayNumber(last) === dayNumber(start)) {
+    const moved = Math.max(last + stop - end, (dayNumber(start) - 1) * SECONDS_PER_DAY);
+    if (live.storedSpellItem?.restEnd === last) live.storedSpellItem.restEnd = moved;
+    live.lastLongRestEnd = moved;
   }
+  return notes;
+}
+
+/**
+ * Moves to the morning of a later day: each day is 24 hours for running timers, and features
+ * and items that recharge at dawn recharge once. Returns log fragments.
+ */
+export function passToDay(live: Live, day: number, ctx: CommandContext) {
+  const start = live.clock.seconds;
+  const end = start + (day - dayNumber(start)) * SECONDS_PER_DAY;
+  const notes = expireTimers(live, end, ctx);
+  live.clock.seconds = dayStart(day);
+  shiftTimers(live, live.clock.seconds - end);
+  const restored = [
+    ...restoreFeatures(live, ctx.sheet, ['dawn']),
+    ...restoreCompanionUses(live, ctx.build, ['dawn']),
+  ];
+  if (restored.length > 0) notes.push(`new day restored ${restored.join(', ')}`);
+  notes.push(...rechargeItems(live, ctx, ctx.live.items, ['dawn']));
   return notes;
 }
 

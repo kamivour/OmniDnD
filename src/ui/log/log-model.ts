@@ -7,7 +7,7 @@ export function characterLogEntries(events: readonly LogEvent[]): LogEntry[] {
   return events.toReversed().map((event) => ({
     id: event.id,
     text: event.text,
-    time: `${formatClock(event.gameSeconds)}:${String(event.gameSeconds % 60).padStart(2, '0')}`,
+    time: formatClock(event.gameSeconds),
     override: event.override === true,
     undone: event.undoneBy !== undefined,
   }));

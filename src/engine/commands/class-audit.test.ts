@@ -15,8 +15,7 @@ import { completeLongRest, completeShortRest } from './rest';
 import { resolveChoices } from './resolve-choices';
 import { spellCastDetails } from './spell-options';
 import { castSpell } from './spells';
-import { advanceTime } from './time';
-import { freshState, Session } from './test-utils';
+import { advanceTime, freshState, Session } from './test-utils';
 
 function character(classId: string, level: number, subclassId?: string) {
   const state = structuredClone(freshState);
@@ -252,7 +251,7 @@ describe('class audit', () => {
     expect(session.preview(castSpell, payload).result).toBe('blocked');
   });
 
-  it('uses Arcane Recovery during a short rest, based on Wizard level and the game clock', () => {
+  it('uses Arcane Recovery during a short rest, based on Wizard level, once a day', () => {
     const session = character('class.wizard', 5, 'subclass.wizard.evocation');
     const id = 'feature.wizard.arcane-recovery';
     session.state.live.slotsUsed = session.live.slotsUsed.map(
@@ -268,11 +267,8 @@ describe('class audit', () => {
     session.undo();
     expect(session.state.live.slotsUsed.slice(1, 4)).toEqual([2, 1, 1]);
     expect(session.live.featureUsesSpent[id]).toBeUndefined();
-    session.state.live = {
-      ...session.live,
-      clock: { seconds: 5 * 3600 + 30 * 60 },
-      featureUsesSpent: { [id]: 1 },
-    };
+    session.run(completeShortRest, { arcaneRecovery: [1] });
+    session.nextDay();
     session.run(completeShortRest, { arcaneRecovery: [3] });
     expect(session.state.live.slotsUsed[3]).toBe(0);
     expect(session.live.featureUsesSpent[id]).toBe(1);

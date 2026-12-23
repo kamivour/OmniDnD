@@ -16,9 +16,8 @@ import {
   updateCompanion,
 } from './companions';
 import { startCombat, startTurn } from './combat';
-import { advanceTime } from './time';
 import { completeLongRest, completeShortRest } from './rest';
-import { freshState, Session } from './test-utils';
+import { advanceTime, freshState, Session } from './test-utils';
 
 const mastiff: Companion = {
   id: 'mastiff',

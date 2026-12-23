@@ -493,8 +493,8 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M61 — Campaign day
 - [x] T1 Plan and decisions
-- [ ] T2 Engine: day-only clock
-- [ ] T3 Screens show days only; "New day?" after a long rest
+- [x] T2 Engine: day-only clock
+- [x] T3 Screens show days only; "New day?" after a long rest
 - [ ] T4 Engine: campaign day events, align, undo of a day change
 - [ ] T5 Supabase migration and row-level security tests
 - [ ] T6 Sync and applying day changes on the owner's device
@@ -581,6 +581,8 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M61 T3: day picker on the Game clock, “New day?” step after a long rest; full browser run passes at both widths.
+- 2026-12-23 — M61 T2: the clock counts days only; rests stop at midnight and never change the day; dawn recharge follows the day.
 - 2026-12-23 — M61 T1: planned the shared campaign day: days only, player suggestions, DM decides, real Undo.
 - 2026-12-22 — Fix: spell cards opened from pick lists inside dialogs now scroll with the mouse wheel.
 - 2026-12-22 — Fix: character builder has its own Hit points step, so HP rolls no longer sit under Choices.

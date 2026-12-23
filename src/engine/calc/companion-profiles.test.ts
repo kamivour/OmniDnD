@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '../../data/registry';
 import { computeSheet } from './sheet';
-import { freshState, Session } from '../commands/test-utils';
+import { advanceTime, freshState, Session } from '../commands/test-utils';
 import { addCompanion, damageCompanion, updateCompanion } from '../commands/companions';
-import { advanceTime } from '../commands/time';
 import { useCannon } from '../commands/cannons';
 import { startCombat, startTurn } from '../commands/combat';
 import { ExportFileSchema, type Companion, type CompanionProfile } from '../schema';

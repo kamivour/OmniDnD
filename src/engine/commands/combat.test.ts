@@ -4,8 +4,7 @@ import { addEffect, toggleCondition } from './effects';
 import { useFeature } from './features';
 import { applyDamage } from './hp';
 import { castSpell } from './spells';
-import { advanceTime } from './time';
-import { freshState, Session, withLive } from './test-utils';
+import { advanceTime, freshState, Session, withLive } from './test-utils';
 import { LiveStateSchema } from '../schema';
 
 const CUTTING_WORDS = 'feature.bard.cutting-words';
@@ -292,20 +291,10 @@ describe('advanceTime', () => {
   it('moves the clock and ends what ran out', () => {
     const session = new Session();
     session.run(castSpell, { spellId: 'spell.invisibility', slotLevel: 2 });
-    expect(session.run(advanceTime, { seconds: 1800 })).toBe('Time +30 min (Day 1, 08:30)');
+    expect(session.run(advanceTime, { seconds: 1800 })).toBe('Time +30 min (Day 1)');
     expect(session.run(advanceTime, { seconds: 1800 })).toBe(
-      'Time +30 min (Day 1, 09:00); Invisibility ended',
+      'Time +30 min (Day 1); Invisibility ended',
     );
     expect(session.live.concentration).toBeUndefined();
-  });
-
-  it('warns in combat and blocks less than 1 second', () => {
-    expect(inCombat().preview(advanceTime, { seconds: 60 })).toEqual({
-      result: 'warn',
-      reasons: ['In combat: Start Turn advances the clock'],
-    });
-    expect(new Session().preview(advanceTime, { seconds: 0 }).reasons).toEqual([
-      'Seconds must be a whole number of at least 1',
-    ]);
   });
 });

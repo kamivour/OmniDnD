@@ -156,7 +156,7 @@ Upcast: +1 target per slot level above 2.
 
 ## 6. Acceptance scenario
 
-Start: **fresh** state — full resources, HP 19/19, no previous long rest, game clock Day 1 08:00. Check HUD, Dashboard, Spellbook, Combat, and Exploration show identical values after **every** step. Reload the page after steps 3, 8, and 12; state must persist.
+Start: **fresh** state — full resources, HP 19/19, no previous long rest, game clock Day 1. Check HUD, Dashboard, Spellbook, Combat, and Exploration show identical values after **every** step. Reload the page after steps 3, 8, and 12; state must persist.
 
 1. **Start combat**, start your turn. (No initiative: the DM runs the order, D42.)
 2. **Cast Faerie Fire (L1).** → L1 slots 4 → 3. Action used. Concentration = Faerie Fire, 1 min (ends in round 11). No effect on you: Faerie Fire targets enemies (D41).
@@ -166,10 +166,10 @@ Start: **fresh** state — full resources, HP 19/19, no previous long rest, game
 6. **Start your turn.** → Reaction available again.
 7. **Take 12 damage while concentrating.** → HP 19 → 7. CON save prompt DC 10. Choose Pass → Invisibility stays.
 8. **Bonus-action spell rule:** cast Healing Word (BA) on self, enter 1. → HP 7 → 13 (1 + 5); L1 slots 3 → 2. Then try Dissonant Whispers → warning. Then Vicious Mockery → allowed.
-9. **End combat.** Advance clock 1 h. → Invisibility expires (logged, concentration cleared). **Short Rest:** spend 1 Hit Die, enter 2 → +3 (2 + CON 1). Song of Rest, enter 2 → +2. HP 13 → 18. Hit Dice 2 / 3. Bardic Inspiration stays 4. Slots stay L1 2, L2 1.
+9. **End combat.** Go to Day 2. → Invisibility expires (logged, concentration cleared). **Short Rest:** spend 1 Hit Die, enter 2 → +3 (2 + CON 1). Song of Rest, enter 2 → +2. HP 13 → 18. Hit Dice 2 / 3. Bardic Inspiration stays 4. Slots stay L1 2, L2 1.
 10. **Long Rest.** Preview: HP 18 → 19, L1 2 → 4, L2 1 → 2, Bardic Inspiration 4 → 5, Hit Dice 2 → 3 of 3. Apply. Clock +8 h.
-11. **Long Rest again immediately.** → Warning "Less than 24 h since last long rest".
-12. **Hit Dice cap:** take 15 damage, short rest spending all 3 Hit Dice, advance clock to ≥ 24 h after last long rest, long rest. → Only 1 Hit Die recovered (1 / 3 available).
+11. **Long Rest again immediately.** → Warning "Already took a long rest on this day".
+12. **Hit Dice cap:** take 15 damage, short rest spending all 3 Hit Dice, go to the next day, long rest. → Only 1 Hit Die recovered (1 / 3 available).
 13. **Undo** the last long rest. → Exact previous state (HP, slots, Hit Dice, clock).
 14. **Manual correction:** set L1 slots to 2 used with `−`. → Logged. Undo restores. No other value changes.
 15. **Damage DC check (unit test only):** 22 damage while concentrating → DC 11. 8 damage → DC 10.

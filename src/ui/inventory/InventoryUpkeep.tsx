@@ -9,7 +9,7 @@ import {
   upkeepOffers,
   type UpkeepPeriod,
 } from '../../engine/calc/upkeep';
-import { formatClock } from '../../engine/clock';
+import { dayNumber, formatClock } from '../../engine/clock';
 import { addUpkeep, editUpkeep, payUpkeep, removeUpkeep, skipUpkeep } from '../../engine/commands';
 import type { Upkeep } from '../../engine/schema';
 import { storageStatusStore } from '../../state/persistence';
@@ -204,7 +204,7 @@ export function InventoryUpkeep() {
   const [editing, setEditing] = useState<string | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const list = state.live.upkeep ?? [];
-  const now = state.live.clock.seconds;
+  const today = dayNumber(state.live.clock.seconds);
   const offers = upkeepOffers(
     sheet.features.map(({ def }) => def.id),
     state.live,
@@ -273,7 +273,9 @@ export function InventoryUpkeep() {
                 amount: parseWholeCount(draft.amount)!,
                 unit: draft.unit,
                 period: draft.period,
-                dueAt: dueLater ? now + UPKEEP_PERIOD_SECONDS[draft.period] : now,
+                dueAt: dueLater
+                  ? state.live.clock.seconds + UPKEEP_PERIOD_SECONDS[draft.period]
+                  : state.live.clock.seconds,
               },
               undefined,
               () => setAdding(false),
@@ -325,11 +327,15 @@ export function InventoryUpkeep() {
                   {upkeep.name}
                   <span className="block text-xs text-text-muted">
                     {upkeep.amount} {upkeep.unit} {UPKEEP_PERIOD_LABEL[upkeep.period]} ·{' '}
-                    {upkeep.dueAt <= now ? 'due now' : `next due ${formatClock(upkeep.dueAt)}`}
+                    {dayNumber(upkeep.dueAt) <= today
+                      ? 'due now'
+                      : `next due ${formatClock(upkeep.dueAt)}`}
                   </span>
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {upkeep.dueAt <= now && <PayOrSkip upkeep={upkeep} label={upkeep.name} />}
+                  {dayNumber(upkeep.dueAt) <= today && (
+                    <PayOrSkip upkeep={upkeep} label={upkeep.name} />
+                  )}
                   <button
                     type="button"
                     disabled={conflict}

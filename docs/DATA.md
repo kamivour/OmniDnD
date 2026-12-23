@@ -402,7 +402,7 @@ Long Rest previews preserve warnings without saving; Apply uses normal command f
 
 Dashboard Quick Access uses reference-ID favorites for spells, features and items, resolving actions for each applicable class or owned item instance. The manager can remove unavailable references without rewriting unrelated entries; displayed pools stop at zero while raw overspending stays saved until explicitly corrected.
 
-Dashboard and Exploration share the Game Clock, which converts chosen durations to seconds and dispatches `advanceTime` (D91). Previews never save, and unsafe elapsed-time or deadline arithmetic Blocks before mutation.
+Dashboard and Exploration share the Game Clock, which dispatches `advanceDay` with the chosen day (D302). Stored seconds only order timers. Previews never save, and unsafe elapsed-time or deadline arithmetic Blocks before mutation.
 
 ## 6. Persistence
 
