@@ -10,6 +10,8 @@ import { useCommand } from '../commands/command-context';
 import { SectionLabel } from '../components/SectionLabel';
 import { Sheet } from '../components/Sheet';
 import { useCharacter } from '../hooks/useCharacter';
+import { CampaignDayButtons } from '../party/CampaignDay';
+import { useCampaignDay, type CampaignDayActions } from '../party/campaign-day';
 import { DayPicker } from './DayPicker';
 
 /** The game day follows only the player's choices, never the device clock. */
@@ -20,6 +22,42 @@ export function GameClockControl() {
 }
 
 function GameClockCard() {
+  const { state } = useCharacter();
+  const shared = useCampaignDay(state.campaign);
+  // Until the DM sets a shared day, every player changes their own (D303).
+  return shared?.clock.day === undefined ? <OwnClockCard /> : <SharedClockCard shared={shared} />;
+}
+
+function SharedClockCard({ shared }: { shared: CampaignDayActions }) {
+  const { state } = useCharacter();
+  const { clock, mine, userId } = shared;
+  const today = dayNumber(state.live.clock.seconds);
+  return (
+    <section
+      aria-label="Game clock"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2"
+    >
+      <div className="min-w-0">
+        <SectionLabel>Campaign day</SectionLabel>
+        <p className="text-sm text-text">{formatClock(state.live.clock.seconds)}</p>
+        {today !== clock.day && (
+          <p className="text-xs text-text-muted">
+            The campaign is on Day {clock.day}. This character follows on the next sync.
+          </p>
+        )}
+        {mine && (
+          <p className="text-xs text-text-muted">You suggested Day {mine.day}. The DM decides.</p>
+        )}
+        {!userId && (
+          <p className="text-xs text-text-muted">Sign in to change or suggest the day.</p>
+        )}
+      </div>
+      {userId && <CampaignDayButtons shared={shared} />}
+    </section>
+  );
+}
+
+function OwnClockCard() {
   const { state } = useCharacter();
   const { run } = useCommand();
   const [open, setOpen] = useState(false);

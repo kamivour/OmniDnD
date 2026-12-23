@@ -13,6 +13,7 @@ import { compactInteger, resourceOverride } from '../components/resource-overrid
 import { useCommand } from '../commands/command-context';
 import { useCharacter } from '../hooks/useCharacter';
 import { signed } from '../format';
+import { DaySuggestionBadge } from '../party/CampaignDay';
 import { TodoBadge } from '../todo/TodoBadge';
 import { useRest } from '../rest/rest-context';
 import { HudAdjustments, type HudSelection } from './HudAdjustments';
@@ -229,6 +230,7 @@ export function HudBar() {
             />
           )}
           <TodoBadge />
+          <DaySuggestionBadge campaign={state.campaign} />
           <button
             type="button"
             aria-label="Adjust conditions and effects"

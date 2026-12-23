@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isCampaignDayEvent } from '../../engine/commands/campaign-day';
 import type { LogEvent } from '../../engine/schema';
 import { usePartyState } from '../../state/party-store';
 import { autoSync, useAccountSession } from '../../sync/service';
@@ -61,7 +62,9 @@ export function DmChangeList({
         {changes.map((change) => {
           const state = undoStateOf(change.id, party.dmUndos);
           const status = undoStateText(state);
+          const campaignDay = isCampaignDayEvent(change);
           const eligible =
+            !campaignDay &&
             canAskUndo(state, change.undoneBy !== undefined) &&
             (!group || change.dm?.groupId === group);
           const checked = picked.includes(change.id);
@@ -101,6 +104,11 @@ export function DmChangeList({
                     </li>
                   ))}
                 </ul>
+                {campaignDay && !change.undoneBy && (
+                  <p className="text-xs text-text-muted">
+                    The DM changes the campaign day on the Party screen, for everyone at once.
+                  </p>
+                )}
                 {status && <p className="text-xs text-warn wrap-anywhere">{status}</p>}
               </div>
             </li>

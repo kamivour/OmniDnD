@@ -37,6 +37,8 @@ export function patchChanges(event: LogEvent, limit = 6): string[] {
   const lines: string[] = [];
   for (const patch of event.patches) {
     const path = patch.path.filter((part) => part !== 'live' && part !== 'build');
+    // The event text already names the days; the clock's raw seconds mean nothing to a player.
+    if (path[0] === 'clock') continue;
     const name = path.map((part) => (typeof part === 'number' ? `#${part + 1}` : part));
     const label = LABELS[String(path.at(-1))] ?? name.join(' ');
     const key = JSON.stringify(patch.path);

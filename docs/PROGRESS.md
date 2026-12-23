@@ -498,7 +498,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4 Engine: campaign day events, align, undo of a day change
 - [x] T5 Supabase migration and row-level security tests
 - [x] T6 Sync and applying day changes on the owner's device
-- [ ] T7 Party screen, Game Clock card, badge, Find entry
+- [x] T7 Party screen, Game Clock card, badge, Find entry
 - [ ] T8 Gate
 
 ### M60 — Party assets
@@ -581,6 +581,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M61 T7: campaign day on the Party screen, Game clock card, New day step and badge; suggest, agree, accept, reject and undo.
 - 2026-12-23 — M61 T6: day events queue offline and sync; each owner's app moves its own characters to the campaign day and back on Undo.
 - 2026-12-23 — M61 T5: campaign day events table; only DMs change the day, players suggest or cancel; row-level security tests.
 - 2026-12-23 — M61 T4: replay of shared day events; characters follow, align to and undo a campaign day, keeping the player's later changes.

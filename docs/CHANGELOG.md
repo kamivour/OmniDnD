@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 12:08 — One campaign day for the whole party
+
+- The Party screen shows the campaign day. The DM moves it, answers suggestions and can undo a change; a New day? badge shows when suggestions wait.
+- Players suggest a day, agree with someone else's, or cancel. The Game clock card and the New day? step after a long rest suggest too.
+- Run the campaign day migration in Supabase first. Without it, a shared campaign cannot start a common day.
+- Checks pass.
+
 ## 2026-12-23 11:50 — Characters follow the campaign day
 
 - Behind the scenes: when the DM moves the day, each player's app moves that player's characters on its next sync, also after being offline.

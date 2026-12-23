@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { startCombat, startTurn, useEconomy } from '../../engine/commands';
 import { freshState, Session, withLive } from '../../engine/commands/test-utils';
-import { canUndoCommand, characterLogEntries } from './log-model';
+import { canUndoCommand, characterLogEntries, patchChanges } from './log-model';
 
 describe('saved command log', () => {
   it('displays newest first while preserving history order and override/undone facts', () => {
@@ -47,6 +47,20 @@ describe('saved command log', () => {
 });
 
 describe('DM changes in the log', () => {
+  it('leaves out raw clock values but keeps the other changes of a new day', () => {
+    const event = {
+      patches: [
+        { op: 'replace', path: ['live', 'clock', 'seconds'], value: 172800 },
+        { op: 'replace', path: ['live', 'hp'], value: 8 },
+      ],
+      inversePatches: [
+        { op: 'replace', path: ['live', 'clock', 'seconds'], value: 86400 },
+        { op: 'replace', path: ['live', 'hp'], value: 5 },
+      ],
+    } as unknown as Parameters<typeof patchChanges>[0];
+    expect(patchChanges(event)).toEqual(['HP: 5 → 8']);
+  });
+
   it('lists only DM changes with who, note and before → after values', async () => {
     const { runDmEdit } = await import('../../engine/commands/dm-edits');
     const { registry } = await import('../../data/registry');

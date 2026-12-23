@@ -14,6 +14,7 @@ import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { useTourAutostart } from '../tutorial/useTour';
 import { Sheet } from '../components/Sheet';
 import { BringCharacter } from './BringCharacter';
+import { CampaignDay } from './CampaignDay';
 import { DmOverview } from './DmOverview';
 import { DmSeat } from './DmSeat';
 import { UndoReview } from './UndoReview';
@@ -61,6 +62,7 @@ export function PartyScreen() {
       </header>
       {campaign.shared && <DmSeat campaignId={campaign.id} />}
       {campaign.shared && isDm && <UndoReview campaignId={campaign.id} />}
+      <CampaignDay campaign={campaign} records={records} />
       <Sheet open={adding} onOpenChange={setAdding} title="Add my character">
         <BringCharacter campaignId={campaign.id} inParty onDone={() => setAdding(false)} />
       </Sheet>

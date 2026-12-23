@@ -33,6 +33,13 @@ type Dm = NonNullable<LogEvent['dm']>;
 /** The log event id of a campaign day change on a character. */
 export const dayEventId = (changeId: string) => `day:${changeId}`;
 
+const CLOCK_GROUP = 'clock:';
+/** The group that stamps every log event of one campaign day change. */
+export const clockGroupId = (changeId: string) => `${CLOCK_GROUP}${changeId}`;
+/** These are undone for the whole campaign, never by an undo request for one character. */
+export const isCampaignDayEvent = (event: LogEvent) =>
+  event.dm?.groupId.startsWith(CLOCK_GROUP) ?? false;
+
 interface FollowPayload {
   day: number;
   changeId: string;
@@ -296,7 +303,7 @@ export function followCampaignClock(
     dm: {
       byId: change.authorId,
       by: nameOf(change.authorId),
-      groupId: `clock:${change.id}`,
+      groupId: clockGroupId(change.id),
     },
   });
   const run = <P>(command: Command<P>, payload: P, change: DayChange, eventId: string) => {

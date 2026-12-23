@@ -34,6 +34,7 @@ async function backend(
   const undoDecisions: Record<string, unknown>[] = [];
   const undoResults: Record<string, unknown>[] = [];
   const assetEvents: Record<string, unknown>[] = [];
+  const clockEvents: Record<string, unknown>[] = [];
   // Without a host, the friend holds the seat unless the test leaves it empty.
   let friendRole = !host && dmTaken ? 'dm' : 'player';
   let dmCanEdit = true;
@@ -160,6 +161,13 @@ async function backend(
         for (const row of Array.isArray(body) ? body : [body])
           assetEvents.push({ ...row, seq: assetEvents.length + 1, created_at: now });
       data = request.method() === 'POST' ? null : assetEvents;
+    } else if (path.endsWith('/campaign_day_events')) {
+      if (request.method() === 'POST')
+        for (const row of Array.isArray(body) ? body : [body])
+          clockEvents.push({ ...row, seq: clockEvents.length + 1, created_at: now });
+      const after = Number(new URL(request.url()).searchParams.get('seq')?.replace('gt.', '') ?? 0);
+      data =
+        request.method() === 'POST' ? null : clockEvents.filter((row) => Number(row.seq) > after);
     } else if (path.endsWith('/dm_edits')) data = dmQueue;
     else if (path.endsWith('/dm_edit_results')) {
       if (request.method() === 'POST') dmResults.push(...(Array.isArray(body) ? body : [body]));
@@ -277,6 +285,20 @@ async function backend(
     undoDecisions,
     undoResults,
     assetEvents,
+    addDayEvent: (id: string, author: string, change: object) =>
+      clockEvents.push({
+        id,
+        campaign_id: campaign.id,
+        author_id: author,
+        created_at: now,
+        seq: clockEvents.length + 1,
+        change,
+      }),
+    clockEvents,
+    makeMeDm: () => {
+      myRole = 'dm';
+      friendRole = 'player';
+    },
     updateWand: (charges?: number) => {
       friendWand = charges;
       friendRevision++;
@@ -747,6 +769,174 @@ test('a player gets DM changes, sees who made them and cannot undo them', async 
   await page.keyboard.press('Escape');
   await notice.getByRole('button', { name: 'Seen', exact: true }).click();
   await expect(notice).toHaveCount(0);
+});
+
+const noOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const syncNow = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+test('the DM starts, moves and undoes the campaign day and answers suggestions', async ({
+  page,
+}) => {
+  const server = await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/campaigns/shared-test/party');
+  const day = page.getByRole('region', { name: 'Campaign day', exact: true });
+  const kinds = () => server.clockEvents.map((row) => row.change);
+  await expect(day).toContainText('Not set');
+  await day.getByRole('textbox', { name: 'Day', exact: true }).fill('14');
+  await day.getByRole('button', { name: 'Start on Day 14', exact: true }).click();
+  await expect(day.getByRole('button', { name: '+1 day', exact: true })).toBeVisible();
+  await expect.poll(kinds).toEqual([{ kind: 'start', day: 14 }]);
+  // The rest of this test needs suggestions from others.
+  server.addDayEvent('p1', friend, { kind: 'propose', day: 16 });
+  server.addDayEvent('p2', owner, { kind: 'propose', day: 15 });
+  await syncNow(page);
+  const list = day.getByRole('list', { name: 'Suggested days', exact: true });
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(list.getByRole('listitem').last()).toContainText('Day 16: Friend');
+  expect(await noOverflow(page)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('campaign-day-dm.png'), fullPage: true });
+
+  await page.goto('/');
+  await page.getByRole('link', { name: '2 day suggestions for Shared Table', exact: true }).click();
+  await list.getByRole('button', { name: 'Go to Day 15', exact: true }).click();
+  // Day 15 is settled; Day 16 keeps waiting until the DM turns it down.
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await list.getByRole('button', { name: 'Reject Day 16', exact: true }).click();
+  await expect(list).toHaveCount(0);
+  await day.getByRole('button', { name: '+1 day', exact: true }).click();
+  await expect(day.getByText('Day 16', { exact: true })).toBeVisible();
+  await day.getByRole('button', { name: 'Undo: back to Day 15', exact: true }).click();
+  await expect(day.getByText('Day 15', { exact: true })).toBeVisible();
+  await expect(day.getByRole('button', { name: 'Undo: back to Day 14' })).toBeVisible();
+  await expect
+    .poll(() => kinds().slice(3))
+    .toMatchObject([
+      { kind: 'set', day: 15 },
+      { kind: 'reject', day: 16 },
+      { kind: 'set', day: 16 },
+      { kind: 'undo' },
+    ]);
+  await day.getByText('Day history', { exact: true }).click();
+  await expect(day).toContainText('You: undid Day 16, back to Day 15');
+});
+
+test('a player suggests a day, agrees with another and follows the DM', async ({ page }) => {
+  const server = await backend(page);
+  await page.goto('/join/INVITE-TEST');
+  await page.getByRole('button', { name: 'Join campaign', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bring a character', exact: true })).toBeVisible();
+  await page.goto('/');
+  const home = page.getByRole('article', { name: file.campaign.name, exact: true });
+  await home.getByRole('button', { name: 'Move The Fool', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Move character', exact: true })
+    .getByRole('button', { name: 'Move', exact: true })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Confirm change', exact: true })
+    .getByRole('button', { name: 'Do anyway', exact: true })
+    .click();
+  await page.goto('/campaigns/shared-test/party');
+  const day = page.getByRole('region', { name: 'Campaign day', exact: true });
+  await expect(day).toContainText('The DM has not set a shared day yet');
+  server.addDayEvent('s1', friend, { kind: 'start', day: 20 });
+  server.addDayEvent('p1', owner, { kind: 'propose', day: 23 });
+  await syncNow(page);
+  await expect(day.getByText('Day 20', { exact: true })).toBeVisible();
+  await day.getByRole('button', { name: 'Suggest Day 21', exact: true }).click();
+  const list = day.getByRole('list', { name: 'Suggested days', exact: true });
+  await expect(list.getByRole('listitem').first()).toContainText('Day 21: You');
+  // One suggestion per player: agreeing with Day 23 replaces Day 21.
+  await list.getByRole('button', { name: 'Agree with Day 23', exact: true }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(list).toContainText('You');
+  await expect(day.getByRole('button', { name: 'Undo', exact: false })).toHaveCount(0);
+  expect(await noOverflow(page)).toBe(true);
+  await page.screenshot({
+    path: test.info().outputPath('campaign-day-player.png'),
+    fullPage: true,
+  });
+  await list.getByRole('button', { name: 'Cancel my suggestion', exact: true }).click();
+  await expect(list).not.toContainText('You');
+  await day.getByRole('button', { name: 'Suggest Day 21', exact: true }).click();
+  await expect
+    .poll(() => server.clockEvents.filter((row) => row.author_id === me).map((row) => row.change))
+    .toEqual([
+      { kind: 'propose', day: 21 },
+      { kind: 'propose', day: 23 },
+      { kind: 'cancel' },
+      { kind: 'propose', day: 21 },
+    ]);
+  server.addDayEvent('r1', friend, { kind: 'reject', day: 21 });
+  await syncNow(page);
+  await expect(day).toContainText('The DM turned down Day 21.');
+
+  // The character follows without the player doing anything, and its log says who did it.
+  server.addDayEvent('s2', friend, { kind: 'set', day: 22 });
+  await page.goto(`/characters/${file.build.id}`);
+  await syncNow(page);
+  await expect(page.getByRole('region', { name: 'Changes from the DM' })).toContainText(
+    'Day 20 → Day 22 (campaign day)',
+  );
+  await page.getByRole('button', { name: 'View full log', exact: true }).click();
+  const log = page.getByRole('dialog', { name: 'Character log', exact: true });
+  await log.getByRole('button', { name: /^From DM/ }).click();
+  await expect(log.getByRole('checkbox', { name: /^Pick Day 20 → Day 22/ })).toBeDisabled();
+  await expect(log).toContainText('The DM changes the campaign day on the Party screen');
+  await page.keyboard.press('Escape');
+
+  // The Game clock card suggests too; it never moves one character alone.
+  const card = page.getByRole('region', { name: 'Game clock', exact: true });
+  await card.getByRole('button', { name: 'Suggest Day 23', exact: true }).click();
+  await expect(card).toContainText('You suggested Day 23. The DM decides.');
+  await expect(card.getByText('Day 22', { exact: true })).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('game-clock-shared.png') });
+});
+
+test('an open character follows a new campaign day, and its HUD shows the DM suggestions', async ({
+  page,
+}) => {
+  const server = await backend(page);
+  await page.goto('/join/INVITE-TEST');
+  await page.getByRole('button', { name: 'Join campaign', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bring a character', exact: true })).toBeVisible();
+  await page.goto('/');
+  const home = page.getByRole('article', { name: file.campaign.name, exact: true });
+  await home.getByRole('button', { name: 'Move The Fool', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Move character', exact: true })
+    .getByRole('button', { name: 'Move', exact: true })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Confirm change', exact: true })
+    .getByRole('button', { name: 'Do anyway', exact: true })
+    .click();
+  await page.goto(`/characters/${file.build.id}`);
+  await expect(page.getByRole('region', { name: 'Game clock', exact: true })).toBeVisible();
+  server.addDayEvent('s1', friend, { kind: 'start', day: 20 });
+  await syncNow(page);
+  await expect(page.getByRole('region', { name: 'Changes from the DM' })).toContainText(
+    'Day 1 → Day 20 to match the campaign; no time passed',
+  );
+  // Only a DM is asked to answer suggestions.
+  const badge = page
+    .getByRole('banner', { name: 'Character HUD' })
+    .getByRole('link', { name: '1 day suggestion for Shared Table', exact: true });
+  server.addDayEvent('p1', owner, { kind: 'propose', day: 21 });
+  await syncNow(page);
+  await expect(page.getByRole('region', { name: 'Game clock', exact: true })).toContainText(
+    'Day 20',
+  );
+  await expect(badge).toHaveCount(0);
+  server.makeMeDm();
+  await page.reload();
+  await expect(badge).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('hud-badge.png') });
 });
 
 test('an account without a display name must choose a free one', async ({ page }) => {

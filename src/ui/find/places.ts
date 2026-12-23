@@ -75,6 +75,18 @@ export function campaignPlaces(campaignId: string): FindEntry[] {
       },
     },
     {
+      id: 'go.campaign-day',
+      group: 'go',
+      title: 'Campaign day',
+      detail: 'Party: the day everyone shares, suggestions and Undo',
+      synonyms: ['shared day', 'suggest day', 'new day', 'undo day', 'calendar', 'game clock'],
+      target: {
+        kind: 'go',
+        path: `/campaigns/${encodeURIComponent(campaignId)}/party`,
+        anchor: 'campaign-day',
+      },
+    },
+    {
       id: 'go.party-assets',
       group: 'go',
       title: 'Party assets',

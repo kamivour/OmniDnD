@@ -40,6 +40,7 @@ import { useManagement } from '../commands/useManagement';
 import { useTourAutostart } from '../tutorial/useTour';
 import { rulesSummary } from '../campaignOptions';
 import { syncConfig } from '../../sync/config';
+import { DaySuggestionBadge } from '../party/CampaignDay';
 import { ShareCharacter } from '../party/ShareCharacter';
 import { dmLabel, usePartyState } from '../../state/party-store';
 
@@ -430,6 +431,7 @@ function CampaignCard({
             Party
           </Link>
         )}
+        <DaySuggestionBadge campaign={campaign} />
         <Link
           to={`/campaigns/${path(campaign.id)}/settings`}
           className="inline-flex min-h-11 items-center gap-2 rounded-btn px-2 text-sm text-accent"
