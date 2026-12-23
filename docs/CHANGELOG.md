@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 11:45 — Rules for the shared campaign day
+
+- Behind the scenes only: the app can now move a character to the campaign day, and take a day back with its ended effects and charges.
+- If you changed something after the day moved, your change stays and the log names what was not restored.
+- Next: the server table and syncing. Nothing new to see yet.
+- Checks pass.
+
 ## 2026-12-23 11:44 — “New day?” after a long rest
 
 - The Game clock has “+1 day” and “Choose a day”. The preview names what ends before you confirm.

@@ -462,7 +462,11 @@ export const LiveStateSchema = z
       gp: NonNegativeInt,
       pp: NonNegativeInt,
     }),
-    clock: z.strictObject({ seconds: GameSeconds }),
+    clock: z.strictObject({
+      seconds: GameSeconds,
+      /** Last shared campaign day change this character followed (M61). */
+      synced: z.string().min(1).max(80).optional(),
+    }),
     /** Keyed by build companion id. Absent in older saves. */
     companions: z.record(z.string(), CompanionLiveSchema).optional(),
     lastLongRestEnd: GameSeconds.optional(),

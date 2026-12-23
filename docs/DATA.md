@@ -204,7 +204,7 @@ interface LiveState {
   upkeep?: { id: string; name: string; unit: CurrencyUnit; amount: number; period: 'day' | 'week' | 'month'; dueAt: number; featureId?: string }[]; // M59: recurring costs; a month is 30 days
   items: Record<string, { qty: number; charges?: number; rechargePending?: true; equipped: boolean; attuned: boolean }>;
   currency: { cp: number; sp: number; ep: number; gp: number; pp: number };
-  clock: { seconds: number };                      // game seconds since Day 1 00:00 (D46); 1 round = 6 s
+  clock: { seconds: number; synced?: string };     // game seconds since Day 1 00:00 (D46); 1 round = 6 s; synced = last shared day change followed (M61)
   lastLongRestEnd?: number;                        // game seconds
   dedicatedWeaponId?: string;                      // selected weapon instance for a Monk
   storedSpellItem?: { instanceId: string; spellId: string; limit: number; spent: number; restEnd?: number };
