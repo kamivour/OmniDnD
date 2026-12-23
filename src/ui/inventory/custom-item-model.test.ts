@@ -9,11 +9,26 @@ import {
   emptyCustomItemFields,
   newCustomItemId,
 } from './custom-item-model';
+import { newBonusRow } from './item-bonus-model';
 import { itemCountText } from './inventory-model';
 
 const id = 'item.custom.test';
 
 describe('buildCustomItem', () => {
+  it('saves bonuses and loads them back into the form', () => {
+    const fields = {
+      ...emptyCustomItemFields(),
+      name: 'Ward Ring',
+      bonuses: [{ ...newBonusRow('ac'), value: '1' }],
+    };
+    const { item } = buildCustomItem(fields, id, registry);
+    expect(item?.bonuses).toEqual({ ac: 1 });
+    expect(customItemFields(item!).bonuses).toEqual(fields.bonuses);
+    expect(
+      buildCustomItem({ ...fields, bonuses: [newBonusRow('ac')] }, id, registry).errors,
+    ).toHaveLength(1);
+  });
+
   it('copies weapon stats and weight from the chosen base item', () => {
     const rapier = registry.get('item', 'item.rapier');
     const result = buildCustomItem(

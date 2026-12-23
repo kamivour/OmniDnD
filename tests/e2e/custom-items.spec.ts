@@ -101,3 +101,38 @@ test('creates a custom weapon that attacks, edits it, and keeps it in the export
     }),
   ]);
 });
+
+test('a custom item with bonuses changes the sheet while equipped', async ({ page }) => {
+  await page.goto('/settings');
+  await saved(page);
+  await page.getByLabel('Import character JSON', { exact: true }).setInputFiles({
+    name: 'custom.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(fixture())),
+  });
+  const importing = page.getByRole('dialog', { name: 'Import character', exact: true });
+  await importing.getByRole('button', { name: 'Add character', exact: true }).click();
+  await expect(importing).toBeHidden();
+  await page.goto('/characters/custom/inventory');
+  await saved(page);
+  const ac = page.getByRole('button', { name: /^AC \d+$/ }).first();
+  const before = Number((await ac.innerText()).match(/\d+/)![0]);
+
+  await main(page).getByRole('button', { name: 'Create item', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Create custom item' });
+  await form.getByLabel('Name', { exact: true }).fill('Ward Ring');
+  await form.getByRole('button', { name: 'Add bonus', exact: true }).click();
+  await form.getByRole('button', { name: 'Create item', exact: true }).click();
+  await expect(form).toContainText('AC: enter a whole number from -10 to 10, not 0.');
+  await form.getByLabel('Bonus 1 value', { exact: true }).fill('+2');
+  await form.getByRole('button', { name: 'Add bonus', exact: true }).click();
+  await form.getByLabel('Bonus 2 type', { exact: true }).selectOption('Resistance');
+  await form.getByLabel('Bonus 2 damage type', { exact: true }).selectOption('cold');
+  await form.getByRole('button', { name: 'Create item', exact: true }).click();
+  await expect(form).toBeHidden();
+  await saved(page);
+
+  await expect(ac).toContainText(String(before));
+  await main(page).getByRole('checkbox', { name: 'Equipped: Ward Ring', exact: true }).check();
+  await expect(ac).toContainText(String(before + 2));
+});

@@ -6,6 +6,7 @@ import {
   type ItemDef,
   type ItemRarity,
 } from '../../engine/schema';
+import { bonusRows, buildItemBonuses, type BonusRow } from './item-bonus-model';
 import { parseWholeCount } from './whole-count';
 
 /** What the player types. The form turns these choices into an item definition. */
@@ -23,6 +24,8 @@ export type CustomItemFields = {
   rarity: ItemRarity | '';
   attunement: boolean;
   description: string;
+  /** Always-on bonuses while the item is worn or held. */
+  bonuses: BonusRow[];
   /** Blank: no charges. */
   charges: string;
   recharge: ItemCharges['recharge'];
@@ -49,6 +52,7 @@ export function emptyCustomItemFields(): CustomItemFields {
     rarity: '',
     attunement: false,
     description: '',
+    bonuses: [],
     charges: '',
     recharge: 'dawn',
     regain: 'dice',
@@ -74,6 +78,7 @@ export function customItemFields(def: ItemDef): CustomItemFields {
     rarity: def.rarity ?? '',
     attunement: def.attunement ?? false,
     description: def.summary?.effect ?? '',
+    bonuses: bonusRows(def.bonuses),
     charges: def.charges ? String(def.charges.max) : '',
     recharge: def.charges?.recharge ?? 'dawn',
     regain: regain === 'all' ? 'all' : 'dice',
@@ -128,6 +133,8 @@ export function buildCustomItem(
   fields: CustomItemFields,
   id: string,
   registry: Registry,
+  /** The definition being edited, for bonus limits the form does not show. */
+  saved?: ItemDef,
 ): { item: ItemDef; errors: [] } | { item?: undefined; errors: string[] } {
   const errors: string[] = [];
   const name = fields.name.trim();
@@ -146,6 +153,9 @@ export function buildCustomItem(
   const description = fields.description.trim();
   if (description && description.split(/\s+/).length > MAX_DESCRIPTION_WORDS)
     errors.push(`Keep the description to ${MAX_DESCRIPTION_WORDS} words or fewer.`);
+
+  const bonuses = buildItemBonuses(fields.bonuses, saved?.bonuses);
+  errors.push(...bonuses.errors);
 
   let charges: ItemCharges | undefined;
   if (fields.charges.trim()) {
@@ -199,6 +209,7 @@ export function buildCustomItem(
     ...(base?.armor ? { armor: structuredClone(base.armor) } : {}),
     ...(base ? { baseItemId: base.id } : {}),
     ...(fields.attunement ? { attunement: true } : {}),
+    ...(bonuses.bonuses ? { bonuses: bonuses.bonuses } : {}),
     ...(charges ? { charges } : {}),
     ...(use ? { use } : {}),
   };

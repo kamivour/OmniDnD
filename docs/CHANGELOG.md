@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 17:58 — Give your own items bonuses (M62 T5)
+
+- The custom item form has a Bonuses section: AC, saves, checks, attack, damage, spell attack and DC, speed, ability scores and damage resistances.
+- The bonuses count while the item is equipped, and attuned if you ticked that. Edit an old custom item to add its bonus, then remove any manual fix you made for it.
+- Next: Inventory shows each item's bonuses, whether they are active, and "Choose base". Checks pass.
+
 ## 2026-12-23 17:48 — Magic weapons and armor use their base item (M62 T4)
 
 - Magic items with one possible base now give a real attack or AC: Dagger of Venom, Elven Chain, magic staffs (as quarterstaffs) and others.

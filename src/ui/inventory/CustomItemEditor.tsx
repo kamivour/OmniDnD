@@ -22,6 +22,7 @@ import {
   newCustomItemId,
   type CustomItemFields,
 } from './custom-item-model';
+import { ItemBonusFields } from './ItemBonusFields';
 import { containerOptions } from './inventory-editor-model';
 import { parseWholeCount } from './whole-count';
 
@@ -84,7 +85,7 @@ export function CustomItemEditor({
   };
 
   const id = original?.id ?? newCustomItemId(fields.name, (value) => registry.entries.has(value));
-  const built = buildCustomItem(fields, id, registry);
+  const built = buildCustomItem(fields, id, registry, original);
   const quantityValue = parseWholeCount(quantity);
   const context = { ...state, sheet, registry };
   const createPayload =
@@ -303,6 +304,12 @@ export function CustomItemEditor({
                 className={`${inputClass} py-2`}
               />
             </Field>
+            <ItemBonusFields
+              rows={fields.bonuses}
+              weapon={fields.category === 'weapon'}
+              attunement={fields.attunement}
+              onChange={(rows) => set('bonuses', rows)}
+            />
             <fieldset className="flex min-w-0 flex-col gap-3">
               <legend className="mb-2 text-xs text-text-muted">Charges (optional)</legend>
               <div className="grid min-w-0 gap-3 sm:grid-cols-2">
