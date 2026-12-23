@@ -470,6 +470,15 @@ Needs the same throwaway Supabase project with the M58 migration.
 - [ ] Judge whether the "New day?" badge on the campaign card and in the HUD is noticeable but not annoying.
 - [ ] Rules: ask your DM whether dawn items recharging on the day change, not on the rest, suits the table.
 
+## M62 — Item bonuses
+
+- [ ] Open each real character and compare AC, saves, attacks and spell DC with the player's own numbers. Remove any earlier manual fix that now counts twice.
+- [ ] Give each magic weapon and armor already in a bag its base item. Judge whether "Choose base" is easy to notice.
+- [ ] Equip and attune a Cloak of Protection. Judge whether Active, Needs equip and Needs attunement are clear without explanation.
+- [ ] Make a custom item with two bonuses. Judge whether the Bonuses section is easy to fill in on a phone.
+- [ ] Rules: check that a staff with a bonus attacking as a quarterstaff suits the table.
+- [ ] Rules: check that a Luckstone needing Equip, although the book only asks you to carry it, suits the table.
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.

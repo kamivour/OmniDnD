@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 18:21 — Item bonuses are finished (M62 T7)
+
+- Equipped gear now changes the sheet by itself, attuned if the item needs it. Existing characters get this after the update, with no action.
+- Check each character: if you made up for a missing bonus another way, such as a higher base score, it now counts twice. Remove that fix. Manual overrides still win over item bonuses.
+- Choose a base item for each Weapon, +1 or similar item in Inventory, or its attack or AC stays off the sheet.
+- Next: your checks in MANUAL_QA under M62. Checks pass.
+
 ## 2026-12-23 18:12 — See item bonuses in Inventory (M62 T6)
 
 - Each item with bonuses lists them in Inventory, with Active, Needs equip or Needs attunement next to them.

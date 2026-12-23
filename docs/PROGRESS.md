@@ -1,6 +1,6 @@
 # OmniDnD — Progress
 
-**Current milestone:** M62 Item bonuses. M60 Party assets and M61 Campaign day are built; only their live checks on a throwaway Supabase project remain. M50 still has 289 monster findings for a page review (Q53).
+**Current milestone:** none open. M62 Item bonuses is built and waits for manual checks. M60 Party assets and M61 Campaign day are built; only their live checks on a throwaway Supabase project remain. M50 still has 289 monster findings for a page review (Q53).
 **Next up:** Manual QA for M46, M59, M60 and M61. DM tools (M52–M55) wait for the user's go-ahead. Live party checks (M43, M47, M57, M58, M60, M61) need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
@@ -86,7 +86,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M59 | Guild dues and other upkeep | 5 | done | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
 | M60 | Party assets | 8 | doing | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
 | M61 | Campaign day | 8 | doing | Days only, one shared day per campaign set by the DM, player suggestions, and an Undo that restores effects and charges; see [PLAN.md](PLAN.md) |
-| M62 | Item bonuses | 7 | doing | Equipped and attuned gear changes the sheet, magic weapons and armor get a base, custom items get bonuses; see [PLAN.md](PLAN.md) |
+| M62 | Item bonuses | 7 | done | Equipped and attuned gear changes the sheet, magic weapons and armor get a base, custom items get bonuses; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -499,7 +499,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4 Engine: base weapon or armor for magic items
 - [x] T5 Custom item Bonuses section
 - [x] T6 Inventory shows bonuses, state and "Choose base"
-- [ ] T7 Gate
+- [x] T7 Gate
 
 ### M61 — Campaign day
 - [x] T1 Plan and decisions
@@ -591,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M62 T7: gate passed at both widths; six manual checks added. M62 is built.
 - 2026-12-23 — M62 T6: Inventory shows item bonuses with Active, Needs equip or Needs attunement; magic weapons and armor offer a base item.
 - 2026-12-23 — M62 T5: custom items take always-on bonuses by type and number; limits from imported items are kept.
 - 2026-12-23 — M62 T4: magic weapons and armor take stats from their base; single bases apply alone, several need a recorded choice.
