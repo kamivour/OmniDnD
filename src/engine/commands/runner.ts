@@ -1,7 +1,8 @@
-import { applyPatches, enablePatches, produceWithPatches, type Draft } from 'immer';
+import { applyPatches, current, enablePatches, produceWithPatches, type Draft } from 'immer';
 import { computeSheet, type CharacterState, type Sheet } from '../calc/sheet';
 import { bladesongRestriction, endBladesong, hasBladesong } from '../calc/bladesong';
 import { arcaneArmor, wornSuit } from '../calc/arcane-armor';
+import { constitutionItems } from '../calc/item-bonuses';
 import { retainCounterCorrections } from '../calc/value-overrides';
 import { characterRegistry, type Registry } from '../registry';
 import { isDead } from './shared';
@@ -98,6 +99,7 @@ export function runCommand<Payload>(
   if (warnings.length > 0 && !force) return { result: 'warn', reasons: warnings };
 
   let text = '';
+  const oldConstitutionItems = constitutionItems(state.build, state.live, registry);
   const oldSongRestriction = hasBladesong(state.live)
     ? bladesongRestriction(state.build, state.live, scoped)
     : undefined;
@@ -109,6 +111,15 @@ export function runCommand<Payload>(
         for (const entry of draft.live.infusions ?? []) {
           if (!entry.companionId) continue;
           text += ` · ${endInfusionIn(draft, entry).join(' · ')}`;
+        }
+      }
+      // Losing a CON item lowers max HP; current HP follows, and never rises by itself.
+      if (constitutionItems(draft.build, draft.live, registry) !== oldConstitutionItems) {
+        const { build, live } = current(draft);
+        const maxHp = computeSheet({ ...state, build, live }, registry).maxHp.value;
+        if (live.hp > maxHp) {
+          draft.live.hp = maxHp;
+          text += ` · HP ${live.hp} → ${maxHp} (max HP changed)`;
         }
       }
       if (draft.live.arcaneArmor) {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { applyLevelChoices, LevelChoicesSchema } from '../calc/level-choices';
 import { openAsiChoices } from '../calc/asi-choices';
+import { earnedScore } from '../calc/item-bonuses';
 import {
   familyIncludes,
   FEAT_OPTION_FAMILIES,
@@ -74,9 +75,10 @@ function prepare(ctx: CommandContext, input: ResolveChoicesPayload) {
     registry: ctx.registry,
     score: (ability) => {
       const score = ctx.sheet.abilities[ability].score;
-      // A deferred ASI still applies to the score earned before Primal Champion.
+      // A deferred ASI still applies to the score earned before Primal Champion and magic items.
       return (
-        score.value - (score.parts.find(({ label }) => label === 'Primal Champion')?.value ?? 0)
+        earnedScore(ctx.sheet.abilities, ability) -
+        (score.parts.find(({ label }) => label === 'Primal Champion')?.value ?? 0)
       );
     },
     classId,

@@ -161,10 +161,13 @@ export function sheetBreakdowns(
       if (flat !== undefined && flat + mod < 0) {
         parts.push({ label: 'Minimum flat damage 0', value: -(flat + mod) });
       }
+      parts.push(...(attack.damageParts ?? []));
+      const total = parts.reduce((sum, part) => sum + part.value, 0);
+      if (flat !== undefined && total < 0) parts.push({ label: 'Minimum damage 0', value: -total });
       return {
         instanceId: attack.instanceId,
         damageBonus: explain(overridePath('attacks', attack.instanceId, 'damage', 'bonus'), {
-          value: calculated,
+          value: flat === undefined ? total : Math.max(0, total),
           parts,
           notes,
         }),

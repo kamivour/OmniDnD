@@ -10,6 +10,7 @@ export { xpForLevel } from './calc/advancement';
 import { toolGroupOptions, toolSlots } from './calc/background-choices';
 import { CUSTOM_ORIGIN_SOURCE, customOriginIssue } from './calc/custom-origin';
 import { optionalRules, sourceAllows } from './calc/campaign-rules';
+import { earnedScore } from './calc/item-bonuses';
 import { computeSheet } from './calc/sheet';
 import type { Registry } from './registry';
 import { SECONDS_PER_HOUR } from './rules2014';
@@ -284,7 +285,7 @@ function applyLevelPicks(
       campaign,
       build,
       registry,
-      score: (ability) => sheet.abilities[ability].score.value,
+      score: (ability) => earnedScore(sheet.abilities, ability),
       classId,
       newLevel: level,
       choices,

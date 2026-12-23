@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 17:36 — Item bonuses reach the sheet (M62 T2)
+
+- The sheet can now add bonuses from items you have equipped (and attuned to, if the item asks for it). Each number's breakdown names the item.
+- If you take off an item that raised your Constitution, your current HP drops to the new maximum. Undo brings it back.
+- Next: the bonuses for each catalogue item. Checks pass.
+
 ## 2026-12-23 17:19 — Plan: item bonuses on the sheet
 
 - Next up: equipped magic items will change your sheet by themselves, for example +1 AC and saves from a Cloak of Protection.

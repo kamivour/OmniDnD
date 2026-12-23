@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { registry, registryFor } from '../../data/registry';
 import { ABILITIES } from '../../engine/calc/abilities';
 import { infusionDefenses } from '../../engine/calc/infusions';
+import { itemDefenses } from '../../engine/calc/item-bonuses';
 import { sheetBreakdowns } from '../../engine/calc/sheet-breakdowns';
 import { CharacterPortrait } from '../components/CharacterPortrait';
 import { SectionLabel } from '../components/SectionLabel';
@@ -67,7 +68,10 @@ export function CharacterSheetScreen() {
   }));
   // Effects on you (a potion, an ally's spell) add their defenses while they last.
   const defenses = [
-    ...infusionDefenses(build, live, registryFor(build)).map(({ name, defenses }) => ({
+    ...[
+      ...itemDefenses(build, live, registry),
+      ...infusionDefenses(build, live, registryFor(build)),
+    ].map(({ name, defenses }) => ({
       name,
       ...defenses,
     })),

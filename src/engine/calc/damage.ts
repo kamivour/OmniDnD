@@ -3,6 +3,7 @@ import type { CharacterBuild, FeatureDefenses, LiveState } from '../schema';
 import type { Registry } from '../registry';
 import type { Sheet } from './sheet';
 import { infusionDefenses } from './infusions';
+import { itemDefenses } from './item-bonuses';
 
 /** One amount the player entered; no type is untyped damage, which no defense changes. */
 export interface DamagePart {
@@ -34,7 +35,7 @@ export interface HitResult {
   lines: HitLine[];
 }
 
-/** Every recorded damage defense: features, worn infusions and effects on you. */
+/** Every recorded damage defense: features, active items, infusions and effects on you. */
 export function characterDefenseSources(
   state: { build: CharacterBuild; live: LiveState },
   sheet: Pick<Sheet, 'features'>,
@@ -44,6 +45,7 @@ export function characterDefenseSources(
     ...sheet.features.flatMap(({ def }) =>
       def.defenses ? [{ name: def.name, defenses: def.defenses }] : [],
     ),
+    ...itemDefenses(state.build, state.live, registry),
     ...infusionDefenses(state.build, state.live, registry),
     ...state.live.effects.flatMap((effect) =>
       effect.defenses ? [{ name: effect.name, defenses: effect.defenses }] : [],

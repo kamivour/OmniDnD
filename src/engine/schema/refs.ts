@@ -556,6 +556,61 @@ export const ItemUseSchema = z
     path: ['potion'],
   });
 
+const ItemBonusSchema = z
+  .int()
+  .min(-10)
+  .max(10)
+  .refine((value) => value !== 0, 'A bonus cannot be 0');
+const ItemScoreSchema = z.union([
+  /** "Your Strength score is 19": no effect on a higher score. */
+  z.strictObject({ set: z.int().min(1).max(30) }),
+  z.strictObject({ add: z.int().min(1).max(10), max: z.int().min(1).max(30).optional() }),
+]);
+
+/**
+ * Always-on bonuses of an item (D305). They count while it is equipped and, if it needs that,
+ * attuned. Anything activated, conditional or chosen each day stays in the item's text.
+ */
+export const ItemBonusesSchema = z
+  .strictObject({
+    ac: ItemBonusSchema.optional(),
+    /** The AC bonus needs a body without armor and no shield (Bracers of Defense). */
+    acUnarmored: z.literal(true).optional(),
+    /** AC formula without armor: base + DEX, at most `maxDex`. */
+    unarmored: z
+      .strictObject({ base: z.int().min(10).max(25), maxDex: z.int().min(0).max(10).optional() })
+      .optional(),
+    saves: ItemBonusSchema.optional(),
+    checks: ItemBonusSchema.optional(),
+    /** On a weapon, that weapon only; on another item, every weapon attack. */
+    attack: ItemBonusSchema.optional(),
+    damage: ItemBonusSchema.optional(),
+    /** Limits another item's attack and damage bonus to these weapons (Bracers of Archery). */
+    weaponIds: z.array(refId('item')).min(1).optional(),
+    spellAttack: ItemBonusSchema.optional(),
+    spellDc: ItemBonusSchema.optional(),
+    /** Limits the spell bonuses to these classes' spells. */
+    spellClasses: z.array(refId('class')).min(1).optional(),
+    speed: z
+      .int()
+      .min(-60)
+      .max(60)
+      .refine((value) => value !== 0, 'A bonus cannot be 0')
+      .optional(),
+    /** Walking speed is at least this, whatever the load or heavy armor. */
+    minimumSpeed: z.int().min(5).max(120).optional(),
+    scores: z.partialRecord(AbilitySchema, ItemScoreSchema).optional(),
+    defenses: FeatureDefensesSchema.pick({
+      resistances: true,
+      immunities: true,
+      vulnerabilities: true,
+    }).optional(),
+  })
+  .refine((bonuses) => !bonuses.acUnarmored || bonuses.ac !== undefined, {
+    message: 'Only an AC bonus can need an unarmored body',
+    path: ['acUnarmored'],
+  });
+
 export const ItemDefSchema = z
   .strictObject({
     kind: z.literal('item'),
@@ -631,6 +686,7 @@ export const ItemDefSchema = z
     attunementBy: z.string().trim().min(1).optional(),
     charges: ItemChargesSchema.optional(),
     use: ItemUseSchema.optional(),
+    bonuses: ItemBonusesSchema.optional(),
     /** Catalogue item this one counts as for weapon proficiency (a custom +1 rapier is a rapier). */
     baseItemId: refId('item').optional(),
   })
@@ -898,6 +954,7 @@ export type SubclassDef = z.infer<typeof SubclassDefSchema>;
 export type RaceDef = z.infer<typeof RaceDefSchema>;
 export type BackgroundDef = z.infer<typeof BackgroundDefSchema>;
 export type ItemUse = z.infer<typeof ItemUseSchema>;
+export type ItemBonuses = z.infer<typeof ItemBonusesSchema>;
 export type ItemDef = z.infer<typeof ItemDefSchema>;
 export type ItemCharges = z.infer<typeof ItemChargesSchema>;
 export type ItemRarity = z.infer<typeof ItemRaritySchema>;

@@ -494,7 +494,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 
 ### M62 — Item bonuses
 - [x] T1 Plan and decisions
-- [ ] T2 Engine: bonus data, active rule, sheet and resistances
+- [x] T2 Engine: bonus data, active rule, sheet and resistances
 - [ ] T3 Catalogue bonuses for SRD, Tasha and Xanathar
 - [ ] T4 Engine: base weapon or armor for magic items
 - [ ] T5 Custom item Bonuses section
@@ -591,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M62 T2: item bonuses feed AC, saves, checks, attacks, spells, speed, scores and resistances while equipped and attuned; HP lowers when max HP drops.
 - 2026-12-23 — M62 T1: planned item bonuses (gear changes the sheet, bases for magic weapons and armor, custom item bonuses); decisions D305–D307.
 - 2026-12-23 — M61 T8 gate: full browser run passes at both widths; party mock run passes except the known Bench link check. Live check waits for a throwaway project.
 - 2026-12-23 — M61 T7: campaign day on the Party screen, Game clock card, New day step and badge; suggest, agree, accept, reject and undo.

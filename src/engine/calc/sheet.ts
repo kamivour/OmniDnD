@@ -11,6 +11,13 @@ import {
 import { BLADESONG, SONG_OF_VICTORY, bladesongRestriction, hasBladesong } from './bladesong';
 import { arcaneArmor, armorWeapon, wornSuit } from './arcane-armor';
 import { attunedItems } from './attunement';
+import {
+  activeItemBonuses,
+  equippedItems,
+  itemScoreBonus,
+  wornArmorItems,
+  type EquippedItem,
+} from './item-bonuses';
 import { wornInfusions, infusionKey, infusionBonus, magicalItem } from './infusions';
 import { recordedLevel, xpForLevel } from './advancement';
 import { encumbrance, type Encumbrance } from './encumbrance';
@@ -82,6 +89,8 @@ export interface WeaponAttack {
   toHit: Stat;
   /** Absent for the Net. `dice` is absent for a flat-damage weapon (Blowgun). */
   damage?: { dice?: string; bonus: number; type: DamageType };
+  /** What the damage bonus holds besides the ability modifier: items, infusions, features. */
+  damageParts?: Part[];
   /** Damage added on every hit by features (Improved Divine Smite on melee weapons). */
   extraDamage?: {
     dice: string;
@@ -106,7 +115,7 @@ export interface Sheet {
   values: Record<string, { label: string; stat: Stat; domain: NumberDomain }>;
   level: number;
   proficiency: number;
-  abilities: Record<Ability, { score: Stat; mod: number }>;
+  abilities: Record<Ability, { score: Stat; mod: number; itemBonus?: number }>;
   saves: Record<Ability, Stat & { proficient: boolean }>;
   skills: Record<Skill, Stat & { proficiency: 'none' | 'proficient' | 'expertise' }>;
   passives: { perception: Stat; investigation: Stat; insight: Stat };
@@ -209,6 +218,9 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
     ({ classId, level }) => classId === 'class.barbarian' && level === 20,
   );
 
+  const equipped = equippedItems(build, live, registry);
+  const itemBonuses = activeItemBonuses(equipped, live);
+
   const abilities = Object.fromEntries(
     ABILITIES.map((ability) => {
       const parts = [
@@ -221,6 +233,8 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         const increase = Math.min(4, 24 - sumParts(parts).value);
         if (increase > 0) parts.push({ label: 'Primal Champion', value: increase });
       }
+      const itemParts = itemBonuses.score(ability, sumParts(parts).value);
+      parts.push(...itemParts);
       const score = value(
         overridePath('abilities', ability, 'score'),
         `${ability} score`,
@@ -232,7 +246,8 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         `${ability} modifier`,
         abilityModifier(score.value),
       );
-      return [ability, { score, mod }];
+      const itemBonus = score.override ? 0 : itemScoreBonus(itemParts);
+      return [ability, { score, mod, ...(itemBonus === 0 ? {} : { itemBonus }) }];
     }),
   ) as Sheet['abilities'];
   const mods = Object.fromEntries(
@@ -337,7 +352,12 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
           ...value(
             overridePath('saves', ability),
             `${ability} save`,
-            sumParts([...parts, ...modifierParts('saves'), ...attunedSaveParts]),
+            sumParts([
+              ...parts,
+              ...modifierParts('saves'),
+              ...itemBonuses.parts('saves'),
+              ...attunedSaveParts,
+            ]),
           ),
           proficient,
         },
@@ -370,6 +390,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
           : []),
         ...(kind === 'proficient' ? [proficiencyPart] : []),
         ...modifierParts('checks'),
+        ...itemBonuses.parts('checks'),
         ...(kind === 'none' ? unproficientCheckParts(SKILL_ABILITY[skill]) : []),
       ];
       return [
@@ -393,11 +414,6 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
       sumParts([{ label: 'Base', value: 10 }, ...skills[skill].parts]),
     );
 
-  const equipped = build.items.flatMap((item) => {
-    const state = live.items[item.instanceId];
-    if (!state?.equipped || state.qty <= 0) return [];
-    return [{ instanceId: item.instanceId, def: registry.get('item', item.itemId) }];
-  });
   const suit = wornSuit(build, live, registry);
   const armor = arcaneArmor(build, live, registry);
   const infiltration = armor?.model === 'infiltrator';
@@ -533,6 +549,9 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
       useInt,
       usesMartialArts ? martialArts : undefined,
     );
+    const own = itemBonuses.weapon(instanceId, def);
+    const damageParts: Part[] = [...own.damage];
+    if (own.attack.length > 0) attack.toHit = sumParts([...attack.toHit.parts, ...own.attack]);
     if (archery && attack.type === 'ranged') {
       attack.toHit = sumParts([
         ...attack.toHit.parts,
@@ -549,7 +568,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
       const label = registry.get('feature', infusion.featureId).name;
       const bonus = infusionBonus(key, build);
       attack.toHit = sumParts([...attack.toHit.parts, { label, value: bonus }]);
-      if (attack.damage) attack.damage.bonus += bonus;
+      damageParts.push({ label, value: bonus });
       if (key === 'repeating-shot')
         attack.properties = attack.properties.filter((p) => p !== 'loading');
     }
@@ -558,13 +577,18 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
       `${def.name} attack`,
       attack.toHit,
     );
-    if (attack.damage)
+    if (attack.type === 'melee' && victoryBonus > 0)
+      damageParts.push({ label: 'Song of Victory', value: victoryBonus });
+    if (attack.damage) {
+      const bonus = attack.damage.bonus + sumParts(damageParts).value;
       attack.damage.bonus = scalar(
         overridePath('attacks', instanceId, 'damage', 'bonus'),
         `${def.name} damage bonus`,
-        attack.damage.bonus + (attack.type === 'melee' ? victoryBonus : 0),
+        attack.damage.dice ? bonus : Math.max(0, bonus),
         !attack.damage.dice ? { min: 0 } : {},
       );
+      if (damageParts.length > 0) attack.damageParts = damageParts;
+    }
     const extra: NonNullable<WeaponAttack['extraDamage']> = features.flatMap(({ def: feature }) =>
       feature.meleeDamage && attack.type === 'melee'
         ? [{ ...feature.meleeDamage, source: feature.name }]
@@ -636,6 +660,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
       sumParts([
         modPart('DEX'),
         ...modifierParts('initiative', 'checks'),
+        ...itemBonuses.parts('checks'),
         ...unproficientCheckParts('DEX'),
       ]),
     ),
@@ -647,6 +672,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         mods.DEX,
         [
           ...modifierParts('ac'),
+          ...itemBonuses.ac(),
           ...dualWieldParts(features, equipped),
           ...wornInfusions(build, live, registry).flatMap((i) => {
             const key = infusionKey(i.featureId);
@@ -660,7 +686,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
               : [];
           }),
         ],
-        unarmoredDefenses(features, mods),
+        [...unarmoredDefenses(features, mods), ...itemBonuses.unarmored(mods.DEX)],
         featureIds,
       ),
       {
@@ -679,6 +705,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         [
           ...gearSpeedParts(features, equipped),
           ...modifierParts('speed'),
+          ...itemBonuses.parts('speed'),
           ...(infiltration ? [{ label: 'Infiltrator', value: 5 }] : []),
           ...wornInfusions(build, live, registry)
             .filter((i) => infusionKey(i.featureId) === 'arcane-propulsion-armor')
@@ -687,6 +714,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         load,
         live.combat?.economy.speedZero === true,
         armor?.instanceId,
+        itemBonuses.minimumSpeed(),
       ),
       { min: 0 },
     ),
@@ -708,7 +736,12 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
         saveDc: value(
           overridePath('spellcasting', entry.classId, 'saveDc'),
           `${def.name} spell save DC`,
-          sumParts([{ label: 'Base', value: 8 }, proficiencyPart, modPart(ability)]),
+          sumParts([
+            { label: 'Base', value: 8 },
+            proficiencyPart,
+            modPart(ability),
+            ...itemBonuses.spell('spellDc', entry.classId),
+          ]),
         ),
         attack: value(
           overridePath('spellcasting', entry.classId, 'attack'),
@@ -716,6 +749,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
           sumParts([
             proficiencyPart,
             modPart(ability),
+            ...itemBonuses.spell('spellAttack', entry.classId),
             ...wornInfusions(build, live, registry)
               .filter((i) => infusionKey(i.featureId) === 'enhanced-arcane-focus')
               .map((i) => ({
@@ -829,7 +863,7 @@ function sourceLabel(source: string, registry: Registry): string {
   return registry.entries.get(source)?.name ?? source;
 }
 
-type Equipped = { instanceId: string; def: ItemDef }[];
+type Equipped = EquippedItem[];
 
 /**
  * PHB 2014 unarmored AC formulas: Barbarian adds CON (a shield is fine), Monk adds WIS (no
@@ -904,10 +938,8 @@ function dualWieldParts(features: readonly CharacterFeature[], equipped: Equippe
 }
 
 function wornArmor(equipped: Equipped) {
-  return {
-    body: equipped.find(({ def }) => def.armor && def.armor.category !== 'shield')?.def,
-    shield: equipped.find(({ def }) => def.armor?.category === 'shield')?.def,
-  };
+  const { body, shield } = wornArmorItems(equipped);
+  return { body: body?.def, shield: shield?.def };
 }
 
 /** PHB 2014: armor base + DEX (light full, medium max +2, heavy none); 10 + DEX unarmored; a shield adds its bonus. */
@@ -972,21 +1004,31 @@ function speed(
   load: Encumbrance,
   stationary: boolean,
   arcaneArmorId?: string,
+  minimum?: Part,
 ): Stat {
-  const parts: Part[] = [{ label: race.name, value: race.speed }, ...extra];
+  const parts: Part[] = [{ label: race.name, value: race.speed }];
+  if (minimum && race.speed < minimum.value)
+    parts.push({ label: minimum.label, value: minimum.value - race.speed });
+  parts.push(...extra);
   const heavy = equipped.find(
     ({ instanceId, def }) => instanceId !== arcaneArmorId && def.armor?.category === 'heavy',
   )?.def;
   // 2014 Dwarf Speed ignores heavy armor's STR penalty, including inherited subraces.
   // https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#DwarfTraits
   const dwarf = race.id === 'race.dwarf' || race.subraceOf === 'race.dwarf';
-  if (load.mode !== 'variant' && !dwarf && heavy?.armor?.strMin && strScore < heavy.armor.strMin) {
+  if (
+    load.mode !== 'variant' &&
+    !minimum &&
+    !dwarf &&
+    heavy?.armor?.strMin &&
+    strScore < heavy.armor.strMin
+  ) {
     parts.push({
       label: `${heavy.name} (STR ${heavy.armor.strMin})`,
       value: -HEAVY_ARMOR_SPEED_PENALTY,
     });
   }
-  if (load.speedPenalty > 0)
+  if (load.speedPenalty > 0 && !minimum)
     parts.push({
       label: load.level === 'heavy' ? 'Heavily encumbered' : 'Encumbered',
       value: -load.speedPenalty,

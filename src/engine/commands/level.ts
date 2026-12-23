@@ -4,6 +4,7 @@ import { applyLevelChoices, LevelChoicesSchema } from '../calc/level-choices';
 import { applyLevelSpells, LevelSpellsSchema } from '../calc/level-spells';
 import { optionalRules } from '../calc/campaign-rules';
 import { averageHpRoll, type HitDie } from '../calc/hp';
+import { earnedScore } from '../calc/item-bonuses';
 import { INFUSION_PREFIX, infusionOptionIds } from '../calc/infusions';
 import { endInfusionIn } from './infusions';
 import { MULTICLASS_RULES, meetsMinimum, minimumText } from '../calc/multiclass';
@@ -208,7 +209,7 @@ function prepare(ctx: CommandContext, input: LevelUpPayload) {
     campaign: ctx.campaign,
     build,
     registry: ctx.registry,
-    score: (ability) => ctx.sheet.abilities[ability].score.value,
+    score: (ability) => earnedScore(ctx.sheet.abilities, ability),
     classId,
     newLevel: classLevel,
     choices: choices ?? {},
