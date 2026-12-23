@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M61 Campaign day. M60 Party assets is built; only its live check on a throwaway Supabase project remains. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** M61 T2 onwards. Manual QA for M46, M59 and M60. DM tools (M52–M55) wait for the user's go-ahead. Live party checks (M43, M47, M57, M58, M60) need a disposable Supabase project.
+**Current milestone:** none in progress. M60 Party assets and M61 Campaign day are built; only their live checks on a throwaway Supabase project remain. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** Manual QA for M46, M59, M60 and M61. DM tools (M52–M55) wait for the user's go-ahead. Live party checks (M43, M47, M57, M58, M60, M61) need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -499,7 +499,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T5 Supabase migration and row-level security tests
 - [x] T6 Sync and applying day changes on the owner's device
 - [x] T7 Party screen, Game Clock card, badge, Find entry
-- [ ] T8 Gate
+- [x] T8 Gate
 
 ### M60 — Party assets
 
@@ -581,6 +581,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M61 T8 gate: full browser run passes at both widths; party mock run passes except the known Bench link check. Live check waits for a throwaway project.
 - 2026-12-23 — M61 T7: campaign day on the Party screen, Game clock card, New day step and badge; suggest, agree, accept, reject and undo.
 - 2026-12-23 — M61 T6: day events queue offline and sync; each owner's app moves its own characters to the campaign day and back on Undo.
 - 2026-12-23 — M61 T5: campaign day events table; only DMs change the day, players suggest or cancel; row-level security tests.

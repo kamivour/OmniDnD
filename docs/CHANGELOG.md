@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 12:11 — Campaign day is ready to try
+
+- Shared campaigns now keep everyone on one day. Things to judge by hand are in the M61 list of MANUAL_QA.
+- Checked with a pretend server only, not a real Supabase project with two accounts.
+- Checks pass, except the older test for signed-out Bench links, which also failed before this work.
+
 ## 2026-12-23 12:08 — One campaign day for the whole party
 
 - The Party screen shows the campaign day. The DM moves it, answers suggestions and can undo a change; a New day? badge shows when suggestions wait.

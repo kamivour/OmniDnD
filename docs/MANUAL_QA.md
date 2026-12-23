@@ -460,6 +460,16 @@ Needs the same throwaway Supabase project with the M58 migration.
 - [ ] As DM, lock assets and ask a player to try a change. Judge whether the disabled buttons and the "not applied" history line explain what happened.
 - [ ] At 375 px and 1440 px, judge whether the assets sit well under the party cards.
 
+## M61 — Campaign day
+
+- [ ] Apply migration 20261223120000_campaign_day.sql, then start a shared day as DM. Judge whether the first-day choice and its default are clear.
+- [ ] As a player, take two long rests before the DM looks. Check your suggestion grew by two days and the DM sees one row.
+- [ ] Have two players suggest different days. Judge whether the DM can pick, type another day or reject without explanation.
+- [ ] Move the day too far, then Undo. Check that ended effects and spent dawn charges came back on the players' phones.
+- [ ] Turn one phone offline, move the day as DM, then reconnect. Judge whether the "Changes from the DM" note explains what happened.
+- [ ] Judge whether the "New day?" badge on the campaign card and in the HUD is noticeable but not annoying.
+- [ ] Rules: ask your DM whether dawn items recharging on the day change, not on the rest, suits the table.
+
 ## Side — Bloom Day and Bloom Night themes
 
 - [ ] Switch to Bloom Day. Judge whether it feels sunny and cheerful, not childish.
