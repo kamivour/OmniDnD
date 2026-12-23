@@ -469,5 +469,710 @@
       "cubicFeet": 282,
       "extradimensional": true
     }
+  },
+  {
+    "id": "item.ring-of-protection",
+    "bonuses": {
+      "ac": 1,
+      "saves": 1
+    }
+  },
+  {
+    "id": "item.cloak-of-protection",
+    "bonuses": {
+      "ac": 1,
+      "saves": 1
+    }
+  },
+  {
+    "id": "item.luck-blade",
+    "bonuses": {
+      "saves": 1
+    }
+  },
+  {
+    "id": "item.robe-of-stars",
+    "bonuses": {
+      "saves": 1
+    }
+  },
+  {
+    "id": "item.stone-of-good-luck-luckstone",
+    "bonuses": {
+      "saves": 1,
+      "checks": 1
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-protection",
+    "bonuses": {
+      "ac": 1
+    }
+  },
+  {
+    "id": "item.bracers-of-defense",
+    "bonuses": {
+      "ac": 2,
+      "acUnarmored": true
+    }
+  },
+  {
+    "id": "item.robe-of-the-archmagi",
+    "bonuses": {
+      "unarmored": {
+        "base": 15
+      },
+      "spellAttack": 2,
+      "spellDc": 2
+    }
+  },
+  {
+    "id": "item.barrier-tattoo-uncommon",
+    "bonuses": {
+      "unarmored": {
+        "base": 12
+      }
+    }
+  },
+  {
+    "id": "item.barrier-tattoo-rare",
+    "bonuses": {
+      "unarmored": {
+        "base": 15,
+        "maxDex": 2
+      }
+    }
+  },
+  {
+    "id": "item.barrier-tattoo-very-rare",
+    "bonuses": {
+      "unarmored": {
+        "base": 18,
+        "maxDex": 0
+      }
+    }
+  },
+  {
+    "id": "item.amulet-of-health",
+    "bonuses": {
+      "scores": {
+        "CON": {
+          "set": 19
+        }
+      }
+    }
+  },
+  {
+    "id": "item.gauntlets-of-ogre-power",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 19
+        }
+      }
+    }
+  },
+  {
+    "id": "item.headband-of-intellect",
+    "bonuses": {
+      "scores": {
+        "INT": {
+          "set": 19
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-hill",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 21
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-stone",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 23
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-frost",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 23
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-fire",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 25
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-cloud",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 27
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-giant-strength-storm",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "set": 29
+        }
+      }
+    }
+  },
+  {
+    "id": "item.belt-of-dwarvenkind",
+    "bonuses": {
+      "scores": {
+        "CON": {
+          "add": 2,
+          "max": 20
+        }
+      },
+      "defenses": {
+        "resistances": ["poison"]
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-agility",
+    "bonuses": {
+      "scores": {
+        "DEX": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-fortitude",
+    "bonuses": {
+      "scores": {
+        "CON": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-insight",
+    "bonuses": {
+      "scores": {
+        "WIS": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-intellect",
+    "bonuses": {
+      "scores": {
+        "INT": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-leadership",
+    "bonuses": {
+      "scores": {
+        "CHA": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.ioun-stone-of-strength",
+    "bonuses": {
+      "scores": {
+        "STR": {
+          "add": 2,
+          "max": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "item.boots-of-the-winterlands",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.brooch-of-shielding",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["force"]
+      }
+    }
+  },
+  {
+    "id": "item.cloak-of-arachnida",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["poison"]
+      }
+    }
+  },
+  {
+    "id": "item.frost-brand",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-warmth",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-elemental-command-fire",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.staff-of-fire",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.staff-of-frost",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.lifewell-tattoo",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["necrotic"]
+      }
+    }
+  },
+  {
+    "id": "item.periapt-of-proof-against-poison",
+    "bonuses": {
+      "defenses": {
+        "immunities": ["poison"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-acid",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["acid"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-cold",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-fire",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-force",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["force"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-lightning",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["lightning"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-necrotic",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["necrotic"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-poison",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["poison"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-psychic",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["psychic"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-radiant",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["radiant"]
+      }
+    }
+  },
+  {
+    "id": "item.ring-of-resistance-thunder",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["thunder"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-black",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["acid"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-copper",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["acid"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-blue",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["lightning"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-bronze",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["lightning"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-brass",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-gold",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-red",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["fire"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-green",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["poison"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-silver",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.dragon-scale-mail-white",
+    "bonuses": {
+      "defenses": {
+        "resistances": ["cold"]
+      }
+    }
+  },
+  {
+    "id": "item.staff-of-power",
+    "bonuses": {
+      "ac": 2,
+      "saves": 2,
+      "spellAttack": 2
+    }
+  },
+  {
+    "id": "item.staff-of-the-woodlands",
+    "bonuses": {
+      "spellAttack": 2
+    }
+  },
+  {
+    "id": "item.staff-of-the-magi",
+    "bonuses": {
+      "spellAttack": 2
+    }
+  },
+  {
+    "id": "item.talisman-of-ultimate-evil",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellClasses": ["class.cleric", "class.paladin"]
+    }
+  },
+  {
+    "id": "item.talisman-of-pure-good",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellClasses": ["class.cleric", "class.paladin"]
+    }
+  },
+  {
+    "id": "item.wand-of-the-war-mage-1",
+    "bonuses": {
+      "spellAttack": 1
+    }
+  },
+  {
+    "id": "item.all-purpose-tool-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1,
+      "spellClasses": ["class.artificer"]
+    }
+  },
+  {
+    "id": "item.amulet-of-the-devout-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1
+    }
+  },
+  {
+    "id": "item.arcane-grimoire-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1,
+      "spellClasses": ["class.wizard"]
+    }
+  },
+  {
+    "id": "item.bloodwell-vial-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1,
+      "spellClasses": ["class.sorcerer"]
+    }
+  },
+  {
+    "id": "item.moon-sickle-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1,
+      "spellClasses": ["class.druid", "class.ranger"]
+    }
+  },
+  {
+    "id": "item.rhythm-makers-drum-1",
+    "bonuses": {
+      "spellAttack": 1,
+      "spellDc": 1,
+      "spellClasses": ["class.bard"]
+    }
+  },
+  {
+    "id": "item.wand-of-the-war-mage-2",
+    "bonuses": {
+      "spellAttack": 2
+    }
+  },
+  {
+    "id": "item.all-purpose-tool-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2,
+      "spellClasses": ["class.artificer"]
+    }
+  },
+  {
+    "id": "item.amulet-of-the-devout-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2
+    }
+  },
+  {
+    "id": "item.arcane-grimoire-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2,
+      "spellClasses": ["class.wizard"]
+    }
+  },
+  {
+    "id": "item.bloodwell-vial-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2,
+      "spellClasses": ["class.sorcerer"]
+    }
+  },
+  {
+    "id": "item.moon-sickle-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2,
+      "spellClasses": ["class.druid", "class.ranger"]
+    }
+  },
+  {
+    "id": "item.rhythm-makers-drum-2",
+    "bonuses": {
+      "spellAttack": 2,
+      "spellDc": 2,
+      "spellClasses": ["class.bard"]
+    }
+  },
+  {
+    "id": "item.wand-of-the-war-mage-3",
+    "bonuses": {
+      "spellAttack": 3
+    }
+  },
+  {
+    "id": "item.all-purpose-tool-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3,
+      "spellClasses": ["class.artificer"]
+    }
+  },
+  {
+    "id": "item.amulet-of-the-devout-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3
+    }
+  },
+  {
+    "id": "item.arcane-grimoire-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3,
+      "spellClasses": ["class.wizard"]
+    }
+  },
+  {
+    "id": "item.bloodwell-vial-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3,
+      "spellClasses": ["class.sorcerer"]
+    }
+  },
+  {
+    "id": "item.moon-sickle-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3,
+      "spellClasses": ["class.druid", "class.ranger"]
+    }
+  },
+  {
+    "id": "item.rhythm-makers-drum-3",
+    "bonuses": {
+      "spellAttack": 3,
+      "spellDc": 3,
+      "spellClasses": ["class.bard"]
+    }
+  },
+  {
+    "id": "item.revelers-concertina",
+    "bonuses": {
+      "spellDc": 2,
+      "spellClasses": ["class.bard"]
+    }
+  },
+  {
+    "id": "item.bracers-of-archery",
+    "bonuses": {
+      "damage": 2,
+      "weaponIds": ["item.longbow", "item.shortbow"]
+    }
+  },
+  {
+    "id": "item.boots-of-striding-and-springing",
+    "bonuses": {
+      "minimumSpeed": 30
+    }
   }
 ]

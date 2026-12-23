@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 17:36 — Catalogue items carry their bonuses (M62 T3)
+
+- 86 magic items now change your sheet by themselves, such as Cloak of Protection, Amulet of Health, giant strength belts, resistance rings and Tasha's spellcasting focuses.
+- Check characters you already have: if you typed in an item's bonus by hand before, remove your manual fix or it counts twice.
+- Effects you switch on, or that work only in some situations, stay as notes for you to apply. Checks pass.
+
 ## 2026-12-23 17:36 — Item bonuses reach the sheet (M62 T2)
 
 - The sheet can now add bonuses from items you have equipped (and attuned to, if the item asks for it). Each number's breakdown names the item.
