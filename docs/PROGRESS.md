@@ -1,7 +1,7 @@
 # OmniDnD — Progress
 
-**Current milestone:** M60 Party assets is built; only the live check on a throwaway Supabase project remains. M59 Guild dues is done. M50 still has 289 monster findings for a page review (Q53).
-**Next up:** Apply the party assets migration and run the M60 live check. M59 and M46 manual QA. DM tools (M52–M55) wait for the user's go-ahead. Live M43 and M47 account checks need a disposable Supabase project.
+**Current milestone:** M61 Campaign day. M60 Party assets is built; only its live check on a throwaway Supabase project remains. M50 still has 289 monster findings for a page review (Q53).
+**Next up:** M61 T2 onwards. Manual QA for M46, M59 and M60. DM tools (M52–M55) wait for the user's go-ahead. Live party checks (M43, M47, M57, M58, M60) need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
 
@@ -85,6 +85,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M58 | Undo requests for DM changes | 7 | doing | Players ask to undo a DM change with a reason; the DM accepts or rejects; see [PLAN.md](PLAN.md) |
 | M59 | Guild dues and other upkeep | 5 | done | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
 | M60 | Party assets | 8 | doing | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
+| M61 | Campaign day | 8 | doing | Days only, one shared day per campaign set by the DM, player suggestions, and an Undo that restores effects and charges; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -490,6 +491,16 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4: Feature summary and duplicate item note
 - [x] T5: Gate
 
+### M61 — Campaign day
+- [x] T1 Plan and decisions
+- [ ] T2 Engine: day-only clock
+- [ ] T3 Screens show days only; "New day?" after a long rest
+- [ ] T4 Engine: campaign day events, align, undo of a day change
+- [ ] T5 Supabase migration and row-level security tests
+- [ ] T6 Sync and applying day changes on the owner's device
+- [ ] T7 Party screen, Game Clock card, badge, Find entry
+- [ ] T8 Gate
+
 ### M60 — Party assets
 
 - [x] T1: Design review
@@ -570,6 +581,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M61 T1: planned the shared campaign day: days only, player suggestions, DM decides, real Undo.
 - 2026-12-22 — Fix: spell cards opened from pick lists inside dialogs now scroll with the mouse wheel.
 - 2026-12-22 — Fix: character builder has its own Hit points step, so HP rolls no longer sit under Choices.
 - 2026-12-22 — M60 T8 partly: full browser run passes at both widths, party mock run passes except the known Bench link test; seven QA items. Live check waits for a throwaway Supabase project.

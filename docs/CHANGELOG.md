@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 11:14 — Plan for one campaign day
+
+- Planned: the app will show only "Day 12", without hours, and a shared campaign will have one day that the DM sets.
+- Players suggest a day; the DM accepts, picks another day, or rejects.
+- Next: the day-only clock. Nothing has changed in the app yet.
+
 ## 2026-12-22 19:53 — Long spell descriptions scroll while picking
 
 - When you hover a spell name in Manage spells or level up, a long description now scrolls with the mouse wheel instead of being cut off.

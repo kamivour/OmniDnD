@@ -544,6 +544,41 @@ Shared assets cannot use the "last copy wins" sync that characters use: two play
 
 Only shared campaigns have assets. The app records damage and repairs that the table decided; it does not run ship combat, crews or travel. 2014 rules only.
 
+## M61 — Campaign day: one shared clock for the party
+
+Requested 2026-12-23. Each character has its own clock, so a party drifts apart: one player pressed "+1 day", another forgot. The hours are also more than anyone keeps track of.
+
+### What changes
+
+- **Days only.** The app shows "Day 12", never an hour. Combat still counts rounds. An effect that lasts minutes or hours ends after a long enough rest, on a new day, or when the player presses End.
+- **Resting never changes the day.** A rest restores what it restores. After a long rest the app asks "New day?". Items that recharge at dawn recharge when the day changes.
+- **Shared campaign day.** A shared campaign has one day, on the Party screen. The DM and co-DMs change it. Every character in the campaign follows, including players who were offline, on their next sync.
+- **Start day.** The DM picks it once; the default is the day of the character furthest ahead. Characters are moved to that day without time passing: running effects keep their remaining time. Until then, every player changes their own day as before.
+- **Suggestions.** A player suggests a day ("today is Day 15"), not a number of days to add. Each player has at most one suggestion, can raise or cancel it, and can agree with someone else's. The DM sees them grouped by day, accepts one, picks another day, or rejects. Moving to Day 15 closes suggestions up to Day 15; a suggestion for Day 16 keeps waiting. A badge reminds the DM.
+- **Undo.** The DM can undo the last day change. Each character gets its day, ended effects and item charges back. Anything the player changed after the day change stays as the player left it, and the app names what it could not restore.
+- **Unshared campaigns** have no suggestions; the player changes the day directly.
+
+### How it syncs
+
+Day changes and suggestions are append-only events in Supabase, like party assets (M60). Each app replays them in server order. The owner's app applies day changes to the owner's characters through logged engine commands and remembers the last event it applied, so an event is never applied twice.
+
+### Tasks
+
+| Task | Deliverable |
+|---|---|
+| T1 | Plan and decisions |
+| T2 | Engine: day-only clock. Rests stay inside the day, a new command changes the day, dawn recharge follows the day; tests |
+| T3 | Screens show days only; "New day?" after a long rest |
+| T4 | Pure engine module for campaign day events (start, set, undo, suggest, cancel, reject), plus align and undo of a day change on a character; tests |
+| T5 | Supabase migration: clock events table, day changes by DMs only, no update or delete, row-level security tests (PGlite) |
+| T6 | Sync: offline queue, pull and replay, the owner's app applies day changes and undos; tests |
+| T7 | Campaign day on the Party screen and in the Game Clock card, suggestion badge, Find entry |
+| T8 | Gate: tests, both widths, party e2e with the mock backend, at most ten QA items; live check on a throwaway Supabase project |
+
+### Boundaries
+
+No calendar, no hours, no automatic approval by majority. If the DM is away, players wait or the DM adds a co-DM. The day never moves backwards except by Undo.
+
 ## M52–M55 — DM tools (later)
 
 Not scheduled. These start only after the user's go-ahead and after M51 (D173, D277). Research, numbers and risks are in [DM_RESEARCH.md](DM_RESEARCH.md). The setup: the DM's laptop shows the map on a TV, players use phones, budget 0 USD. DM screens target laptop and tablet; the player phone view works at 375 px.

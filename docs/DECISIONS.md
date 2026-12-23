@@ -6,6 +6,9 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D304 | 2026-12-23 | Undoing a day change restores ended effects and item charges. If the player changed the same thing after the day change, the player's version stays and the app names what was not restored | An undo must not erase play that happened since |
+| D303 | 2026-12-23 | A shared campaign has one day that only DMs change. Players suggest a target day, not a number of days to add, so two players noticing the same missed day never count twice | Suggestions from different players can disagree; the DM decides |
+| D302 | 2026-12-23 | The app shows days only, no hours (replaces the display in D46 and the +8 h in D59). Rests do not change the day; the long rest warning is "already took a long rest on this day" instead of 24 hours | Nobody at the table tracks hours |
 | D301 | 2026-12-22 | Put in and Take out change your character's purse and the treasury together, and undoing your own move gives the coins back on both sides. A claim adds a catalogue item to your inventory, but Return or an undone claim does not take it out. When the DM undoes a player's move, only the treasury changes | The app never removes items or coins from a character without that player doing it |
 | D300 | 2026-12-22 | Party assets follow the reviewed mockups. Damage below a vehicle's threshold can still be logged ("Log anyway") and shows as no damage in the history. The DM may add or remove treasury coins without a character. An undo is refused when a later change touched the same vehicle, loot or coin | Keeps a record of the hit without changing HP; the DM hands out rewards; undo never breaks a later change |
 | D299 | 2026-12-22 | Every party member may change party assets; each change shows its author, and the DM can lock them so only the DM changes them (was Q61) | Friends share the boat; the DM keeps a brake |
