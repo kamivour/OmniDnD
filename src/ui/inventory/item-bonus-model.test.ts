@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registry } from '../../data/registry';
-import { ItemBonusesSchema } from '../../engine/schema';
-import { bonusRows, buildItemBonuses, newBonusRow } from './item-bonus-model';
+import { ItemBonusesSchema, type ItemBonuses } from '../../engine/schema';
+import { bonusRows, buildItemBonuses, itemBonusTexts, newBonusRow } from './item-bonus-model';
 
 describe('custom item bonuses', () => {
   it('keeps every catalogue bonus when it is loaded and saved again', () => {
@@ -52,5 +52,40 @@ describe('custom item bonuses', () => {
       ac: 1,
       acUnarmored: true,
     });
+  });
+});
+
+describe('itemBonusTexts', () => {
+  const texts = (bonuses: ItemBonuses) => itemBonusTexts({ bonuses }, registry);
+
+  it('says something for every catalogue item with bonuses', () => {
+    for (const entry of registry.entries.values()) {
+      if (entry.kind !== 'item' || !entry.bonuses) continue;
+      const lines = itemBonusTexts(entry, registry);
+      expect(lines.length, entry.id).toBeGreaterThan(0);
+      expect(lines.join(), entry.id).not.toMatch(/undefined|NaN|\[object/);
+    }
+  });
+
+  it('joins equal attack and damage bonuses and keeps different ones apart', () => {
+    expect(texts({ attack: 1, damage: 1 })).toEqual(['+1 attack and damage']);
+    expect(texts({ attack: 1, damage: 2 })).toEqual(['+1 attack', '+2 damage']);
+    expect(texts({ spellDc: 2 })).toEqual(['+2 spell save DC']);
+  });
+
+  it('writes the limits of AC, score and defense bonuses', () => {
+    expect(
+      texts({
+        ac: -1,
+        acUnarmored: true,
+        scores: { STR: { set: 19 }, CON: { add: 2, max: 20 } },
+        defenses: { resistances: ['fire', 'cold'] },
+      }),
+    ).toEqual([
+      '−1 AC without armor or shield',
+      'STR 19 if lower',
+      '+2 CON (up to 20)',
+      'Resistance to fire, cold',
+    ]);
   });
 });

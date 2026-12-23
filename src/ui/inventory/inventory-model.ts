@@ -1,6 +1,9 @@
 import type { CharacterState } from '../../engine/calc/sheet';
+import { itemBonusState, type ItemBonusState } from '../../engine/calc/item-bonuses';
+import { baseChoices, ownedItemDef } from '../../engine/calc/magic-equipment';
 import type { ItemUseCost } from '../../engine/calc/item-use';
 import { characterRegistry, type Registry } from '../../engine/registry';
+import { itemBonusTexts } from './item-bonus-model';
 import type { ItemCharges, ItemDef, ItemUse } from '../../engine/schema';
 
 export interface InventoryItem {
@@ -14,6 +17,10 @@ export interface InventoryItem {
   charges?: number;
   rechargePending?: boolean;
   locationNote?: string;
+  /** What the item adds to the sheet and whether it does so now. */
+  bonuses?: { texts: string[]; state: ItemBonusState };
+  /** Weapons or armor a magic item can be made from, when the player has to pick one. */
+  baseChoices?: ItemDef[];
 }
 
 export interface InventoryGroup {
@@ -29,7 +36,9 @@ type ResolvedItem = { owned: OwnedItem; item: InventoryItem };
 
 function resolveItem(owned: OwnedItem, state: InventoryState, registry: Registry): InventoryItem {
   const live = state.live.items[owned.instanceId];
-  const def = characterRegistry(registry, state.build).get('item', owned.itemId);
+  const own = characterRegistry(registry, state.build);
+  const def = ownedItemDef(owned, own);
+  const choices = baseChoices(own.get('item', owned.itemId), own);
   const charges = def.charges
     ? Math.min(live?.charges ?? def.charges.max, def.charges.max)
     : live?.charges;
@@ -42,8 +51,19 @@ function resolveItem(owned: OwnedItem, state: InventoryState, registry: Registry
     attuned: live?.attuned ?? false,
     ...(charges === undefined ? {} : { charges }),
     ...(live?.rechargePending && { rechargePending: true }),
+    ...(def.bonuses && {
+      bonuses: { texts: itemBonusTexts(def, own), state: itemBonusState(def, live) },
+    }),
+    ...(choices.length > 0 && { baseChoices: choices }),
   };
 }
+
+export const BONUS_STATE_LABELS: Record<ItemBonusState, string> = {
+  active: 'Active',
+  'none-left': 'None left',
+  'needs-equip': 'Needs equip',
+  'needs-attunement': 'Needs attunement',
+};
 
 /** Quantity with the custom unit when one is recorded, for example "40 × liter of water". */
 export function itemCountText(quantity: number, def: Pick<ItemDef, 'unit'>): string {

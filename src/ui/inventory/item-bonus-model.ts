@@ -1,6 +1,7 @@
 import { ABILITIES, type Ability } from '../../engine/calc/abilities';
 import type { DamageType } from '../../engine/rules2014';
-import type { ItemBonuses } from '../../engine/schema';
+import type { Registry } from '../../engine/registry';
+import type { ItemBonuses, ItemDef } from '../../engine/schema';
 
 /** The bonuses a player can give a custom item (D305), in menu order. */
 export const BONUS_TYPES = {
@@ -139,4 +140,73 @@ export function buildItemBonuses(
     next.spellClasses = saved.spellClasses;
   if (saved?.minimumSpeed !== undefined) next.minimumSpeed = saved.minimumSpeed;
   return Object.keys(next).length > 0 ? { bonuses: next, errors: [] } : { errors: [] };
+}
+
+const signed = (value: number) => (value < 0 ? `−${-value}` : `+${value}`);
+
+/** Short lines for what an item adds, such as "+1 AC" or "Resistance to fire". */
+export function itemBonusTexts(def: Pick<ItemDef, 'bonuses'>, registry: Registry): string[] {
+  const { bonuses } = def;
+  if (!bonuses) return [];
+  const names = (kind: 'item' | 'class', ids: readonly string[] | undefined, before: string) =>
+    ids ? ` ${before} ${ids.map((id) => registry.get(kind, id).name).join(', ')}` : '';
+  /** Two bonuses of the same size read as one: "+1 attack and damage". */
+  const pair = (
+    first: number | undefined,
+    second: number | undefined,
+    labels: [string, string],
+    limit: string,
+  ) =>
+    first !== undefined && first === second
+      ? [`${signed(first)} ${labels[0]} and ${labels[1]}${limit}`]
+      : [first, second].flatMap((value, index) =>
+          value === undefined ? [] : [`${signed(value)} ${labels[index]}${limit}`],
+        );
+  const { unarmored, scores, defenses } = bonuses;
+  return [
+    ...(bonuses.ac === undefined
+      ? []
+      : [`${signed(bonuses.ac)} AC${bonuses.acUnarmored ? ' without armor or shield' : ''}`]),
+    ...(unarmored
+      ? [
+          `AC ${unarmored.base}${
+            unarmored.maxDex === 0
+              ? ''
+              : unarmored.maxDex === undefined
+                ? ' + DEX'
+                : ` + DEX (up to ${unarmored.maxDex})`
+          } without armor`,
+        ]
+      : []),
+    ...(bonuses.saves === undefined ? [] : [`${signed(bonuses.saves)} saving throws`]),
+    ...(bonuses.checks === undefined ? [] : [`${signed(bonuses.checks)} ability checks`]),
+    ...pair(
+      bonuses.attack,
+      bonuses.damage,
+      ['attack', 'damage'],
+      names('item', bonuses.weaponIds, 'with'),
+    ),
+    ...pair(
+      bonuses.spellAttack,
+      bonuses.spellDc,
+      ['spell attack', 'spell save DC'],
+      names('class', bonuses.spellClasses, 'for'),
+    ),
+    ...(bonuses.speed === undefined ? [] : [`${signed(bonuses.speed)} ft speed`]),
+    ...(bonuses.minimumSpeed === undefined ? [] : [`Speed at least ${bonuses.minimumSpeed} ft`]),
+    ...ABILITIES.flatMap((ability) => {
+      const rule = scores?.[ability];
+      if (!rule) return [];
+      return 'set' in rule
+        ? [`${ability} ${rule.set} if lower`]
+        : [`+${rule.add} ${ability}${rule.max === undefined ? '' : ` (up to ${rule.max})`}`];
+    }),
+    ...(['resistances', 'immunities', 'vulnerabilities'] as const).flatMap((type) =>
+      defenses?.[type]?.length
+        ? [
+            `${{ resistances: 'Resistance', immunities: 'Immunity', vulnerabilities: 'Vulnerability' }[type]} to ${defenses[type].join(', ')}`,
+          ]
+        : [],
+    ),
+  ];
 }

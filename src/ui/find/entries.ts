@@ -1,3 +1,4 @@
+import { ownedItemDef } from '../../engine/calc/magic-equipment';
 import { registry, registryFor } from '../../data/registry';
 import { TOOLS } from '../../data/tools';
 import { TOOL_OBJECTIVE_LABELS } from '../../engine/calc/tools';
@@ -49,12 +50,11 @@ export function characterEntries(build: CharacterBuild, sheet: Sheet): FindEntry
     }
   }
   for (const item of build.items) {
-    const def = own.entries.get(item.itemId);
-    if (def)
+    if (own.entries.get(item.itemId)?.kind === 'item')
       add({
-        id: `character.${item.itemId}`,
+        id: `character.${item.itemId}${item.baseItemId ? `.${item.baseItemId}` : ''}`,
         group: 'character',
-        title: def.name,
+        title: ownedItemDef(item, own).name,
         detail: 'Item · Inventory',
         target: { kind: 'go', path: 'inventory' },
       });

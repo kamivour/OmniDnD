@@ -1,3 +1,4 @@
+import { ownedItemDef } from '../../engine/calc/magic-equipment';
 import { useId, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { registryFor } from '../../data/registry';
@@ -52,7 +53,7 @@ export function InventoryAttunement() {
         <ul className="list-disc space-y-1 pl-4 text-sm">
           {attuned.map((item) => (
             <li key={item.instanceId} className="wrap-anywhere">
-              {registry.get('item', item.itemId).name}
+              {ownedItemDef(item, registry).name}
               {item.notes ? ` · ${item.notes}` : ''}
               {state.live.items[item.instanceId]?.qty === 0 ? ' · quantity 0' : ''}
             </li>

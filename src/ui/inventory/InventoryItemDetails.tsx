@@ -2,14 +2,21 @@ import { useRef } from 'react';
 import { useStore } from 'zustand';
 import { registry, registryFor } from '../../data/registry';
 import { armorReplacements } from '../../engine/calc/equipment';
-import { adjustItemQuantity, equipItem, type Command } from '../../engine/commands';
+import { adjustItemQuantity, chooseItemBase, equipItem, type Command } from '../../engine/commands';
 import { storageStatusStore } from '../../state/persistence';
 import { useCommand } from '../commands/command-context';
+import { inputClass } from '../components/fields';
 import { Icon } from '../components/Icon';
 import { useCharacter } from '../hooks/useCharacter';
 import { ItemChargeControls } from './InventoryCharges';
 import { ItemUseControls } from './InventoryUse';
-import { inventoryItem, itemCountText, regainText, type InventoryItem } from './inventory-model';
+import {
+  BONUS_STATE_LABELS,
+  inventoryItem,
+  itemCountText,
+  regainText,
+  type InventoryItem,
+} from './inventory-model';
 
 const button =
   'grid min-h-11 min-w-11 place-items-center rounded-btn border border-border text-text hover:bg-surface-2 disabled:opacity-40';
@@ -18,6 +25,20 @@ function useInventoryItem(instanceId: string) {
   const { state, sheet } = useCharacter();
   const item = inventoryItem(state, registry, instanceId);
   return { state, sheet, item };
+}
+
+/** What the item adds to the sheet, and what is missing when it adds nothing. */
+export function ItemBonusLine({ item }: { item: InventoryItem }) {
+  if (!item.bonuses) return null;
+  const { texts, state } = item.bonuses;
+  return (
+    <p className="text-sm wrap-anywhere">
+      {texts.join(' · ')}{' '}
+      <span className={state === 'active' ? 'text-heal' : 'text-text-muted'}>
+        ({BONUS_STATE_LABELS[state]})
+      </span>
+    </p>
+  );
 }
 
 /** Read-only content also works inside the shared hover tooltip. */
@@ -36,6 +57,7 @@ export function InventoryItemCard({ item }: { item: InventoryItem }) {
         </div>
       </div>
       {summary && <p className="whitespace-pre-line wrap-anywhere text-text">{summary}</p>}
+      <ItemBonusLine item={item} />
       {item.notes && <p className="whitespace-pre-line wrap-anywhere">{item.notes}</p>}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
         <dt className="text-text-muted">Quantity</dt>
@@ -171,6 +193,32 @@ export function InventoryItemControls({ instanceId }: { instanceId: string }) {
         <p className="text-xs text-text-muted">
           Equipping replaces {replacements.map(({ def }) => def.name).join(', ')}.
         </p>
+      )}
+      {item.baseChoices && (
+        <label className="flex min-w-0 flex-col gap-1 text-sm">
+          Base item
+          <select
+            aria-label={`Base item: ${item.def.name}`}
+            value={item.def.baseItemId ?? ''}
+            disabled={conflict}
+            onChange={(event) =>
+              apply(chooseItemBase, { instanceId, baseItemId: event.target.value || null })
+            }
+            className={inputClass}
+          >
+            <option value="">Choose base…</option>
+            {item.baseChoices.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {!item.def.baseItemId && (
+            <span className="text-xs text-text-muted">
+              Its attack or AC joins the sheet after you choose what it is made from.
+            </span>
+          )}
+        </label>
       )}
       <ItemChargeControls instanceId={instanceId} />
       <ItemUseControls instanceId={instanceId} />

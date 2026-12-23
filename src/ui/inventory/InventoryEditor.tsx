@@ -9,6 +9,7 @@ import {
   removeInventoryItem,
   type InventoryItemBaseline,
 } from '../../engine/commands/inventory';
+import { baseChoices, ownedItemDef } from '../../engine/calc/magic-equipment';
 import type { ItemDef } from '../../engine/schema';
 import { storageStatusStore } from '../../state/persistence';
 import { characterStore } from '../../state/character-store';
@@ -60,6 +61,7 @@ export function InventoryEditor({
       : null,
   );
   const [selectedId, setSelectedId] = useState(baseline?.item.itemId ?? '');
+  const [baseItemId, setBaseItemId] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<ItemDef['category'] | ''>('');
   const [otherSources, setOtherSources] = useState(false);
@@ -78,6 +80,7 @@ export function InventoryEditor({
   const removalIntro = useRef<HTMLParagraphElement>(null);
   const prefix = useId();
   const selected = selectedId ? registry.get('item', selectedId) : undefined;
+  const bases = request.kind === 'add' && selected ? baseChoices(selected, registry) : [];
   const stale =
     request.kind === 'edit' &&
     (!baseline ||
@@ -109,6 +112,7 @@ export function InventoryEditor({
   const added = {
     instanceId,
     itemId: selectedId,
+    ...(bases.some(({ id }) => id === baseItemId) ? { baseItemId } : {}),
     quantity: quantityValue,
     ...(container ? { container } : {}),
     ...(notes ? { notes } : {}),
@@ -258,7 +262,7 @@ export function InventoryEditor({
                 <ul className="list-disc space-y-2 pl-4">
                   {children.map((item) => (
                     <li key={item.instanceId} className="wrap-anywhere">
-                      {registry.get('item', item.itemId).name}
+                      {ownedItemDef(item, registry).name}
                       {item.notes ? ` · ${item.notes}` : ''}
                     </li>
                   ))}
@@ -372,6 +376,27 @@ export function InventoryEditor({
             )}
             {(request.kind === 'edit' || (selected && !choosing)) && (
               <>
+                {bases.length > 0 && (
+                  <Field
+                    label="Base item"
+                    htmlFor={`${prefix}-base`}
+                    hint="What this magic item is made from. You can choose it later in Inventory."
+                  >
+                    <select
+                      id={`${prefix}-base`}
+                      value={bases.some(({ id }) => id === baseItemId) ? baseItemId : ''}
+                      onChange={(event) => setBaseItemId(event.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Choose base…</option>
+                      {bases.map(({ id, name }) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
                 <Field
                   label="Quantity"
                   htmlFor={`${prefix}-quantity`}

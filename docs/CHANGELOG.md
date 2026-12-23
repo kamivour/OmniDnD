@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 18:12 — See item bonuses in Inventory (M62 T6)
+
+- Each item with bonuses lists them in Inventory, with Active, Needs equip or Needs attunement next to them.
+- Magic weapons and armor such as Weapon, +1 have a Base item list. Choose one, and the attack or AC joins the sheet. Items already in your bag wait for your choice.
+- Next: the final check of the milestone. Checks pass.
+
 ## 2026-12-23 17:58 — Give your own items bonuses (M62 T5)
 
 - The custom item form has a Bonuses section: AC, saves, checks, attack, damage, spell attack and DC, speed, ability scores and damage resistances.

@@ -136,3 +136,39 @@ test('a custom item with bonuses changes the sheet while equipped', async ({ pag
   await main(page).getByRole('checkbox', { name: 'Equipped: Ward Ring', exact: true }).check();
   await expect(ac).toContainText(String(before + 2));
 });
+
+test('a magic weapon asks for its base, then attacks while equipped', async ({ page }) => {
+  const file = fixture();
+  file.build.items.push(
+    { instanceId: 'blade', itemId: 'item.weapon-1' },
+    { instanceId: 'cloak', itemId: 'item.cloak-of-protection' },
+  );
+  file.live.items.blade = { qty: 1, equipped: true, attuned: false };
+  file.live.items.cloak = { qty: 1, equipped: false, attuned: false };
+  await page.goto('/settings');
+  await saved(page);
+  await page.getByLabel('Import character JSON', { exact: true }).setInputFiles({
+    name: 'custom.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  const importing = page.getByRole('dialog', { name: 'Import character', exact: true });
+  await importing.getByRole('button', { name: 'Add character', exact: true }).click();
+  await expect(importing).toBeHidden();
+  await page.goto('/characters/custom/inventory');
+  await saved(page);
+
+  const cloak = main(page).getByRole('article').filter({ hasText: 'Cloak of Protection' });
+  await expect(cloak).toContainText('+1 AC · +1 saving throws (Needs equip)');
+  await cloak.getByRole('checkbox', { name: /^Equipped/ }).check();
+  await expect(cloak).toContainText('(Needs attunement)');
+
+  await main(page)
+    .getByRole('combobox', { name: /^Base item: / })
+    .selectOption('Longsword');
+  const blade = main(page).getByRole('article').filter({ hasText: '(Longsword)' });
+  await expect(blade).toContainText('+1 attack and damage (Active)');
+  await saved(page);
+  await page.goto('/characters/custom/combat');
+  await expect(main(page)).toContainText('(Longsword)');
+});

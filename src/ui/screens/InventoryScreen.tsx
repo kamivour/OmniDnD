@@ -12,6 +12,7 @@ import { useCharacter } from '../hooks/useCharacter';
 import {
   InventoryItemCard,
   InventoryItemControls,
+  ItemBonusLine,
   LiveInventoryItemDetail,
 } from '../inventory/InventoryItemDetails';
 import { inventoryGroups } from '../inventory/inventory-model';
@@ -142,6 +143,7 @@ export function InventoryScreen() {
                       ? ''
                       : ` · ${item.charges} charges`}
                   </p>
+                  <ItemBonusLine item={item} />
                   {item.notes && (
                     <p className="whitespace-pre-line text-sm wrap-anywhere">{item.notes}</p>
                   )}

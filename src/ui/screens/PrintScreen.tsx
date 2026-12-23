@@ -1,3 +1,4 @@
+import { ownedItemDef } from '../../engine/calc/magic-equipment';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { useStore } from 'zustand';
@@ -280,7 +281,7 @@ function PrintSheet() {
               const row = live.items[item.instanceId];
               return (
                 <li key={item.instanceId} className="text-sm">
-                  {reg.get('item', item.itemId).name}
+                  {ownedItemDef(item, reg).name}
                   {row && row.qty !== 1 ? ` ×${row.qty}` : ''}
                   {row?.equipped ? ' (equipped)' : ''}
                   {row?.attuned ? ' (attuned)' : ''}
