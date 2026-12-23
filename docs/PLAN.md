@@ -579,6 +579,47 @@ Day changes and suggestions are append-only events in Supabase, like party asset
 
 No calendar, no hours, no automatic approval by majority. If the DM is away, players wait or the DM adds a co-DM. The day never moves backwards except by Undo.
 
+## M62 — Item bonuses: gear changes the sheet
+
+Requested 2026-12-23. A Cloak of Protection in the bag changes nothing on the sheet today: catalogue items carry text only, magic weapons and armor have no base weapon or armor, and custom items have nowhere to enter a bonus.
+
+### What changes
+
+- **Always-on bonuses apply by themselves:** AC, saving throws, ability checks, weapon attack and damage, spell attack and save DC, ability scores, speed and resistances. Each one is a named line in the breakdown ("Cloak of Protection +1").
+- **Anything conditional or activated stays manual:** Flame Tongue's fire, advantage, bonuses against one kind of attacker, items with a command word. The item text still says what they do.
+- **When a bonus is active:** the item has a quantity above 0, is equipped, and is attuned if it needs attunement. Items that only need to be carried (Luckstone) also use Equip. An unattuned magic weapon still attacks as its ordinary weapon.
+- **Magic weapons and armor get a base.** "Weapon, +1" asks which weapon it is. Items with one possible base (Dwarven Plate) need no choice. Items already in a bag show "Choose base"; the app never guesses.
+- **Custom items** get the same list of bonuses: pick a type, enter a number.
+- **Inventory shows the state** of each item with bonuses: Active, Needs equip, or Needs attunement.
+
+### Rules handled
+
+- Two copies of the same item count once. Different items add up.
+- An item that sets a score (Amulet of Health) does nothing when the score is already higher. An item that adds to a score stops at its stated maximum.
+- Ability score increases at level-up use the score without items.
+- When maximum HP drops because an item comes off, current HP drops to the new maximum.
+- Manual overrides still win.
+
+### Existing characters
+
+Bonuses appear after the update without any action. A player who made up for a missing bonus another way, for example with a higher base score, has it counted twice and must undo that by hand. The changelog says so.
+
+### Tasks
+
+| Task | Deliverable |
+|---|---|
+| T1 | Plan and decisions |
+| T2 | Engine: bonus data on items, active rule, sheet and resistances; tests |
+| T3 | Bonuses for SRD, Tasha and Xanathar catalogue items; tests |
+| T4 | Engine: base weapon or armor for magic items, command to choose it; tests |
+| T5 | Custom item editor: Bonuses section |
+| T6 | Inventory: bonuses, state and "Choose base" |
+| T7 | Gate: tests, both widths, at most ten QA items |
+
+### Boundaries
+
+Tomes, manuals and potions change the character for good or for a time, so the player records them. Armor of Resistance and similar items whose type the DM picks are entered as a custom item. No item gives advantage or extra dice automatically.
+
 ## M52–M55 — DM tools (later)
 
 Not scheduled. These start only after the user's go-ahead and after M51 (D173, D277). Research, numbers and risks are in [DM_RESEARCH.md](DM_RESEARCH.md). The setup: the DM's laptop shows the map on a TV, players use phones, budget 0 USD. DM screens target laptop and tablet; the player phone view works at 375 px.

@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 17:19 — Plan: item bonuses on the sheet
+
+- Next up: equipped magic items will change your sheet by themselves, for example +1 AC and saves from a Cloak of Protection.
+- Magic weapons and armor will ask which base they are, and custom items will get a list of bonuses.
+- Nothing in the app has changed yet. Checks not needed.
+
 ## 2026-12-23 12:11 — Campaign day is ready to try
 
 - Shared campaigns now keep everyone on one day. Things to judge by hand are in the M61 list of MANUAL_QA.

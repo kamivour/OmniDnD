@@ -6,6 +6,9 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D307 | 2026-12-23 | Two copies of the same item give their bonus once, and level-up ability increases ignore item bonuses when checking the maximum of 20 | 2014 effects with the same name do not combine; an item can be taken off later |
+| D306 | 2026-12-23 | A magic weapon or armor without a fixed type asks the player for its base ("Choose base"); the app never guesses. Existing characters get item bonuses without any action, and manual overrides still win | A wrong guess would change AC or damage silently |
+| D305 | 2026-12-23 | Only always-on item bonuses apply automatically, and only while the item is equipped and, if required, attuned. Conditional and activated bonuses stay manual; carried-only items also use Equip | One simple rule for every item; the app does not decide situational effects |
 | D304 | 2026-12-23 | Undoing a day change restores ended effects and item charges. If the player changed the same thing after the day change, the player's version stays and the app names what was not restored | An undo must not erase play that happened since |
 | D303 | 2026-12-23 | A shared campaign has one day that only DMs change. Players suggest a target day, not a number of days to add, so two players noticing the same missed day never count twice | Suggestions from different players can disagree; the DM decides |
 | D302 | 2026-12-23 | The app shows days only, no hours (replaces the display in D46 and the +8 h in D59). Rests do not change the day; the long rest warning is "already took a long rest on this day" instead of 24 hours | Nobody at the table tracks hours |

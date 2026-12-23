@@ -1,6 +1,6 @@
 # OmniDnD — Progress
 
-**Current milestone:** none in progress. M60 Party assets and M61 Campaign day are built; only their live checks on a throwaway Supabase project remain. M50 still has 289 monster findings for a page review (Q53).
+**Current milestone:** M62 Item bonuses. M60 Party assets and M61 Campaign day are built; only their live checks on a throwaway Supabase project remain. M50 still has 289 monster findings for a page review (Q53).
 **Next up:** Manual QA for M46, M59, M60 and M61. DM tools (M52–M55) wait for the user's go-ahead. Live party checks (M43, M47, M57, M58, M60, M61) need a disposable Supabase project.
 
 Status: `todo` · `doing` · `done` · `blocked`
@@ -86,6 +86,7 @@ Build for multiple campaigns and characters, including friends' future character
 | M59 | Guild dues and other upkeep | 5 | done | Recurring costs on the game clock with Pay or Skip; Guild Membership suggests 5 gp a month; see [PLAN.md](PLAN.md) |
 | M60 | Party assets | 8 | doing | Shared vehicles with HP, treasury and loot on the Party screen, synced as append-only events; design review first; see [PLAN.md](PLAN.md) |
 | M61 | Campaign day | 8 | doing | Days only, one shared day per campaign set by the DM, player suggestions, and an Undo that restores effects and charges; see [PLAN.md](PLAN.md) |
+| M62 | Item bonuses | 7 | doing | Equipped and attuned gear changes the sheet, magic weapons and armor get a base, custom items get bonuses; see [PLAN.md](PLAN.md) |
 | Side | Bloom Day and Bloom Night themes | 7 | todo | Later, side task: pastel garden themes with outlined buttons, swirl background and a desktop flower frame; see [BLOOM_THEMES_PLAN.md](BLOOM_THEMES_PLAN.md) |
 
 All remaining milestones are planned below. Still build one milestone at a time; later screens stay placeholders until their milestone starts.
@@ -491,6 +492,15 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T4: Feature summary and duplicate item note
 - [x] T5: Gate
 
+### M62 — Item bonuses
+- [x] T1 Plan and decisions
+- [ ] T2 Engine: bonus data, active rule, sheet and resistances
+- [ ] T3 Catalogue bonuses for SRD, Tasha and Xanathar
+- [ ] T4 Engine: base weapon or armor for magic items
+- [ ] T5 Custom item Bonuses section
+- [ ] T6 Inventory shows bonuses, state and "Choose base"
+- [ ] T7 Gate
+
 ### M61 — Campaign day
 - [x] T1 Plan and decisions
 - [x] T2 Engine: day-only clock
@@ -581,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M62 T1: planned item bonuses (gear changes the sheet, bases for magic weapons and armor, custom item bonuses); decisions D305–D307.
 - 2026-12-23 — M61 T8 gate: full browser run passes at both widths; party mock run passes except the known Bench link check. Live check waits for a throwaway project.
 - 2026-12-23 — M61 T7: campaign day on the Party screen, Game clock card, New day step and badge; suggest, agree, accept, reject and undo.
 - 2026-12-23 — M61 T6: day events queue offline and sync; each owner's app moves its own characters to the campaign day and back on Undo.
