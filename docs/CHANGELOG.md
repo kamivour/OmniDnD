@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 11:50 — Server table for the campaign day
+
+- New Supabase migration 20261223120000_campaign_day.sql: run it once in the SQL Editor before using a shared campaign day.
+- Until then the app keeps working; each player changes their own day as before.
+- Only the DM and co-DMs can change the day. Players can only suggest one.
+- Checks pass.
+
 ## 2026-12-23 11:45 — Rules for the shared campaign day
 
 - Behind the scenes only: the app can now move a character to the campaign day, and take a day back with its ended effects and charges.

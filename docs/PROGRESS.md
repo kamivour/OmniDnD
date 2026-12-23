@@ -496,7 +496,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T2 Engine: day-only clock
 - [x] T3 Screens show days only; "New day?" after a long rest
 - [x] T4 Engine: campaign day events, align, undo of a day change
-- [ ] T5 Supabase migration and row-level security tests
+- [x] T5 Supabase migration and row-level security tests
 - [ ] T6 Sync and applying day changes on the owner's device
 - [ ] T7 Party screen, Game Clock card, badge, Find entry
 - [ ] T8 Gate
@@ -581,6 +581,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M61 T5: campaign day events table; only DMs change the day, players suggest or cancel; row-level security tests.
 - 2026-12-23 — M61 T4: replay of shared day events; characters follow, align to and undo a campaign day, keeping the player's later changes.
 - 2026-12-23 — M61 T3: day picker on the Game clock, “New day?” step after a long rest; full browser run passes at both widths.
 - 2026-12-23 — M61 T2: the clock counts days only; rests stop at midnight and never change the day; dawn recharge follows the day.

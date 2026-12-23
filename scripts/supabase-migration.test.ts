@@ -607,3 +607,45 @@ it('keeps party asset changes append-only, in order, for members and DMs only', 
   await asUser(owner);
   expect(await rows()).toEqual(['a1:dm', 'a2:player']);
 });
+
+it('lets members suggest a campaign day and only DMs change it', async () => {
+  const add = (id: string, author: string, change: unknown, campaign = 'codm') =>
+    db.query(
+      `insert into public.campaign_day_events(id, campaign_id, author_id, change)
+       values ($1, $2, $3, $4::jsonb)`,
+      [id, campaign, author, JSON.stringify(change)],
+    );
+  const ids = async () =>
+    (
+      await db.query<{ id: string }>('select id from public.campaign_day_events order by seq')
+    ).rows.map((row) => row.id);
+
+  await asUser(owner);
+  await add('d1', owner, { kind: 'start', day: 14 });
+  await asUser(player);
+  await add('d2', player, { kind: 'propose', day: 15 });
+  await add('d3', player, { kind: 'cancel' });
+  for (const change of [
+    { kind: 'start', day: 1 },
+    { kind: 'set', day: 15 },
+    { kind: 'undo', eventId: 'd1' },
+    { kind: 'reject', day: 15 },
+    {},
+    [],
+  ])
+    await expect(add('d4', player, change)).rejects.toThrow();
+  // Nobody writes as someone else, twice with one id, or a large change.
+  await expect(add('d4', owner, { kind: 'propose', day: 15 })).rejects.toThrow();
+  await expect(add('d2', player, { kind: 'cancel' })).rejects.toThrow();
+  await expect(add('d4', player, { kind: 'cancel', x: 'x'.repeat(600) })).rejects.toThrow();
+  await expect(db.query("update public.campaign_day_events set change = '{}'")).rejects.toThrow();
+  await expect(db.query('delete from public.campaign_day_events')).rejects.toThrow();
+
+  await asUser(declined);
+  expect(await ids()).toEqual([]);
+  await expect(add('d5', declined, { kind: 'propose', day: 15 })).rejects.toThrow();
+
+  await asUser(owner);
+  await add('d6', owner, { kind: 'set', day: 15 });
+  expect(await ids()).toEqual(['d1', 'd2', 'd3', 'd6']);
+});
