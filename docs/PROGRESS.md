@@ -496,7 +496,7 @@ The live two-account check uses the disposable Supabase setup from M43.
 - [x] T1 Plan and decisions
 - [x] T2 Engine: bonus data, active rule, sheet and resistances
 - [x] T3 Catalogue bonuses for SRD, Tasha and Xanathar
-- [ ] T4 Engine: base weapon or armor for magic items
+- [x] T4 Engine: base weapon or armor for magic items
 - [ ] T5 Custom item Bonuses section
 - [ ] T6 Inventory shows bonuses, state and "Choose base"
 - [ ] T7 Gate
@@ -591,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-23 — M62 T4: magic weapons and armor take stats from their base; single bases apply alone, several need a recorded choice.
 - 2026-12-23 — M62 T3: 86 catalogue items carry always-on bonuses; conditional and activated effects stay notes.
 - 2026-12-23 — M62 T2: item bonuses feed AC, saves, checks, attacks, spells, speed, scores and resistances while equipped and attuned; HP lowers when max HP drops.
 - 2026-12-23 — M62 T1: planned item bonuses (gear changes the sheet, bases for magic weapons and armor, custom item bonuses); decisions D305–D307.

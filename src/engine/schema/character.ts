@@ -223,6 +223,8 @@ export const CharacterBuildSchema = z
       z.strictObject({
         instanceId: z.string().min(1),
         itemId: refId('item'),
+        /** The base weapon or armor the player chose for a magic item with several. */
+        baseItemId: refId('item').optional(),
         /** instanceId of the container it sits in. */
         container: z.string().optional(),
         notes: z.string().optional(),

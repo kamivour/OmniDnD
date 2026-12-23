@@ -9,7 +9,7 @@ import { inputClass } from '../components/fields';
 import { cx } from '../cx';
 import { CompendiumArt } from './CompendiumArt';
 import { WeaponProperties } from './WeaponProperties';
-import { equipmentProfile } from './equipment-reference';
+import { equipmentProfile } from '../../engine/calc/magic-equipment';
 import { TIER_LABELS } from './compendium-model';
 
 const ITEM_HEADER_FACTS = new Set(['Type', 'Rarity', 'Weapon', 'Armor', 'Base item', 'Attunement']);

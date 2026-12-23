@@ -244,6 +244,7 @@ export function validateManagementData(state: ManagementData, bundled: Registry)
     }
     for (const item of build.items) {
       registry.get('item', item.itemId);
+      if (item.baseItemId) registry.get('item', item.baseItemId);
       if (item.container && !build.items.some(({ instanceId }) => instanceId === item.container))
         throw new Error(`Item ${item.instanceId} has missing container ${item.container}`);
     }

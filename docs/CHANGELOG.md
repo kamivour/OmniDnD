@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 17:48 — Magic weapons and armor use their base item (M62 T4)
+
+- Magic items with one possible base now give a real attack or AC: Dagger of Venom, Elven Chain, magic staffs (as quarterstaffs) and others.
+- If you equipped a second plain armor to stand in for a magic one, unequip the plain one.
+- Items that fit several bases, such as Weapon +1, get their "Choose base" button in the next step. Checks pass.
+
 ## 2026-12-23 17:36 — Catalogue items carry their bonuses (M62 T3)
 
 - 86 magic items now change your sheet by themselves, such as Cloak of Protection, Amulet of Health, giant strength belts, resistance rings and Tasha's spellcasting focuses.

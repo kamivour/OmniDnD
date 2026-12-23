@@ -1,5 +1,5 @@
-import type { Registry } from '../../engine/registry';
-import type { ItemDef } from '../../engine/schema';
+import type { Registry } from '../registry';
+import { CUSTOM_ITEM_PREFIX, type ItemDef } from '../schema';
 
 type Weapon = NonNullable<ItemDef['weapon']>;
 type Armor = NonNullable<ItemDef['armor']>;
@@ -13,6 +13,8 @@ interface EquipmentReference {
   weaponBonus?: number;
   armorBonus?: number;
   ignoreArmorPenalties?: true;
+  /** The wearer counts as proficient with this armor. */
+  proficient?: true;
   attunement?: string;
   note?: string;
 }
@@ -42,8 +44,10 @@ const dragonScale = { bases: ['item.scale-mail'], armorBonus: 1 };
 const ammunition = { ammunition: true, fit: 'Any ammunition' } as const;
 const anyWeapon = { fit: 'Any weapon' };
 const sickle = { bases: ['item.sickle'] };
+/** 2014 DMG ch. 7: a magic staff also works as a quarterstaff unless its text says otherwise. */
+const staff = { bases: ['item.quarterstaff'] };
 
-/** 2014 reference metadata only. Equipping these IDs continues to use the existing registry. */
+/** Which base weapon or armor a magic item uses, and its own plus (2014). */
 export const equipmentReferences: Partial<Record<string, EquipmentReference>> = {
   'item.adamantine-armor': {
     bases: mediumOrHeavy.filter((id) => id !== 'item.hide-armor'),
@@ -87,7 +91,7 @@ export const equipmentReferences: Partial<Record<string, EquipmentReference>> = 
   'item.dragon-scale-mail-red': dragonScale,
   'item.dragon-scale-mail-silver': dragonScale,
   'item.dragon-scale-mail-white': dragonScale,
-  'item.dragon-slayer': anySword,
+  'item.dragon-slayer': { ...anySword, weaponBonus: 1 },
   'item.dwarven-plate': { bases: ['item.plate-armor'], armorBonus: 2 },
   'item.dwarven-thrower': {
     bases: ['item.warhammer'],
@@ -99,6 +103,7 @@ export const equipmentReferences: Partial<Record<string, EquipmentReference>> = 
   'item.elven-chain': {
     bases: ['item.chain-shirt'],
     armorBonus: 1,
+    proficient: true,
     note: 'You count as proficient with this armor.',
   },
   'item.flame-tongue': { ...anySword, note: 'While lit, hits deal an extra 2d6 fire damage.' },
@@ -141,6 +146,21 @@ export const equipmentReferences: Partial<Record<string, EquipmentReference>> = 
   'item.shield-of-missile-attraction': shield,
   'item.spellguard-shield': shield,
   'item.smoldering-armor': { bases: [...bodyArmor, 'item.shield'], fit: 'Any armor' },
+  'item.staff-of-adornment': staff,
+  'item.staff-of-birdcalls': staff,
+  'item.staff-of-charming': staff,
+  'item.staff-of-fire': staff,
+  'item.staff-of-flowers': staff,
+  'item.staff-of-frost': staff,
+  'item.staff-of-healing': staff,
+  'item.staff-of-power': { ...staff, weaponBonus: 2 },
+  'item.staff-of-striking': { ...staff, weaponBonus: 3 },
+  'item.staff-of-swarming-insects': staff,
+  'item.staff-of-the-magi': { ...staff, weaponBonus: 2 },
+  'item.staff-of-the-python': staff,
+  'item.staff-of-the-woodlands': { ...staff, weaponBonus: 2 },
+  'item.staff-of-thunder-and-lightning': { ...staff, weaponBonus: 2 },
+  'item.staff-of-withering': staff,
   'item.sun-blade': {
     bases: ['item.longsword'],
     weaponBonus: 2,
@@ -197,4 +217,79 @@ export function equipmentProfile(item: ItemDef, registry: Registry, variantId?: 
       ...(reference?.ignoreArmorPenalties && { strMin: undefined, stealthDisadvantage: false }),
     },
   };
+}
+
+/** Whether the player may pick this base for the magic item. Custom items are never a base. */
+export function isEligibleBase(item: ItemDef, baseId: string, registry: Registry): boolean {
+  return (
+    !item.weapon &&
+    !item.armor &&
+    equipmentReferences[item.id] !== undefined &&
+    !baseId.startsWith(CUSTOM_ITEM_PREFIX) &&
+    equipmentBases(item, registry).some(({ id }) => id === baseId)
+  );
+}
+
+/** The bases to choose from; empty when the item has none or only one possible base. */
+export function baseChoices(item: ItemDef, registry: Registry): ItemDef[] {
+  if (item.weapon || item.armor || !equipmentReferences[item.id]) return [];
+  const bases = equipmentBases(item, registry).filter(
+    ({ id }) => !id.startsWith(CUSTOM_ITEM_PREFIX),
+  );
+  return bases.length > 1 ? bases : [];
+}
+
+interface OwnedItem {
+  itemId: string;
+  baseItemId?: string | undefined;
+}
+
+const merged = new WeakMap<ItemDef, WeakMap<ItemDef, ItemDef>>();
+
+/**
+ * The definition one owned item really uses. A magic weapon or armor gets the stats of its only
+ * possible base, or of the base the player chose; without a choice it has none (D306).
+ */
+export function ownedItemDef(owned: OwnedItem, registry: Registry): ItemDef {
+  const def = registry.get('item', owned.itemId);
+  const reference = equipmentReferences[def.id];
+  if (!reference || def.weapon || def.armor) return def;
+  const single = reference.bases?.length === 1 ? reference.bases[0] : undefined;
+  const baseId = single ?? owned.baseItemId;
+  const base = baseId === undefined ? undefined : registry.entries.get(baseId);
+  if (base?.kind !== 'item') return def;
+  const cached = merged.get(def)?.get(base);
+  if (cached) return cached;
+  if (!single && !isEligibleBase(def, base.id, registry)) return def;
+  const { weaponBonus, armorBonus } = reference;
+  const bonuses = {
+    ...def.bonuses,
+    ...(base.weapon && weaponBonus && { attack: weaponBonus, damage: weaponBonus }),
+    ...(base.armor && armorBonus && { ac: armorBonus }),
+  };
+  const weight = def.weight ?? base.weight;
+  const result: ItemDef = {
+    ...def,
+    ...(!single && { name: `${def.name} (${base.name})` }),
+    baseItemId: base.id,
+    ...(weight !== undefined && { weight }),
+    ...(base.weapon && { weapon: { ...base.weapon, ...reference.weapon } }),
+    ...(base.armor && {
+      armor: reference.ignoreArmorPenalties
+        ? { category: base.armor.category, baseAc: base.armor.baseAc, stealthDisadvantage: false }
+        : base.armor,
+    }),
+    ...(Object.keys(bonuses).length > 0 && { bonuses }),
+  };
+  const byBase = merged.get(def) ?? new WeakMap<ItemDef, ItemDef>();
+  merged.set(def, byBase.set(base, result));
+  return result;
+}
+
+/** Proficient by armor category, or because the item itself says so (Elven Chain). */
+export function armorProficient(def: ItemDef, armor: readonly string[]): boolean {
+  return (
+    !!def.armor &&
+    (armor.includes(def.armor.category) || equipmentReferences[def.id]?.proficient === true)
+  );
 }

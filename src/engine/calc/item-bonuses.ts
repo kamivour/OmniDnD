@@ -1,6 +1,7 @@
 import { characterRegistry, type Registry } from '../registry';
 import type { CharacterBuild, FeatureDefenses, ItemBonuses, ItemDef, LiveState } from '../schema';
 import type { Ability } from './abilities';
+import { ownedItemDef } from './magic-equipment';
 import { sumParts, type Part } from './stat';
 
 export interface EquippedItem {
@@ -30,10 +31,11 @@ export function equippedItems(
   bundled: Registry,
 ): EquippedItem[] {
   const registry = characterRegistry(bundled, build);
-  return build.items.flatMap(({ instanceId, itemId }) => {
+  return build.items.flatMap((owned) => {
+    const { instanceId } = owned;
     const state = liveItem(live, instanceId);
     if (!state?.equipped || state.qty <= 0) return [];
-    return [{ instanceId, def: registry.get('item', itemId) }];
+    return [{ instanceId, def: ownedItemDef(owned, registry) }];
   });
 }
 

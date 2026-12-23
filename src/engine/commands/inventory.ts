@@ -1,6 +1,7 @@
 import { sourceAllows } from '../calc/campaign-rules';
 import { containerLoads } from '../calc/inventory-weight';
 import { isReplicaInstance } from '../calc/infusions';
+import { isEligibleBase, ownedItemDef } from '../calc/magic-equipment';
 import { characterRegistry } from '../registry';
 import type { Draft } from 'immer';
 import { z } from 'zod';
@@ -24,6 +25,8 @@ const BaselineSchema = z.strictObject({
 const AddInventoryItemPayloadSchema = z.strictObject({
   instanceId: InstanceIdSchema,
   itemId: refId('item'),
+  /** The base weapon or armor of a magic item with several possible bases. */
+  baseItemId: refId('item').optional(),
   quantity: z.int().nonnegative(),
   container: InstanceIdSchema.optional(),
   notes: z.string().optional(),
@@ -36,6 +39,11 @@ const EditInventoryItemPayloadSchema = z.strictObject({
   notes: z.string().nullable().optional(),
   expected: BaselineSchema.optional(),
 });
+const ChooseItemBasePayloadSchema = z.strictObject({
+  instanceId: InstanceIdSchema,
+  /** Null: no base chosen, so no weapon or armor stats. */
+  baseItemId: refId('item').nullable(),
+});
 const RemoveInventoryItemPayloadSchema = z.strictObject({
   instanceId: InstanceIdSchema,
   expected: BaselineSchema.optional(),
@@ -44,6 +52,7 @@ const RemoveInventoryItemPayloadSchema = z.strictObject({
 export type InventoryItemBaseline = z.infer<typeof BaselineSchema>;
 export type AddInventoryItemPayload = z.infer<typeof AddInventoryItemPayloadSchema>;
 export type EditInventoryItemPayload = z.infer<typeof EditInventoryItemPayloadSchema>;
+export type ChooseItemBasePayload = z.infer<typeof ChooseItemBasePayloadSchema>;
 export type RemoveInventoryItemPayload = z.infer<typeof RemoveInventoryItemPayloadSchema>;
 
 const RESERVED_NEW_IDS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -55,8 +64,8 @@ function ownedItem(ctx: InventoryContext, instanceId: string) {
   const item = ctx.build.items[index];
   const live = Object.hasOwn(ctx.live.items, instanceId) ? ctx.live.items[instanceId] : undefined;
   if (!item || !live) return undefined;
-  const def = ctx.registry.entries.get(item.itemId);
-  return def?.kind === 'item' ? { item, live, def, index } : undefined;
+  if (ctx.registry.entries.get(item.itemId)?.kind !== 'item') return undefined;
+  return { item, live, def: ownedItemDef(item, ctx.registry), index };
 }
 
 function baselineChecks(
@@ -222,7 +231,7 @@ export const addInventoryItem: Command<AddInventoryItemPayload> = {
   check: (ctx, input) => {
     const parsed = AddInventoryItemPayloadSchema.safeParse(input);
     if (!parsed.success) return [block('New item details are invalid')];
-    const { instanceId, itemId, container } = parsed.data;
+    const { instanceId, itemId, baseItemId, container } = parsed.data;
     if (RESERVED_NEW_IDS.has(instanceId)) return [block('Choose a fresh item instance id')];
     if (
       ctx.build.items.some((item) => item.instanceId === instanceId) ||
@@ -231,6 +240,8 @@ export const addInventoryItem: Command<AddInventoryItemPayload> = {
       return [block('That item instance id already exists')];
     const def = ctx.registry.entries.get(itemId);
     if (!def || def.kind !== 'item') return [block('That catalogue item is unavailable')];
+    if (baseItemId !== undefined && !isEligibleBase(def, baseItemId, ctx.registry))
+      return [block(`That base does not fit ${def.name}`)];
     const checks = containerChecks(ctx, instanceId, container);
     if (checks.length === 0)
       checks.push(
@@ -251,11 +262,13 @@ export const addInventoryItem: Command<AddInventoryItemPayload> = {
       checks.push(warn(`${def.name} is outside this campaign's enabled sources`));
     return checks;
   },
-  apply: (draft, { instanceId, itemId, quantity, container, notes }, ctx) => {
-    const def = ctx.registry.get('item', itemId);
+  apply: (draft, { instanceId, itemId, baseItemId, quantity, container, notes }, ctx) => {
+    const base = baseItemId === undefined ? {} : { baseItemId };
+    const def = ownedItemDef({ itemId, ...base }, ctx.registry);
     draft.build.items.push({
       instanceId,
       itemId,
+      ...base,
       ...(container === undefined ? {} : { container }),
       ...(notes === undefined ? {} : { notes }),
     });
@@ -316,6 +329,33 @@ export const editInventoryItem: Command<EditInventoryItemPayload> = {
         changes.push(notes === null ? 'notes cleared' : 'notes updated');
     }
     return `Edit item: ${target.def.name}${changes.length > 0 ? `; ${changes.join('; ')}` : '; recorded choices unchanged'}`;
+  },
+};
+
+/** Record which weapon or armor a magic item is, for example a +1 longsword (D306). */
+export const chooseItemBase: Command<ChooseItemBasePayload> = {
+  name: 'chooseItemBase',
+  check: (ctx, input) => {
+    const parsed = ChooseItemBasePayloadSchema.safeParse(input);
+    if (!parsed.success) return [block('The base item choice is invalid')];
+    const { instanceId, baseItemId } = parsed.data;
+    const target = ownedItem(ctx, instanceId);
+    if (!target) return [block('That item instance is unavailable')];
+    const def = ctx.registry.get('item', target.item.itemId);
+    return baseItemId === null || isEligibleBase(def, baseItemId, ctx.registry)
+      ? []
+      : [block(`That base does not fit ${def.name}`)];
+  },
+  apply: (draft, { instanceId, baseItemId }, ctx) => {
+    const target = ownedItem(ctx, instanceId)!;
+    const item = draft.build.items[target.index]!;
+    const def = ctx.registry.get('item', target.item.itemId);
+    if (baseItemId === null) {
+      delete item.baseItemId;
+      return `${def.name}: base cleared`;
+    }
+    item.baseItemId = baseItemId;
+    return `${def.name}: base ${ctx.registry.get('item', baseItemId).name}`;
   },
 };
 

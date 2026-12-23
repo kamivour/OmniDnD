@@ -11,7 +11,7 @@ import {
   isReplicateInfusion,
   replicaItemId,
 } from '../../engine/calc/infusions';
-import { equipmentBases, equipmentReferences } from './equipment-reference';
+import { equipmentBases, equipmentReferences } from '../../engine/calc/magic-equipment';
 
 type CatalogIcon = Extract<GameIconId, `catalog.${string}`>;
 

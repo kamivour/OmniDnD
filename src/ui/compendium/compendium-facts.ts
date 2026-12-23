@@ -15,7 +15,7 @@ import type { Registry } from '../../engine/registry';
 import type { ItemDef, SpellDef } from '../../engine/schema';
 import { skillName } from '../format';
 import { INFUSION_TARGETS, TIER_LABELS, TYPE_NAMES, titleCase } from './compendium-model';
-import { equipmentProfile } from './equipment-reference';
+import { equipmentProfile } from '../../engine/calc/magic-equipment';
 
 /** One labelled value in the facts grid. */
 export type Fact = readonly [label: string, value: string];

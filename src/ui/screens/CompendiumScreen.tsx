@@ -37,7 +37,7 @@ import { CompendiumArt } from '../compendium/CompendiumArt';
 import { AddToEncounter, MonsterDetail } from '../compendium/MonsterDetail';
 import { PlanButton } from '../compendium/PlanButton';
 import { featPrerequisite } from '../compendium/compendium-facts';
-import { equipmentBases, equipmentProfile } from '../compendium/equipment-reference';
+import { equipmentBases, equipmentProfile } from '../../engine/calc/magic-equipment';
 import {
   COMPENDIUM_TABS,
   TAB_LABELS,

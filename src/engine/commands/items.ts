@@ -5,6 +5,7 @@ import { attunedItems } from '../calc/attunement';
 import { activeInfusions, INFUSIONS, infusionKey, isReplicaInstance } from '../calc/infusions';
 import { itemUseCost } from '../calc/item-use';
 import type { ItemDef } from '../schema';
+import { armorProficient, ownedItemDef } from '../calc/magic-equipment';
 import type { CharacterData, Command, CommandContext } from './runner';
 import {
   block,
@@ -41,7 +42,7 @@ function ownedItem(ctx: CommandContext, instanceId: string) {
   const live = Object.hasOwn(ctx.live.items, instanceId) ? ctx.live.items[instanceId] : undefined;
   if (!item || !live) return undefined;
   try {
-    return { item, live, def: ctx.registry.get('item', item.itemId) };
+    return { item, live, def: ownedItemDef(item, ctx.registry) };
   } catch {
     return undefined;
   }
@@ -95,11 +96,7 @@ export const equipItem: Command<EquipItemPayload> = {
     if (!item) return [block('That item instance is unavailable')];
     if (equipped && item.live.qty === 0) return [block('No quantity left to equip')];
     const checks = [];
-    if (
-      equipped &&
-      item.def.armor &&
-      !ctx.sheet.proficiencies.armor.includes(item.def.armor.category)
-    )
+    if (equipped && item.def.armor && !armorProficient(item.def, ctx.sheet.proficiencies.armor))
       checks.push(
         warn(
           `Not proficient with ${item.def.name}: STR/DEX checks, saves and attacks have disadvantage; you cannot cast spells`,

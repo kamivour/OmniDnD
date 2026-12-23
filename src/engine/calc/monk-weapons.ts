@@ -1,6 +1,7 @@
 import { characterRegistry, type Registry } from '../registry';
 import type { CharacterBuild, ItemDef, LiveState } from '../schema';
 import { parseDice } from './dice';
+import { ownedItemDef } from './magic-equipment';
 import type { Sheet } from './sheet';
 
 export const DEDICATED_WEAPON = 'feature.tce.monk-dedicated-weapon';
@@ -47,10 +48,11 @@ export function dedicatedWeaponOptions(
   if (!sheet.features.some(({ def }) => def.id === DEDICATED_WEAPON)) return [];
   const refs = characterRegistry(registry, build);
   return build.items
-    .flatMap(({ instanceId, itemId }) => {
-      const item = refs.entries.get(itemId);
-      return item?.kind === 'item' &&
-        (live.items[instanceId]?.qty ?? 0) > 0 &&
+    .flatMap((owned) => {
+      const { instanceId, itemId } = owned;
+      if (refs.entries.get(itemId)?.kind !== 'item') return [];
+      const item = ownedItemDef(owned, refs);
+      return (live.items[instanceId]?.qty ?? 0) > 0 &&
         canDedicateWeapon(item, sheet.proficiencies.weapons)
         ? [{ instanceId, name: item.name }]
         : [];

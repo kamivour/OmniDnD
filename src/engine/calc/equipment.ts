@@ -1,6 +1,7 @@
 import { characterRegistry, type Registry } from '../registry';
 import type { ItemDef } from '../schema';
 import { optionalRules } from './campaign-rules';
+import { armorProficient, ownedItemDef } from './magic-equipment';
 import { computeSheet, type CharacterState, type Sheet } from './sheet';
 
 type EquipmentState = Pick<CharacterState, 'build' | 'live'>;
@@ -19,18 +20,19 @@ function equippedArmor(
   armorProficiencies: readonly string[],
 ): WornArmor[] {
   const registry = characterRegistry(bundled, state.build);
-  return state.build.items.flatMap(({ instanceId, itemId }) => {
+  return state.build.items.flatMap((owned) => {
+    const { instanceId } = owned;
     const live = Object.hasOwn(state.live.items, instanceId)
       ? state.live.items[instanceId]
       : undefined;
     if (!live?.equipped || (!includeEmpty && live.qty === 0)) return [];
-    const def = registry.get('item', itemId);
+    const def = ownedItemDef(owned, registry);
     if (!def.armor) return [];
     return [
       {
         instanceId,
         def: def as ArmorItem,
-        proficient: armorProficiencies.includes(def.armor.category),
+        proficient: armorProficient(def, armorProficiencies),
       },
     ];
   });
@@ -56,7 +58,7 @@ export function armorReplacements(
 ): WornArmor[] {
   const item = state.build.items.find((entry) => entry.instanceId === instanceId);
   if (!item) return [];
-  const def = characterRegistry(registry, state.build).get('item', item.itemId);
+  const def = ownedItemDef(item, characterRegistry(registry, state.build));
   if (!def.armor) return [];
   const shield = def.armor.category === 'shield';
   return equippedArmor(state, registry, true, state.build.proficiencies.armor).filter(

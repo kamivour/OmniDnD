@@ -1,5 +1,6 @@
 import { isArtificerFocusTool } from '../calc/focus';
 import { activeInfusions, infusionFits } from '../calc/infusions';
+import { ownedItemDef } from '../calc/magic-equipment';
 import { spellSelectionDetails } from '../calc/spell-selections';
 import { characterRegistry } from '../registry';
 import type { ItemDef, SpellDef } from '../schema';
@@ -26,11 +27,11 @@ const owns = ({ sheet }: Pick<ItemContext, 'sheet'>, id: string) =>
 
 function singleItems(ctx: ItemContext) {
   const refs = characterRegistry(ctx.registry, ctx.build);
-  return ctx.build.items.flatMap(({ instanceId, itemId }) => {
-    const def = refs.entries.get(itemId);
-    return def?.kind === 'item' && ctx.live.items[instanceId]?.qty === 1
-      ? [{ instanceId, def }]
-      : [];
+  return ctx.build.items.flatMap((owned) => {
+    const { instanceId, itemId } = owned;
+    if (refs.entries.get(itemId)?.kind !== 'item') return [];
+    const def = ownedItemDef(owned, refs);
+    return ctx.live.items[instanceId]?.qty === 1 ? [{ instanceId, def }] : [];
   });
 }
 

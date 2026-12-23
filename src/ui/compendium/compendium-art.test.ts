@@ -4,7 +4,7 @@ import { registry } from '../../data/registry';
 import { catalogEntries, matchesFilter } from '../../engine/catalog';
 import { GAME_ICONS } from '../icons/game-icons';
 import { entryArt, equipmentArtwork, featIcons } from './compendium-art';
-import { equipmentBases, equipmentReferences } from './equipment-reference';
+import { equipmentBases, equipmentReferences } from '../../engine/calc/magic-equipment';
 
 describe('Compendium imagery and equipment references', () => {
   it('resolves real icons for every bundled catalog entry', () => {

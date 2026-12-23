@@ -1,6 +1,7 @@
 import { characterRegistry, type Registry } from '../registry';
 import type { ItemDef, LiveState } from '../schema';
 import type { CharacterState } from './sheet';
+import { ownedItemDef } from './magic-equipment';
 import { currencyTotals } from './currency';
 
 interface Fraction {
@@ -190,13 +191,14 @@ export function containerLoads(state: WeightState, bundled: Registry): Container
   const registry = characterRegistry(bundled, state.build);
   const holderOf = holders(state, registry);
   const sums = new Map<string, { weight: Fraction; unknown: number }>();
-  for (const { instanceId, itemId } of state.build.items) {
+  for (const owned of state.build.items) {
+    const { instanceId } = owned;
     const holder = holderOf.get(instanceId);
     if (holder === undefined) continue;
     const quantity = quantityOf(state, instanceId);
     if (quantity === 0) continue;
     const entry = sums.get(holder) ?? { weight: { numerator: 0n, denominator: 1n }, unknown: 0 };
-    const weight = itemFraction(registry.get('item', itemId), quantity);
+    const weight = itemFraction(ownedItemDef(owned, registry), quantity);
     if (weight === undefined) entry.unknown += 1;
     else entry.weight = add(entry.weight, weight);
     sums.set(holder, entry);
@@ -242,10 +244,11 @@ export function inventoryWeight(
   const knownItems: KnownWeightItem[] = [];
   const unknown: UnknownWeightItem[] = [];
   const stowed: StowedItem[] = [];
-  for (const { instanceId, itemId } of state.build.items) {
+  for (const owned of state.build.items) {
+    const { instanceId, itemId } = owned;
     const quantity = quantityOf(state, instanceId);
     if (quantity === 0) continue;
-    const def = registry.get('item', itemId);
+    const def = ownedItemDef(owned, registry);
     const containerId = stowedIn(state, registry, holderOf, instanceId);
     if (containerId !== undefined) {
       stowed.push({ instanceId, itemId, name: def.name, quantity, containerId });

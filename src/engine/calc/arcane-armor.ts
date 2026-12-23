@@ -1,5 +1,6 @@
 import type { Registry } from '../registry';
 import type { CharacterBuild, ItemDef, LiveState } from '../schema';
+import { ownedItemDef } from './magic-equipment';
 
 export const DEFENSIVE_FIELD = 'feature.artificer.armorer-defensive-field';
 export const ARMOR_MODELS = ['guardian', 'infiltrator'] as const;
@@ -10,10 +11,11 @@ export const armorModelName: Record<ArmorModel, string> = {
 };
 
 export function wornSuit(build: CharacterBuild, live: LiveState, registry: Registry) {
-  for (const { instanceId, itemId } of build.items) {
+  for (const owned of build.items) {
+    const { instanceId } = owned;
     const item = live.items[instanceId];
     if (!item?.equipped || item.qty <= 0) continue;
-    const def = registry.get('item', itemId);
+    const def = ownedItemDef(owned, registry);
     if (def.armor && def.armor.category !== 'shield') return { instanceId, def };
   }
   return undefined;

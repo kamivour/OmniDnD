@@ -19,6 +19,7 @@ import {
 } from './infusions';
 import { containerLoads } from './inventory-weight';
 import { asiLevels } from './level-choices';
+import { ownedItemDef } from './magic-equipment';
 import { meetsMinimum, minimumText, MULTICLASS_RULES } from './multiclass';
 import { overrideTargets } from './override-targets';
 import { pendingChoices } from './pending-choices';
@@ -384,7 +385,7 @@ function reviewInventory(ctx: ReviewContext, add: AddFinding) {
       'Used-up items still count while marked attuned. Fix: end attunement to the extra items on Inventory.',
     );
   for (const item of build.items) {
-    const def = registry.get('item', item.itemId);
+    const def = ownedItemDef(item, registry);
     const record = live.items[item.instanceId];
     const name = def.name;
     if (def.charges && record?.charges !== undefined && record.charges > def.charges.max)

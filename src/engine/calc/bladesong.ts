@@ -1,6 +1,7 @@
 import type { Registry } from '../registry';
 import { INCAPACITATING_CONDITIONS } from '../rules2014';
 import type { CharacterBuild, LiveState } from '../schema';
+import { ownedItemDef } from './magic-equipment';
 
 export const BLADESONG = 'feature.wizard.bladesinging-bladesong';
 export const SONG_OF_VICTORY = 'feature.wizard.bladesinging-song-of-victory';
@@ -25,11 +26,11 @@ export function bladesongRestriction(
     conditions.some((condition) => INCAPACITATING_CONDITIONS.includes(condition))
   )
     return 'incapacitated';
-  const armor = build.items.find(({ instanceId, itemId }) => {
-    const item = live.items[instanceId];
+  const armor = build.items.find((owned) => {
+    const item = live.items[owned.instanceId];
     if (!item?.equipped || item.qty <= 0) return false;
-    const def = registry.entries.get(itemId);
-    const category = def?.kind === 'item' ? def.armor?.category : undefined;
+    if (registry.entries.get(owned.itemId)?.kind !== 'item') return false;
+    const category = ownedItemDef(owned, registry).armor?.category;
     return category === 'medium' || category === 'heavy' || category === 'shield';
   });
   if (armor) return 'wearing medium armor, heavy armor or a shield';

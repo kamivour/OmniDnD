@@ -3,6 +3,7 @@ import { recordedLevel, xpForLevel } from './advancement';
 import { CARRY_PER_STR } from '../rules2014';
 import type { HitDieName } from '../schema';
 import { ABILITIES, abilityModifier, type Ability } from './abilities';
+import { ownedItemDef } from './magic-equipment';
 import { proficiencyBonus } from './proficiency';
 import type { CharacterState, Sheet } from './sheet';
 import type { Stat } from './stat';
@@ -134,9 +135,10 @@ export function sheetBreakdowns(
     }),
     attacks: sheet.attacks.map((attack) => {
       if (!attack.damage) return { instanceId: attack.instanceId };
-      const weapon = registry.get('item', attack.itemId).weapon!;
+      const owned = build.items.find(({ instanceId }) => instanceId === attack.instanceId);
+      const weapon = owned && ownedItemDef(owned, registry).weapon;
       const mod = sheet.abilities[attack.ability].mod;
-      const flat = typeof weapon.damage === 'number' ? weapon.damage : undefined;
+      const flat = typeof weapon?.damage === 'number' ? weapon.damage : undefined;
       const calculated = flat === undefined ? mod : Math.max(0, flat + mod);
       const parts = [
         ...(flat === undefined ? [] : [{ label: attack.name, value: flat }]),
@@ -149,7 +151,7 @@ export function sheetBreakdowns(
             ]
           : [`Flat damage: max(0, ${flat} + (${mod})) = ${calculated}.`];
       notes.push(
-        weapon.properties.includes('finesse')
+        attack.properties.includes('finesse')
           ? `Finesse uses the higher of STR and DEX; ${attack.ability} selected.`
           : `${attack.type === 'ranged' ? 'Ranged' : 'Melee'} weapon uses ${attack.ability}.`,
       );
