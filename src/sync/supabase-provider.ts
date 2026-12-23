@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { SyncKindSchema } from '../db/sync-metadata';
+import { ClockEventSchema, type ClockEvent } from '../engine/campaign-clock';
 import { AssetEventSchema, type AssetEvent } from '../engine/party-assets';
 import { authErrorText } from './auth-errors';
 import { avatarProblem, isAvatar } from './avatar';
@@ -23,6 +24,7 @@ import type {
   DmUndoStatus,
   RemoteUndoRequest,
   RemoteAssetEvent,
+  RemoteClockEvent,
 } from './provider';
 
 const TABLE = 'sync_entities';
@@ -30,6 +32,8 @@ const TABLE = 'sync_entities';
 const DM_EDIT_LIMIT = 1000;
 /** Party asset changes read per sync, oldest first, across all campaigns. */
 const ASSET_EVENT_LIMIT = 10000;
+/** Campaign day events read per request; the server never sends more than this at once. */
+const CLOCK_PAGE = 1000;
 
 /** True when PostgREST reports a table the server does not have yet. */
 const missingTable = (error: { code?: string } | null) =>
@@ -616,6 +620,64 @@ export class SupabaseProvider implements SyncProvider {
     });
   }
 
+  async sendClockEvents(events: readonly ClockEvent[]) {
+    const refused: string[] = [];
+    for (const event of events) {
+      const { error } = await this.client.from('campaign_day_events').insert({
+        id: event.id,
+        campaign_id: event.campaignId,
+        author_id: event.authorId,
+        change: event.change,
+      });
+      if (error?.code === '23505') continue;
+      // Not allowed any more, or the campaign is gone: sending it again cannot help.
+      if (error?.code === '42501' || error?.code === '23503') {
+        refused.push(event.id);
+        continue;
+      }
+      if (missingTable(error))
+        throw new Error('This server needs an update before the party can share a day.');
+      if (error) throw new Error(error.message);
+    }
+    return refused;
+  }
+
+  async pullClockEvents(): Promise<RemoteClockEvent[]> {
+    type Row = {
+      id: string;
+      seq: number;
+      campaign_id: string;
+      author_id: string;
+      change: unknown;
+      created_at: string;
+    };
+    const rows: Row[] = [];
+    for (;;) {
+      const { data, error } = await this.client
+        .from('campaign_day_events')
+        .select('id, seq, campaign_id, author_id, change, created_at')
+        .gt('seq', rows.at(-1)?.seq ?? 0)
+        .order('seq', { ascending: true })
+        .limit(CLOCK_PAGE)
+        .returns<Row[]>();
+      // A server without the M61 table simply has no shared day.
+      if (missingTable(error)) return [];
+      if (error) throw new Error(error.message);
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < CLOCK_PAGE) break;
+    }
+    return rows.flatMap((row) => {
+      const parsed = ClockEventSchema.safeParse({
+        id: row.id,
+        campaignId: row.campaign_id,
+        authorId: row.author_id,
+        createdAt: isoTime(row.created_at),
+        change: row.change,
+      });
+      return parsed.success ? [{ ...parsed.data, seq: row.seq }] : [];
+    });
+  }
+
   /** Names and pictures of visible profiles; a server without the avatar column gives names only. */
   private async memberProfiles() {
     type Profile = { user_id: string; display_name: string; avatar?: string | null };
@@ -741,6 +803,7 @@ export class SupabaseProvider implements SyncProvider {
       'campaign_members',
       'campaign_join_requests',
       'party_asset_events',
+      'campaign_day_events',
     ])
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
     channel.subscribe();

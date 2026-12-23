@@ -4,10 +4,12 @@ import { SyncRecordSchema } from '../db/sync-metadata';
 import { characterStore } from '../state/character-store';
 import { partyStore } from '../state/party-store';
 import { loadPartyAssets, syncPartyAssets } from '../state/party-assets';
+import { loadCampaignDays, syncCampaignDays } from '../state/campaign-day';
 import { applyDmRebase, dmEditStore, loadDmEdits, withDmBases } from '../state/dm-edits';
 import { flushPersistence } from '../state/persistence';
 import { SCHEMA_VERSION } from '../engine/schema';
 import { planParty } from './party';
+import { applyCampaignDays } from './day-apply';
 import { applyDmEdits, applyDmUndos } from './dm-apply';
 import type { RemoteMember, SyncProvider } from './provider';
 
@@ -36,6 +38,7 @@ async function readState(): Promise<z.infer<typeof StateSchema>> {
 export async function hydrateParty() {
   partyStore.setState({ members: (await readState()).members });
   await loadPartyAssets();
+  await loadCampaignDays();
 }
 
 export interface PartyReport {
@@ -109,9 +112,9 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   // DM changes (M57): the owner's app applies waiting ones; everyone keeps the history.
   let { dmEdits, dmUndos } = partyStore.getState();
   let error = '';
+  const nameOf = (userId: string) =>
+    members.find((member) => member.userId === userId)?.name || 'The DM';
   try {
-    const nameOf = (userId: string) =>
-      members.find((member) => member.userId === userId)?.name || 'The DM';
     dmEdits = await applyDmEdits(provider, account.id, await provider.pullDmEdits(), nameOf);
     dmUndos = await applyDmUndos(
       provider,
@@ -125,6 +128,9 @@ export async function runPartySync(provider: SyncProvider): Promise<PartyReport>
   }
   // Party assets (M60): send this device's waiting changes, then replay everyone's.
   await syncPartyAssets(provider, account.id);
+  // Campaign day (M61): own characters follow only what the server has accepted.
+  const days = await syncCampaignDays(provider, account.id);
+  if (days) await applyCampaignDays(days, nameOf);
   partyStore.setState({
     members,
     error,

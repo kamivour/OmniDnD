@@ -1,3 +1,4 @@
+import type { ClockEvent } from '../engine/campaign-clock';
 import type { AssetEvent } from '../engine/party-assets';
 import { avatarProblem } from './avatar';
 import { cleanName, NAME_TAKEN, nameKey, nameProblem } from './display-name';
@@ -19,6 +20,7 @@ import type {
   DmUndoStatus,
   RemoteUndoRequest,
   RemoteAssetEvent,
+  RemoteClockEvent,
   SignInResult,
   SyncProvider,
   MemberRole,
@@ -51,6 +53,7 @@ export class MemoryCloud {
   readonly dmUndos: RemoteUndoRequest[] = [];
   /** Party asset changes (M60), append-only. */
   readonly assetEvents: RemoteAssetEvent[] = [];
+  readonly clockEvents: RemoteClockEvent[] = [];
   private nextCode = 1;
 
   key(accountId: string, kind: string, entityId: string) {
@@ -577,6 +580,31 @@ export class MemoryProvider implements SyncProvider {
   pullAssetEvents(): Promise<RemoteAssetEvent[]> {
     return Promise.resolve(
       structuredClone(this.cloud.assetEvents.filter((event) => this.member(event.campaignId))),
+    );
+  }
+
+  sendClockEvents(events: readonly ClockEvent[]) {
+    const me = this.require().id;
+    const refused: string[] = [];
+    for (const event of events) {
+      const role = event.authorId === me && this.member(event.campaignId)?.role;
+      const suggests = event.change.kind === 'propose' || event.change.kind === 'cancel';
+      if (!role || (role === 'player' && !suggests)) {
+        refused.push(event.id);
+        continue;
+      }
+      if (this.cloud.clockEvents.some((row) => row.id === event.id)) continue;
+      this.cloud.clockEvents.push(
+        structuredClone({ ...event, seq: this.cloud.clockEvents.length + 1 }),
+      );
+    }
+    this.cloud.notifyParty();
+    return Promise.resolve(refused);
+  }
+
+  pullClockEvents(): Promise<RemoteClockEvent[]> {
+    return Promise.resolve(
+      structuredClone(this.cloud.clockEvents.filter((event) => this.member(event.campaignId))),
     );
   }
 

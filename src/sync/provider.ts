@@ -1,3 +1,4 @@
+import type { ClockEvent } from '../engine/campaign-clock';
 import type { AssetEvent } from '../engine/party-assets';
 import type { SyncKind } from '../db/sync-metadata';
 import type { CharacterLinkOwner } from './character-links';
@@ -149,6 +150,11 @@ export interface RemoteAssetEvent extends AssetEvent {
   seq: number;
 }
 
+/** A campaign day event as the server keeps it, with its server order (M61). */
+export interface RemoteClockEvent extends ClockEvent {
+  seq: number;
+}
+
 export type DmUndoStatus = 'undone' | 'blocked';
 
 /** A player's request to undo DM changes from one group (M58, D291). */
@@ -245,6 +251,13 @@ export interface PartyProvider {
   sendAssetEvents(events: readonly AssetEvent[]): Promise<void>;
   /** Party asset changes of every campaign this account reads, in server order (M60). */
   pullAssetEvents(): Promise<RemoteAssetEvent[]>;
+  /**
+   * Add campaign day events as this account, in order; an id already sent is skipped (M61).
+   * Returns the ids the server does not allow, such as a new day from someone no longer DM.
+   */
+  sendClockEvents(events: readonly ClockEvent[]): Promise<string[]>;
+  /** Campaign day events of every campaign this account reads, in server order (M61). */
+  pullClockEvents(): Promise<RemoteClockEvent[]>;
   pullParty(): Promise<PartySnapshot>;
   /** Write the campaign record (DM, or owner while nobody is DM). */
   pushSharedCampaign(campaign: {

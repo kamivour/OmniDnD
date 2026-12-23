@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-23 11:50 — Characters follow the campaign day
+
+- Behind the scenes: when the DM moves the day, each player's app moves that player's characters on its next sync, also after being offline.
+- A suggestion made offline is sent later. A day change the server refuses is dropped with a message.
+- Next: the buttons for all this on the Party screen.
+- Checks pass.
+
 ## 2026-12-23 11:50 — Server table for the campaign day
 
 - New Supabase migration 20261223120000_campaign_day.sql: run it once in the SQL Editor before using a shared campaign day.
