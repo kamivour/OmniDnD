@@ -6,6 +6,8 @@ Accounts are optional. Without the two settings in step 3, the app builds as a g
 
 **Existing installations:** Run [the character links migration](../supabase/migrations/20261124150000_character_links.sql) once in the existing project's SQL Editor. It adds the link table and functions. Deploy the updated app after the migration. An older app can still run with the added table in place.
 
+If party members cannot see each other's Backstory or Wishlist, run [the party story migration](../supabase/migrations/20261227120000_party_story.sql) once, then have each player sync. Running `20261117110000_join_requests.sql` again undoes it, so run the party story file again afterwards.
+
 ## 1. Create the account database (Supabase, free tier)
 
 1. Sign up at supabase.com and create a project. Pick a region near your players.

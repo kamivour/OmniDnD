@@ -591,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-27 — Fix: party copies keep story, traits and Wishlist; the M40 database trigger was emptying them. Migration 20261227120000 must be run on the live project.
 - 2026-12-23 — M62 T7: gate passed at both widths; six manual checks added. M62 is built.
 - 2026-12-23 — M62 T6: Inventory shows item bonuses with Active, Needs equip or Needs attunement; magic weapons and armor offer a base item.
 - 2026-12-23 — M62 T5: custom items take always-on bonuses by type and number; limits from imported items are kept.

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-27 10:55 — Party members can see each other's Wishlist
+
+- Fixed: another player's Wishlist, Backstory and traits always looked empty in the party view. The online database was removing them on every upload.
+- To turn the fix on, run 20261227120000_party_story.sql once in the Supabase SQL Editor. No app update is needed.
+- After that, each player opens the app and syncs once; then check a friend's Wishlist. Notes, quests, NPCs, places and session notes stay private.
+- Checks pass.
+
 ## 2026-12-23 18:21 — Item bonuses are finished (M62 T7)
 
 - Equipped gear now changes the sheet by itself, attuned if the item needs it. Existing characters get this after the update, with no action.

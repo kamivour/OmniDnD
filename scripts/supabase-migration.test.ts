@@ -3,10 +3,11 @@ import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import seed from '../data/characters/the-fool.json';
-import { ExportFileSchema } from '../src/engine/schema';
+import { ExportFileSchema, type Journal } from '../src/engine/schema';
 
 const folder = join(import.meta.dirname, '..', 'supabase', 'migrations');
 const migration = readFileSync(join(folder, '20261117110000_join_requests.sql'), 'utf8');
+const partyStory = readFileSync(join(folder, '20261227120000_party_story.sql'), 'utf8');
 const db = new PGlite();
 const owner = '00000000-0000-4000-8000-000000000001';
 const player = '00000000-0000-4000-8000-000000000002';
@@ -47,6 +48,8 @@ it('applies the join-request migration twice without changing existing data', as
     'Preserved name',
   ]);
   await db.exec(migration);
+  // Running the older file again brings back its journal trigger, so the newer one follows it.
+  await db.exec(partyStory);
   expect(
     (await db.query("select to_regclass('public.campaign_join_requests') as name")).rows,
   ).toEqual([{ name: 'campaign_join_requests' }]);
@@ -110,6 +113,31 @@ it('approves and declines idempotently while enforcing membership and owner-only
   ).rejects.toThrow('permission denied');
   await asUser(declined);
   expect((await db.query('select * from public.party_entities')).rows).toEqual([]);
+});
+
+it('shares the story and Wishlist with the party and keeps the rest of the journal private', async () => {
+  const shared: Journal = {
+    backstory: 'Left the circus',
+    personality: 'Loud',
+    ideals: 'Freedom',
+    bonds: 'The troupe',
+    flaws: 'Greedy',
+    relationships: 'A lost sister',
+    appearance: { eyes: 'Green' },
+    wishlist: [{ id: 'w1', text: 'A cloak of elvenkind', tag: 'item' }],
+  };
+  // Older clients can still send the whole journal.
+  const journal: Journal = { ...shared, notes: 'Private notes', quests: [], npcs: [], plans: [] };
+  await asUser(owner);
+  await db.query("select public.share_campaign('story', 'dm', 1, now(), $1::jsonb)", [
+    JSON.stringify({ name: 'Story' }),
+  ]);
+  const { rows } = await db.query<{ payload: unknown }>(
+    `insert into public.party_entities(campaign_id, entity_id, changed_at, schema_version, payload)
+    values ('story', 'hero', now(), 1, $1::jsonb) returning payload`,
+    [JSON.stringify({ build: { journal }, live: {}, events: [{ id: 'old' }] })],
+  );
+  expect(rows).toEqual([{ payload: { build: { journal: shared }, live: {}, events: [] } }]);
 });
 
 it('joins with a seat, locks a taken DM seat and lets the DM step down', async () => {
