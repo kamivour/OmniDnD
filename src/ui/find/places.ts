@@ -319,6 +319,15 @@ export const PLACES: readonly FindEntry[] = [
     needsCharacter: true,
   },
   {
+    id: 'go.injuries',
+    group: 'go',
+    title: 'Injuries',
+    detail: 'Explore: lingering injuries and how they heal',
+    synonyms: ['injury', 'lingering injury', 'scar', 'wound', 'limp', 'broken ribs', 'lost eye'],
+    target: { kind: 'go', path: 'explore', anchor: 'Injuries' },
+    needsCharacter: true,
+  },
+  {
     id: 'go.inventory',
     group: 'go',
     title: 'Inventory',

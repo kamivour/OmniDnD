@@ -120,6 +120,8 @@ export interface AddEffectPayload extends EffectFields {
   /** Ends with your current concentration. */
   concentration?: boolean;
   sourceId?: string;
+  skillRolls?: NonNullable<ActiveEffect['skillRolls']>;
+  injury?: true;
 }
 
 /** Checks shared by adding and editing. */
@@ -230,9 +232,12 @@ function pushEffect(live: LiveState, payload: AddEffectPayload, registry: Regist
     modifiers: [],
   };
   if (payload.sourceId !== undefined) effect.sourceId = payload.sourceId;
+  if (payload.skillRolls) effect.skillRolls = { ...payload.skillRolls };
+  if (payload.injury) effect.injury = true;
   writeFields(live, effect, payload);
   live.effects.push(effect);
-  return withNotes(`Effect added: ${name}${lengthLabel(payload)}`, [
+  const kind = payload.injury ? 'Injury' : 'Effect';
+  return withNotes(`${kind} added: ${name}${lengthLabel(payload)}`, [
     breakConcentrationIfIncapacitated(live, registry),
   ]);
 }
@@ -302,13 +307,13 @@ export const removeEffect: Command<RemoveEffectPayload> = {
   check: ({ live }, { effectId }) =>
     live.effects.some((effect) => effect.id === effectId) ? [] : [block(`No effect ${effectId}`)],
   apply: ({ live }, { effectId }, { registry }) => {
-    const name = live.effects.find((effect) => effect.id === effectId)?.name ?? effectId;
+    const { name = effectId, injury } = live.effects.find(({ id }) => id === effectId) ?? {};
     if (live.concentration?.effectId === effectId) {
       const spell = dropConcentration(live, registry);
       return `Effect removed: ${name}; concentration on ${spell} ended`;
     }
     removeEffects(live, (effect) => effect.id === effectId);
-    return `Effect removed: ${name}`;
+    return `${injury ? 'Injury healed' : 'Effect removed'}: ${name}`;
   },
 };
 

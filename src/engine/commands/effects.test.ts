@@ -352,3 +352,48 @@ describe('editEffect', () => {
     ]);
   });
 });
+
+describe('injuries', () => {
+  const scar = {
+    name: 'Horrible scar',
+    injury: true,
+    skillRolls: { persuasion: 'disadvantage', intimidation: 'advantage' },
+  } as const;
+
+  it('a scar changes how two skills are rolled until it heals', () => {
+    const session = new Session();
+    expect(session.run(addEffect, scar)).toBe('Injury added: Horrible scar');
+    expect(LiveStateSchema.parse(session.live).effects[0]).toMatchObject(scar);
+    expect(session.sheet.skillModes).toMatchObject({
+      persuasion: 'disadvantage',
+      intimidation: 'advantage',
+      deception: 'normal',
+    });
+    session.run(completeLongRest, {});
+    expect(session.live.effects).toHaveLength(1);
+    expect(session.run(removeEffect, { effectId: 'effect.horrible-scar' })).toBe(
+      'Injury healed: Horrible scar',
+    );
+    expect(session.sheet.skillModes.persuasion).toBe('normal');
+    session.undo();
+    expect(session.sheet.skillModes.persuasion).toBe('disadvantage');
+  });
+
+  it('advantage and disadvantage on the same skill cancel out', () => {
+    const session = new Session();
+    session.run(addEffect, scar);
+    session.run(addEffect, { name: 'Charming', skillRolls: { persuasion: 'advantage' } });
+    expect(session.sheet.skillModes.persuasion).toBe('normal');
+  });
+
+  it('editing the note keeps the injury and its skill rolls', () => {
+    const session = new Session();
+    session.run(addEffect, scar);
+    session.run(editEffect, {
+      effectId: 'effect.horrible-scar',
+      name: 'Horrible scar',
+      note: 'From the kraken',
+    });
+    expect(session.live.effects[0]).toMatchObject({ ...scar, note: 'From the kraken' });
+  });
+});

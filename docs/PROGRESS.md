@@ -591,6 +591,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 
 Newest first. One line per task, about 25 words at most.
 
+- 2026-12-29 — Injuries list with the d20 injury table; scars change Persuasion and Intimidation rolls, a limp lowers speed, the rest are notes.
 - 2026-12-28 — Spell text shows the caster’s current spellcasting modifier, taken from the sheet for each class or feat.
 - 2026-12-28 — Public character links no longer open the device database; the monster pack now loads with the workspace, not on every page.
 - 2026-12-28 — Player feedback: feats can be added, changed or removed after level-up by the owner or the DM (`changeFeat`, Manage feats panel).

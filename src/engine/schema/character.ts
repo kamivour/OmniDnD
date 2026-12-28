@@ -340,6 +340,10 @@ export const ActiveEffectSchema = z.strictObject({
   /** Damage resistances and similar; a typed hit applies them, plain damage does not. */
   defenses: FeatureDefensesSchema.optional(),
   endsOn: EffectEndsOnSchema.optional(),
+  /** Skill checks this effect rolls with advantage or disadvantage. */
+  skillRolls: z.partialRecord(SkillSchema, z.enum(['advantage', 'disadvantage'])).optional(),
+  /** A lingering injury: listed on its own and kept until healed. */
+  injury: z.literal(true).optional(),
   note: z.string().optional(),
 });
 

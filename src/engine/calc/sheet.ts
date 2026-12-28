@@ -125,6 +125,8 @@ export interface Sheet {
   bladesong?: { concentrationBonus: number };
   arcaneArmor?: NonNullable<ReturnType<typeof arcaneArmor>>;
   stealthMode: 'normal' | 'advantage' | 'disadvantage';
+  /** How each skill check is rolled, from gear, Bladesong and current effects. */
+  skillModes: Record<Skill, 'normal' | 'advantage' | 'disadvantage'>;
   weaponCriticalAt?: 18 | 19;
   darkvision?: number;
   maxHp: Stat;
@@ -421,6 +423,22 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
     suit?.def.armor?.stealthDisadvantage &&
     !(suit.def.armor.category === 'medium' && featureIds.has(MEDIUM_ARMOR_MASTER));
   const armorAttack = armor && armorWeapon(armor);
+  // PHB 2014 p.173: any advantage plus any disadvantage is a normal roll, however many of each.
+  const skillModes = Object.fromEntries(
+    SKILLS.map((skill) => {
+      const rolls = live.effects.map((effect) => effect.skillRolls?.[skill]);
+      const advantage =
+        rolls.includes('advantage') ||
+        (skill === 'acrobatics' && songBonus > 0) ||
+        (skill === 'stealth' && infiltration);
+      const disadvantage =
+        rolls.includes('disadvantage') || (skill === 'stealth' && !!stealthPenalty);
+      return [
+        skill,
+        advantage === disadvantage ? 'normal' : advantage ? 'advantage' : 'disadvantage',
+      ];
+    }),
+  ) as Sheet['skillModes'];
 
   const conditions = [
     ...new Set([...live.conditions, ...live.effects.flatMap((effect) => effect.conditions)]),
@@ -645,6 +663,7 @@ function computeValues({ campaign, build, live }: CharacterState, registry: Regi
     ...(armor ? { arcaneArmor: armor } : {}),
     stealthMode:
       infiltration === !!stealthPenalty ? 'normal' : infiltration ? 'advantage' : 'disadvantage',
+    skillModes,
     ...(weaponCriticalAt === undefined ? {} : { weaponCriticalAt }),
     saves,
     skills,

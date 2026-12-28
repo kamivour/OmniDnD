@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-29 02:58 — Injuries
+
+- Home, Combat and Explore now have an Injuries list. Tap Add injury, then the row your d20 landed on; tap Healed when it is cured. Resting does not remove an injury.
+- A Horrible scar marks Persuasion “Dis.” and Intimidation “Adv.” in Skills, and a Limp lowers your speed by 5. Other injuries show their rule for you to apply.
+- Update the app for everyone who opens the character, including the DM: an older version cannot read a character with an injury.
+- Checks pass.
+
 ## 2026-12-28 22:36 — Spell text shows your modifier
 
 - Spell descriptions now show your current number after “your spellcasting modifier”, for example “1d4 + your spellcasting modifier (+5) HP”. It follows your sheet, and each spell uses the class or feat it comes from.

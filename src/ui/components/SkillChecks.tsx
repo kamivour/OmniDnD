@@ -27,12 +27,7 @@ export function SkillList({ sheet }: { sheet: Sheet }) {
     skill,
     stat: sheet.skills[skill],
     marker: skillMarker(sheet.skills[skill]),
-    mode:
-      skill === 'acrobatics' && sheet.bladesong
-        ? ('advantage' as const)
-        : skill === 'stealth'
-          ? sheet.stealthMode
-          : ('normal' as const),
+    mode: sheet.skillModes[skill],
   }));
   const used = MARKERS.filter(({ marker }) => rows.some((row) => row.marker === marker));
   return (

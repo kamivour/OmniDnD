@@ -257,7 +257,7 @@ interface LiveState {
 
 **Attunement (M9):** each owned instance's recorded bond counts toward the three-item limit, including depleted records, until explicitly ended. Recording a bond preserves time, equipment, resources and item properties; contact, focused rests, prerequisites, curses and ending conditions remain explicit table checks (D114, Q27).
 
-**Active effects (M10):** `{ id, name, sourceId?, endsAt?, concentration, conditions, modifiers, defenses?, endsOn?, note? }`. `endsOn` is `{ event: 'turn-start' | 'turn-end', round }` or `{ event: 'short-rest' | 'long-rest' }`; defenses are reminders only (D125).
+**Active effects (M10):** `{ id, name, sourceId?, endsAt?, concentration, conditions, modifiers, defenses?, endsOn?, skillRolls?, injury?, note? }`. `endsOn` is `{ event: 'turn-start' | 'turn-end', round }` or `{ event: 'short-rest' | 'long-rest' }`; defenses are reminders only (D125). `skillRolls` maps a skill to advantage or disadvantage; `injury: true` lists the effect under Injuries (D310).
 
 **Concentration vs effects (D41):** `concentration` is the caster's own state; `effects` holds only effects targeting this character. Faerie Fire cast on enemies sets `concentration` and adds nothing to `effects`.
 

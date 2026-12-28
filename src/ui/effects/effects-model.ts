@@ -1,6 +1,7 @@
 import { formatDuration } from '../../engine/clock';
 import { EFFECT_TRIGGER_LABEL } from '../../engine/commands/effects';
 import { SECONDS_PER_ROUND } from '../../engine/rules2014';
+import { skillName } from '../format';
 import type { ActiveEffect, FeatureDefenses, LiveState, Modifier } from '../../engine/schema';
 
 /** A dependent effect cannot outlast the concentration that keeps it active. */
@@ -75,7 +76,7 @@ function formulaText(value: Modifier['value']): string {
 
 /** What an effect changes, in short lines: conditions with their summary, numbers, defenses. */
 export function effectImpact(
-  effect: Pick<ActiveEffect, 'conditions' | 'modifiers' | 'defenses'>,
+  effect: Pick<ActiveEffect, 'conditions' | 'modifiers' | 'defenses' | 'skillRolls'>,
   conditionSummary: (condition: string) => string | undefined,
 ): string[] {
   const conditions = effect.conditions.map((condition) => {
@@ -92,9 +93,13 @@ export function effectImpact(
   const immune = effect.defenses?.conditionImmunities?.length
     ? [`Cannot be ${effect.defenses.conditionImmunities.join(' or ')}`]
     : [];
+  const skills = Object.entries(effect.skillRolls ?? {}).map(
+    ([skill, roll]) => `${skillName(skill)} checks: ${roll}`,
+  );
   return [
     ...conditions,
     ...modifiers,
+    ...skills,
     ...damageDefenseLines([effect]),
     ...saves,
     ...immune,
