@@ -432,6 +432,11 @@ export function withNotes(text: string, notes: readonly (string | undefined)[]):
   return kept.length > 0 ? `${text}; ${kept.join('; ')}` : text;
 }
 
+/** Current HP moves with the maximum, stays at least 1, and never revives a character at 0 (D60). */
+export function hpAfterMaxChange(hp: number, before: number, after: number): number {
+  return hp > 0 ? Math.min(after, Math.max(1, hp + (after - before))) : hp;
+}
+
 export function block(reason: string): Check {
   return { level: 'block', reason };
 }

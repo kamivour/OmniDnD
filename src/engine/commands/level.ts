@@ -20,7 +20,7 @@ import {
 } from '../schema';
 import { equalData } from './management';
 import type { Check, Command, CommandContext } from './runner';
-import { block, faces, rangeCheck, warn, withNotes } from './shared';
+import { block, faces, hpAfterMaxChange, rangeCheck, warn, withNotes } from './shared';
 
 const LevelUpPayloadSchema = z.strictObject({
   classId: refId('class'),
@@ -255,8 +255,7 @@ function prepare(ctx: CommandContext, input: LevelUpPayload) {
     if (!Number.isSafeInteger(before) || !safeCalculatedNumbers(nextSheet))
       return { checks: [block('This level produces an unsafe calculated value')] };
     // D60: preserve damage taken, clamp a living character to 1..new max, and never revive 0 HP.
-    const hp =
-      ctx.live.hp > 0 ? Math.min(after, Math.max(1, ctx.live.hp + (after - before))) : ctx.live.hp;
+    const hp = hpAfterMaxChange(ctx.live.hp, before, after);
     const live = { ...currentLive, hp };
     if (!LiveStateSchema.safeParse(live).success)
       return { checks: [block('This level produces invalid current HP')] };
@@ -289,6 +288,7 @@ export const levelUp: Command<LevelUpPayload> = {
     draft.build.proficiencies = next.build.proficiencies;
     draft.build.abilityScores.bonuses = next.build.abilityScores.bonuses;
     draft.build.featureIds = next.build.featureIds;
+    draft.build.choices = next.build.choices;
     draft.build.spells = next.build.spells;
     if (next.build.featSpells) draft.build.featSpells = next.build.featSpells;
     draft.live.hp = next.live.hp;

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { applyLevelChoices, LevelChoicesSchema } from '../calc/level-choices';
-import { openAsiChoices } from '../calc/asi-choices';
-import { earnedScore } from '../calc/item-bonuses';
+import { improvableScore, openAsiChoices } from '../calc/asi-choices';
 import {
   familyIncludes,
   FEAT_OPTION_FAMILIES,
@@ -73,14 +72,7 @@ function prepare(ctx: CommandContext, input: ResolveChoicesPayload) {
     campaign: ctx.campaign,
     build: ctx.build,
     registry: ctx.registry,
-    score: (ability) => {
-      const score = ctx.sheet.abilities[ability].score;
-      // A deferred ASI still applies to the score earned before Primal Champion and magic items.
-      return (
-        earnedScore(ctx.sheet.abilities, ability) -
-        (score.parts.find(({ label }) => label === 'Primal Champion')?.value ?? 0)
-      );
-    },
+    score: (ability) => improvableScore(ctx.sheet.abilities, ability),
     classId,
     newLevel,
     choices,
@@ -103,6 +95,7 @@ export const resolveChoices: Command<ResolveChoicesPayload> = {
     draft.build.proficiencies = next.build.proficiencies;
     draft.build.abilityScores.bonuses = next.build.abilityScores.bonuses;
     draft.build.featureIds = next.build.featureIds;
+    draft.build.choices = next.build.choices;
     return `Chose: ${next.summary.join(', ')}`;
   },
 };

@@ -6,6 +6,8 @@ export * from '../calc/encounter';
 export * from './actions';
 export * from './effects';
 export * from './features';
+export * from './feats';
+export * from '../calc/feat-records';
 export * from './feat-spells';
 export * from './proficiency-picks';
 export * from '../calc/proficiencies';

@@ -585,6 +585,46 @@ test('the DM appoints a co-DM and turns DM changes off', async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath('co-dm.png'), fullPage: true });
 });
 
+test('the DM turns on Feats and gives a member character a feat', async ({ page }) => {
+  const server = await backend(page, true);
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Refresh membership', exact: true }).click();
+  await page.goto('/characters/friend-character');
+  await page.getByRole('button', { name: 'Edit as DM', exact: true }).click();
+  const banner = page.getByRole('region', { name: 'Editing as DM' });
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('0 unsent changes');
+  await page.goto('/characters/friend-character/features');
+  const panel = page.getByRole('region', { name: 'Manage feats', exact: true });
+  await expect(panel).toContainText('Feats are off for this campaign');
+  await panel.getByRole('link', { name: 'Campaign settings', exact: true }).click();
+  await expect(page).toHaveURL(/\/campaigns\/shared-test\/settings/);
+  await page.getByRole('checkbox', { name: /^Feats A feat can replace/ }).check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page).not.toHaveURL(/\/settings/);
+  await page.goto('/characters/friend-character/features');
+  await panel.getByRole('button', { name: 'Add feat', exact: true }).click();
+  await panel.getByLabel('Feat', { exact: true }).selectOption({ label: 'Alert' });
+  await panel.getByRole('radio', { name: 'Extra feat (race or DM)' }).check();
+  await panel.getByRole('button', { name: 'Save feat', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Remove Alert', exact: true })).toBeVisible();
+  await expect(banner.getByTestId('dm-unsent')).toHaveText('1 unsent change');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('dm-feat.png'), fullPage: true });
+  await banner.getByRole('button', { name: 'Send changes', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Send changes' })
+    .getByRole('button', { name: 'Send to Friend', exact: true })
+    .click();
+  await expect(page.getByRole('note', { name: 'View only' })).toBeVisible();
+  expect(server.dmSends).toHaveLength(1);
+  expect(server.dmSends[0]).toMatchObject({
+    p_character: 'friend-character',
+    p_edits: [
+      { command: 'changeFeat', payload: { add: { featId: 'feature.feat.alert', bonus: true } } },
+    ],
+  });
+});
+
 test('the DM edits a member character, undoes, keeps unsent changes and sends them', async ({
   page,
 }) => {

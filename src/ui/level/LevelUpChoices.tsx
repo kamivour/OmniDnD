@@ -107,6 +107,104 @@ export function SubclassPick({
   );
 }
 
+export function FeatsOffNote({ campaign }: { campaign: Campaign }) {
+  return (
+    <p className="text-xs text-text-muted">
+      Feats are off for this campaign. If your DM allows them, turn on Feats in{' '}
+      <Link
+        to={`/campaigns/${encodeURIComponent(campaign.id)}/settings`}
+        className="text-accent underline"
+      >
+        Campaign settings
+      </Link>
+      .
+    </p>
+  );
+}
+
+export type FeatPicks = Pick<LevelPicks, 'featId' | 'featAbility' | 'featSkills'>;
+
+/** A feat with the ability and skills it asks for. */
+export function FeatPick({
+  feats,
+  picks,
+  set,
+}: {
+  feats: FeatOption[];
+  picks: FeatPicks;
+  set: (patch: Partial<FeatPicks>) => void;
+}) {
+  const id = useId();
+  const feat = feats.find((entry) => entry.id === picks.featId);
+  return (
+    <>
+      <Field label="Feat" htmlFor={`${id}-feat`}>
+        <select
+          id={`${id}-feat`}
+          value={picks.featId}
+          onChange={(event) => set({ featId: event.target.value, featAbility: '', featSkills: [] })}
+          className={inputClass}
+        >
+          <option value="">Choose a feat</option>
+          {feats.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {feat?.grants?.ability && feat.grants.ability.length > 1 && (
+        <Field label={`Ability ${feat.name} raises by 1`} htmlFor={`${id}-feat-ability`}>
+          <select
+            id={`${id}-feat-ability`}
+            value={picks.featAbility}
+            onChange={(event) => set({ featAbility: event.target.value as Ability })}
+            className={inputClass}
+          >
+            <option value="">Choose an ability</option>
+            {feat.grants.ability.map((ability) => (
+              <option key={ability} value={ability}>
+                {ability}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      {feat?.grants?.skills && (
+        <fieldset className="flex min-w-0 flex-col gap-1">
+          <legend className="mb-1 text-sm font-semibold text-text">
+            Skills ({picks.featSkills.length} / {feat.grants.skills})
+          </legend>
+          <div className="flex max-h-60 flex-col overflow-y-auto">
+            {SKILLS.map((skill) => {
+              const on = picks.featSkills.includes(skill);
+              return (
+                <label key={skill} className={radio}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={!on && picks.featSkills.length >= (feat.grants?.skills ?? 0)}
+                    onChange={() =>
+                      set({
+                        featSkills: on
+                          ? picks.featSkills.filter((entry) => entry !== skill)
+                          : [...picks.featSkills, skill],
+                      })
+                    }
+                    className="size-4 accent-(--omni-accent)"
+                  />
+                  {skill}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      {feat && <p className="text-sm text-text-muted">{feat.summary}</p>}
+    </>
+  );
+}
+
 export function AsiPick({
   feats,
   picks,
@@ -114,7 +212,6 @@ export function AsiPick({
   campaign,
 }: PickProps & { feats: FeatOption[]; campaign: Campaign }) {
   const id = useId();
-  const feat = feats.find((entry) => entry.id === picks.featId);
   const abilitySelect = (label: string, key: 'ability1' | 'ability2') => (
     <Field label={label} htmlFor={`${id}-${key}`}>
       <select
@@ -146,18 +243,7 @@ export function AsiPick({
           {label}
         </label>
       ))}
-      {!optionalRules(campaign).feats && (
-        <p className="text-xs text-text-muted">
-          Feats are off for this campaign. If your DM allows them, turn on Feats in{' '}
-          <Link
-            to={`/campaigns/${encodeURIComponent(campaign.id)}/settings`}
-            className="text-accent underline"
-          >
-            Campaign settings
-          </Link>
-          .
-        </p>
-      )}
+      {!optionalRules(campaign).feats && <FeatsOffNote campaign={campaign} />}
       {picks.asiMode === 'abilities' && (
         <>
           <label className={radio}>
@@ -184,75 +270,7 @@ export function AsiPick({
           {picks.asiSplit === 'two' && abilitySelect('Second ability', 'ability2')}
         </>
       )}
-      {picks.asiMode === 'feat' && (
-        <>
-          <Field label="Feat" htmlFor={`${id}-feat`}>
-            <select
-              id={`${id}-feat`}
-              value={picks.featId}
-              onChange={(event) =>
-                set({ featId: event.target.value, featAbility: '', featSkills: [] })
-              }
-              className={inputClass}
-            >
-              <option value="">Choose a feat</option>
-              {feats.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {feat?.grants?.ability && feat.grants.ability.length > 1 && (
-            <Field label={`Ability ${feat.name} raises by 1`} htmlFor={`${id}-feat-ability`}>
-              <select
-                id={`${id}-feat-ability`}
-                value={picks.featAbility}
-                onChange={(event) => set({ featAbility: event.target.value as Ability })}
-                className={inputClass}
-              >
-                <option value="">Choose an ability</option>
-                {feat.grants.ability.map((ability) => (
-                  <option key={ability} value={ability}>
-                    {ability}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-          {feat?.grants?.skills && (
-            <fieldset className="flex min-w-0 flex-col gap-1">
-              <legend className="mb-1 text-sm font-semibold text-text">
-                Skills ({picks.featSkills.length} / {feat.grants.skills})
-              </legend>
-              <div className="flex max-h-60 flex-col overflow-y-auto">
-                {SKILLS.map((skill) => {
-                  const on = picks.featSkills.includes(skill);
-                  return (
-                    <label key={skill} className={radio}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        disabled={!on && picks.featSkills.length >= (feat.grants?.skills ?? 0)}
-                        onChange={() =>
-                          set({
-                            featSkills: on
-                              ? picks.featSkills.filter((entry) => entry !== skill)
-                              : [...picks.featSkills, skill],
-                          })
-                        }
-                        className="size-4 accent-(--omni-accent)"
-                      />
-                      {skill}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-          {feat && <p className="text-sm text-text-muted">{feat.summary}</p>}
-        </>
-      )}
+      {picks.asiMode === 'feat' && <FeatPick feats={feats} picks={picks} set={set} />}
     </fieldset>
   );
 }

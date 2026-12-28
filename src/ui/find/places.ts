@@ -348,6 +348,15 @@ export const PLACES: readonly FindEntry[] = [
     needsCharacter: true,
   },
   {
+    id: 'go.feats',
+    group: 'go',
+    title: 'Manage feats',
+    detail: 'Features · add, change or remove a feat',
+    synonyms: ['add feat', 'change feat', 'remove feat', 'edit feat', 'retrain', 'bonus feat'],
+    target: { kind: 'go', path: 'features', anchor: 'feats' },
+    needsCharacter: true,
+  },
+  {
     id: 'go.companions',
     group: 'go',
     title: 'Companions',

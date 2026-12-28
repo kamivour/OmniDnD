@@ -19,6 +19,7 @@ import { useCharacter } from '../hooks/useCharacter';
 import { CharacterVerification } from '../sheet/CharacterVerification';
 import { ShareCharacter } from '../party/ShareCharacter';
 import { SheetBuildEditor } from '../sheet/SheetBuildEditor';
+import { FeatPanel } from '../features/FeatPanel';
 import { SheetOverrideEditor } from '../sheet/SheetOverrideEditor';
 import { LevelUpControl } from '../level/LevelUpControl';
 import { cx } from '../cx';
@@ -214,6 +215,13 @@ export function CharacterSheetScreen() {
           <div className="pt-3">
             <SheetOverrideEditor />
           </div>
+        </details>
+        <details className="min-w-0 rounded-card border border-border bg-surface p-3">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-accent">
+            Feats
+          </summary>
+          {/* A feat change applies at once, so the edit below would start from old choices. */}
+          <FeatPanel onChanged={closeEdit} />
         </details>
         <SheetBuildEditor onDone={closeEdit} />
       </div>

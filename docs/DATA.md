@@ -170,7 +170,7 @@ interface CharacterBuild {
   featSpells?: Record<string, { classId?: string; ability?: Ability; spellIds: string[] }>;  // picks for feature spells (D207)
   proficiencyPicks?: Record<string, { skills?; tools?; weapons?: string[]; languages?; expertise?; darkvision?: true }>;  // picks for feature proficiencies (D208)
   featureIds: string[];                            // extras only (feats, DM grants, homebrew); granted features are derived (D48)
-  choices: Record<string, unknown>;
+  choices: Record<string, unknown>;                // free-form; bonusFeats: extra feat ids, featGrants: what each feat added, so removing it takes that back (D309)
   items: { instanceId: string; itemId: string; container?: string; notes?: string }[];
   customItems?: ItemDef[];                         // player-made items (id item.custom.*), saved with the character (D119)
   journal: { personality?: string; ideals?: string; bonds?: string; flaws?: string;

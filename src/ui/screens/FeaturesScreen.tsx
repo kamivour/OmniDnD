@@ -12,6 +12,7 @@ import { resourceOverride } from '../components/resource-override';
 import { cx } from '../cx';
 import { featuresModel, type FeatureEntry } from '../features/features-model';
 import { useCharacter } from '../hooks/useCharacter';
+import { FeatPanel } from '../features/FeatPanel';
 import { InfusionPanel } from '../features/InfusionPanel';
 
 const TEXT_PREVIEW_CHARS = 220;
@@ -207,6 +208,7 @@ export function FeaturesScreen() {
           </div>
         </section>
       ))}
+      <FeatPanel />
     </div>
   );
 }

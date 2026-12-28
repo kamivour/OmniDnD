@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import type { Registry } from '../registry';
-import { SkillSchema, refId, type Campaign, type CharacterBuild } from '../schema';
+import { SkillSchema, refId, type Campaign, type CharacterBuild, type FeatureDef } from '../schema';
 import { ABILITIES, type Ability } from './abilities';
 import { optionalRules } from './campaign-rules';
+import { featBonusSource, setFeatGrants, type FeatGrants } from './feat-records';
 import { INFUSION_PREFIX, infusionMinimumLevel, infusionsKnownAt } from './infusions';
 
 /** PHB 2014: every class improves ability scores at 4, 8, 12, 16 and 19; Fighter also at 6 and 14, Rogue also at 10. */
@@ -66,6 +67,59 @@ interface Input {
 
 export type ChoiceResult = { blocked: string } | { build: CharacterBuild; summary: string[] };
 
+export type FeatChoice = Pick<
+  Extract<NonNullable<LevelChoices['asi']>, { kind: 'feat' }>,
+  'featId' | 'ability' | 'skills'
+>;
+
+/** Adds a feat and everything it grants to the build in place, or says why it cannot. */
+export function grantFeat(
+  build: CharacterBuild,
+  choice: FeatChoice,
+  input: Pick<Input, 'campaign' | 'registry' | 'score' | 'granted'>,
+): { blocked: string } | { feat: FeatureDef } {
+  if (!optionalRules(input.campaign).feats) return { blocked: 'Feats are off in this campaign' };
+  const feat = input.registry.entries.get(choice.featId);
+  if (feat?.kind !== 'feature' || feat.origin !== 'feat')
+    return { blocked: 'The selected feat is unavailable' };
+  if (build.featureIds.includes(feat.id)) return { blocked: `You already have ${feat.name}` };
+  const grants = feat.grants ?? {};
+  const recorded: FeatGrants = {};
+  const options = grants.ability ?? [];
+  const ability = choice.ability ?? (options.length === 1 ? options[0] : undefined);
+  if (options.length > 0) {
+    if (!ability || !options.includes(ability))
+      return { blocked: `Choose which ability ${feat.name} raises: ${options.join(', ')}` };
+    if (input.score(ability) + 1 > MAX_ABILITY_SCORE)
+      return { blocked: `${ability} cannot go above ${MAX_ABILITY_SCORE}` };
+    build.abilityScores.bonuses.push({ source: featBonusSource(feat), ability, value: 1 });
+    if (grants.saveFromAbility && !build.proficiencies.saves.includes(ability)) {
+      build.proficiencies.saves.push(ability);
+      recorded.saves = [ability];
+    }
+  } else if (choice.ability) {
+    return { blocked: `${feat.name} does not raise an ability` };
+  }
+  const skills = choice.skills ?? [];
+  if (skills.length > (grants.skills ?? 0) || new Set(skills).size !== skills.length)
+    return { blocked: `${feat.name} gives ${grants.skills ?? 0} skills` };
+  for (const skill of skills) {
+    if (build.proficiencies.skills.includes(skill) || input.granted?.skills.includes(skill))
+      return { blocked: `Already proficient in ${skill}` };
+    build.proficiencies.skills.push(skill);
+  }
+  if (skills.length) recorded.skills = skills;
+  const armor = (grants.armor ?? []).filter((kind) => !build.proficiencies.armor.includes(kind));
+  if (armor.length) {
+    build.proficiencies.armor.push(...armor);
+    recorded.armor = armor;
+  }
+  if (grants.armor || grants.skills || grants.saveFromAbility)
+    setFeatGrants(build, feat.id, recorded);
+  build.featureIds.push(feat.id);
+  return { feat };
+}
+
 /** Applies subclass, ability score improvement or feat, expertise and picked features to a build; blocks anything illegal. */
 export function applyLevelChoices(input: Input): ChoiceResult {
   const { registry, classId, newLevel, choices } = input;
@@ -111,37 +165,9 @@ export function applyLevelChoices(input: Input): ChoiceResult {
     }
   }
   if (choices.asi?.kind === 'feat') {
-    if (!optionalRules(input.campaign).feats) return { blocked: 'Feats are off in this campaign' };
-    const feat = registry.entries.get(choices.asi.featId);
-    if (feat?.kind !== 'feature' || feat.origin !== 'feat')
-      return { blocked: 'The selected feat is unavailable' };
-    if (build.featureIds.includes(feat.id)) return { blocked: `You already have ${feat.name}` };
-    const grants = feat.grants ?? {};
-    const options = grants.ability ?? [];
-    const ability = choices.asi.ability ?? (options.length === 1 ? options[0] : undefined);
-    if (options.length > 0) {
-      if (!ability || !options.includes(ability))
-        return { blocked: `Choose which ability ${feat.name} raises: ${options.join(', ')}` };
-      if (input.score(ability) + 1 > MAX_ABILITY_SCORE)
-        return { blocked: `${ability} cannot go above ${MAX_ABILITY_SCORE}` };
-      build.abilityScores.bonuses.push({ source: `Feat: ${feat.name}`, ability, value: 1 });
-      if (grants.saveFromAbility && !build.proficiencies.saves.includes(ability))
-        build.proficiencies.saves.push(ability);
-    } else if (choices.asi.ability) {
-      return { blocked: `${feat.name} does not raise an ability` };
-    }
-    const skills = choices.asi.skills ?? [];
-    if (skills.length > (grants.skills ?? 0) || new Set(skills).size !== skills.length)
-      return { blocked: `${feat.name} gives ${grants.skills ?? 0} skills` };
-    for (const skill of skills) {
-      if (build.proficiencies.skills.includes(skill) || input.granted?.skills.includes(skill))
-        return { blocked: `Already proficient in ${skill}` };
-      build.proficiencies.skills.push(skill);
-    }
-    for (const armor of grants.armor ?? [])
-      if (!build.proficiencies.armor.includes(armor)) build.proficiencies.armor.push(armor);
-    build.featureIds.push(feat.id);
-    summary.push(`Feat: ${feat.name}`);
+    const granted = grantFeat(build, choices.asi, input);
+    if ('blocked' in granted) return granted;
+    summary.push(`Feat: ${granted.feat.name}`);
   }
 
   // Expertise

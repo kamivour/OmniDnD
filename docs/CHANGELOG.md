@@ -4,6 +4,14 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-28 19:34 — Feats can be changed after level-up
+
+- Until now nobody, player or DM, could change a feat once the level-up was saved. The Features screen now ends with **Manage feats**: add, change or remove one. It is also under Sheet, Edit character, Feats.
+- The DM uses the same panel through **Edit as DM**, then sends the changes. An extra feat from a race or the DM does not use up an ability score improvement.
+- Adding or changing needs Feats turned on in Campaign settings; the panel links there when it is off.
+- Removing an older feat may leave armor or skill proficiencies behind, because the app did not record them then. The log says when to check. Players and the DM both need this version.
+- Unit, type and lint checks pass. One older browser check on public character links fails, and failed before this change.
+
 ## 2026-12-27 10:55 — Party members can see each other's Wishlist
 
 - Fixed: another player's Wishlist, Backstory and traits always looked empty in the party view. The online database was removing them on every upload.

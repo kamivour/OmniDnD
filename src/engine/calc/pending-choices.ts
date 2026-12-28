@@ -349,6 +349,35 @@ function classOptionTotal(family: OptionFamily, entry: CharacterState['build']['
   return totalAt(family.totals, entry.level) + (championStyle ? 1 : 0);
 }
 
+/** Picks the character's feats grant from a list with this prefix. */
+const featOptionAllowance = (build: CharacterState['build'], prefix: string) =>
+  FEAT_OPTION_FAMILIES.filter(
+    (family) => family.prefix === prefix && build.featureIds.includes(family.featId),
+  ).length;
+
+/** Picks the character's classes grant from a list with this prefix. */
+const classOptionAllowance = (build: CharacterState['build'], prefix: string) =>
+  build.classes.reduce((sum, entry) => {
+    const family = OPTION_FAMILIES.find(
+      (row) =>
+        row.prefix === prefix &&
+        row.classId === entry.classId &&
+        (row.subclassId === undefined || row.subclassId === entry.subclassId),
+    );
+    return sum + (family ? classOptionTotal(family, entry) : 0);
+  }, 0);
+
+/** The pick from a removed feat's option list that no class or other feat allows any more. */
+export function surplusFeatPicks(build: CharacterState['build'], featId: string): string[] {
+  return FEAT_OPTION_FAMILIES.filter((family) => family.featId === featId).flatMap((family) => {
+    const taken = build.featureIds.filter((id) => familyIncludes(family, id));
+    const allowed =
+      classOptionAllowance(build, family.prefix) + featOptionAllowance(build, family.prefix);
+    // A feat gives one pick. Picks are saved in order, so the newest is the surplus one.
+    return taken.length > allowed ? taken.slice(-1) : [];
+  });
+}
+
 /**
  * What the character still has to decide, from the build alone. It only lists things the data
  * can verify; table rulings and homebrew choices are never guessed.
@@ -361,21 +390,8 @@ export function pendingChoices(
   const { build, campaign } = state;
   const className = (id: string) => registry.entries.get(id)?.name ?? id;
   const items: PendingChoice[] = [];
-  const featAllowance = (prefix: string) =>
-    FEAT_OPTION_FAMILIES.filter(
-      (family) => family.prefix === prefix && build.featureIds.includes(family.featId),
-    ).length;
-  /** Picks the character's classes grant from a list with this prefix. */
-  const classAllowance = (prefix: string) =>
-    build.classes.reduce((sum, entry) => {
-      const family = OPTION_FAMILIES.find(
-        (row) =>
-          row.prefix === prefix &&
-          row.classId === entry.classId &&
-          (row.subclassId === undefined || row.subclassId === entry.subclassId),
-      );
-      return sum + (family ? classOptionTotal(family, entry) : 0);
-    }, 0);
+  const featAllowance = (prefix: string) => featOptionAllowance(build, prefix);
+  const classAllowance = (prefix: string) => classOptionAllowance(build, prefix);
 
   for (const entry of build.classes) {
     const def = registry.entries.get(entry.classId);
