@@ -291,7 +291,7 @@
     "name": "Healing Spirit",
     "source": "XGE",
     "summary": {
-      "effect": "Heal a chosen creature for 1d6 when it starts its turn in the spirit's space or first enters it that turn. The spirit ends after 1 + casting modifier heals (minimum 2). Move it 30 feet as a bonus action.",
+      "effect": "Heal a chosen creature for 1d6 when it starts its turn in the spirit's space or first enters it that turn. It ends after 1 + your spellcasting modifier heals (minimum 2). Move it 30 feet as a bonus action.",
       "upcast": "+1d6 per slot level above 2."
     },
     "level": 2,

@@ -6,6 +6,7 @@ import { spellSelectionDetails, type SpellSelectionMode } from '../../engine/cal
 import type { Registry } from '../../engine/registry';
 import type { FreeCast, SpellDef } from '../../engine/schema';
 import type { Cost, SpellView } from '../fixtures/the-fool';
+import { signed } from '../format';
 
 export interface SpellbookEntry {
   spell: SpellView;
@@ -106,7 +107,7 @@ export function spellbookModel(
       const def = registry.get('spell', id);
       if (def.retired) continue;
       const spell: SpellView = {
-        ...spellView(def, state.build.spellTags?.[id]),
+        ...spellView(def, state.build.spellTags?.[id], castingModifier(sheet, selection.classId)),
         ...(derived?.saveDc.override ? { dcOverride: derived.saveDc.override } : {}),
         ...(derived?.attack.override ? { attackOverride: derived.attack.override } : {}),
       };
@@ -144,7 +145,11 @@ export function spellbookModel(
         continue;
       }
       entries.push({
-        spell: spellView(def, state.build.spellTags?.[def.id]),
+        spell: spellView(
+          def,
+          state.build.spellTags?.[def.id],
+          source.ability && sheet.abilities[source.ability].mod,
+        ),
         classId: source.featureId,
         ...(source.dc === undefined ? {} : { dc: source.dc, attack: source.attack! }),
         feat: detail,
@@ -167,8 +172,33 @@ export function spellbookModel(
   return { entries, slots, levels, classes, unsupportedClassIds: [...unsupportedClassIds].sort() };
 }
 
-/** Card view of one spell definition, without character-specific casting stats. */
-export function spellView(def: SpellDef, tagOverride?: readonly SpellView['type'][]): SpellView {
+/** The casting ability modifier a class uses for its spells, from the live sheet. */
+export function castingModifier(
+  sheet: Pick<Sheet, 'spellcasting' | 'abilities'>,
+  classId: string,
+): number | undefined {
+  const casting = sheet.spellcasting.find((entry) => entry.classId === classId);
+  return casting && sheet.abilities[casting.ability].mod;
+}
+
+/**
+ * Puts the caster's current number after "your spellcasting modifier". Spell data only ever holds
+ * the phrase, so SRD text, our summaries and custom spells all follow the sheet.
+ */
+export function withCastingModifier(text: string, modifier: number | undefined): string {
+  if (modifier === undefined) return text;
+  return text.replace(
+    /\byour spellcasting (?:ability )?modifier\b/gi,
+    (phrase) => `${phrase} (${signed(modifier)})`,
+  );
+}
+
+/** Card view of one spell definition; `modifier` is the caster's, when a caster is known. */
+export function spellView(
+  def: SpellDef,
+  tagOverride?: readonly SpellView['type'][],
+  modifier?: number,
+): SpellView {
   const tags = [...(tagOverride ?? def.tags)];
   if (tags.length === 0) tags.push('utility');
   return {
@@ -185,7 +215,7 @@ export function spellView(def: SpellDef, tagOverride?: readonly SpellView['type'
     ritual: def.ritual,
     components: components(def),
     source: def.source,
-    lines: spellLines(def),
+    lines: spellLines(def).map((line) => withCastingModifier(line, modifier)),
     // Imported SRD entries may not have an individual link. Keep the fallback in 2014.
     url: def.url ?? BASIC_RULES_2014,
     type: tags[0]!,

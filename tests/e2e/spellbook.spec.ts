@@ -78,7 +78,7 @@ test.describe('desktop', () => {
   test('click pins the spell with a slot picker', async ({ page }) => {
     await row(page, 'Healing Word').click();
     const panel = page.getByRole('complementary', { name: 'Pinned detail' });
-    await expect(panel).toContainText('1d4 + your spellcasting modifier HP');
+    await expect(panel).toContainText('1d4 + your spellcasting modifier (+5) HP');
     await expect(panel).toContainText('Upcast: +1d4 per slot level above 1.');
     await expect(panel.getByRole('button', { name: 'Cast Healing Word (L2)' })).toBeVisible();
   });

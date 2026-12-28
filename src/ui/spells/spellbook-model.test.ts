@@ -6,7 +6,7 @@ import { validateManagementData } from '../../engine/commands/management';
 import { createCharacter } from '../../engine/creation';
 import { buildRegistry, type Registry } from '../../engine/registry';
 import type { Campaign, SpellDef } from '../../engine/schema';
-import { spellbookModel } from './spellbook-model';
+import { spellbookModel, spellView, withCastingModifier } from './spellbook-model';
 
 const campaign: Campaign = {
   id: 'spellbook-test-campaign',
@@ -87,14 +87,47 @@ describe('spellbookModel', () => {
         source: def.source,
         url: def.url,
       });
-      expect(spell.lines[0]).toBe(def.summary?.effect);
+      expect(spell.lines[0]).toBe(withCastingModifier(def.summary!.effect, 5));
     }
     expect(
       book.entries.find(({ spell }) => spell.id === 'spell.healing-word')?.spell.lines,
     ).toEqual([
-      'A creature you can see within range regains 1d4 + your spellcasting modifier HP. No effect on undead or constructs.',
+      'A creature you can see within range regains 1d4 + your spellcasting modifier (+5) HP. No effect on undead or constructs.',
       'Upcast: +1d4 per slot level above 1.',
     ]);
+  });
+
+  it('writes each class’s current modifier into its spell text', () => {
+    const lines = (charisma: number) => {
+      const state = character('class.bard', 3);
+      state.build.abilityScores.base.CHA = charisma;
+      state.build.spells = [{ classId: 'class.bard', known: ['spell.healing-word'] }];
+      const book = model(state);
+      return book.entries.find(({ spell }) => spell.id === 'spell.healing-word')!.spell.lines[0];
+    };
+    // Half-Elf adds 2 to Charisma.
+    expect(lines(14)).toContain('your spellcasting modifier (+3) HP');
+    expect(lines(6)).toContain('your spellcasting modifier (-1) HP');
+  });
+
+  it('covers the SRD wording and leaves text alone when no caster is known', () => {
+    expect(withCastingModifier('1d8 + your spellcasting ability modifier.', 0)).toBe(
+      '1d8 + your spellcasting ability modifier (+0).',
+    );
+    expect(withCastingModifier('Add your Strength modifier.', 3)).toBe(
+      'Add your Strength modifier.',
+    );
+    const def = registry.get('spell', 'spell.healing-word');
+    expect(spellView(def).lines[0]).toBe(def.summary!.effect);
+  });
+
+  it('keeps every spell text on the wording the live number attaches to', () => {
+    const texts = [...registry.entries.values()].flatMap((entry) =>
+      entry.kind === 'spell' ? spellView(entry, undefined, 3).lines : [],
+    );
+    const mentions = texts.filter((line) => /(?:spell)?casting (?:ability )?mod/i.test(line));
+    expect(mentions.length).toBeGreaterThan(5);
+    expect(mentions.filter((line) => !line.includes('modifier (+3)'))).toEqual([]);
   });
 
   it('uses a different character’s selections, stats, slot pool and class-table limits', () => {

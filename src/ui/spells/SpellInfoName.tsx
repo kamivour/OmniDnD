@@ -13,17 +13,20 @@ export function SpellInfoName({
   registry,
   label,
   className,
+  modifier,
 }: {
   spellId: string;
   registry: Registry;
   /** Visible text; defaults to the spell name. */
   label?: string;
   className?: string;
+  /** The caster's spellcasting modifier, shown inside the spell text. */
+  modifier?: number;
 }) {
   const def = registry.entries.get(spellId);
   if (def?.kind !== 'spell') return <span className={className}>{label ?? spellId}</span>;
   return (
-    <Preview title={def.name} content={<SpellCard spell={spellView(def)} />}>
+    <Preview title={def.name} content={<SpellCard spell={spellView(def, undefined, modifier)} />}>
       {({ ref, props }) => (
         <button
           ref={ref}

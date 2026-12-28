@@ -12,6 +12,7 @@ import { useCharacterHistory } from '../log/useCharacterHistory';
 import { overridePath } from '../../engine/calc/value-overrides';
 import { OverrideMarker } from '../components/StatChip';
 import { SpellInfoName } from './SpellInfoName';
+import { castingModifier } from './spellbook-model';
 import { SPELL_TYPE_ORDER, SPELL_TYPES, type SpellType } from '../spellTypes';
 
 type SelectionList = 'known' | 'prepared';
@@ -256,7 +257,12 @@ export function SpellManage({
                   />
                 </label>
                 <span className="flex min-w-0 flex-col">
-                  <SpellInfoName spellId={id} registry={registry} className="text-sm text-text" />
+                  <SpellInfoName
+                    spellId={id}
+                    registry={registry}
+                    modifier={castingModifier(sheet, classId)}
+                    className="text-sm text-text"
+                  />
                   <span className="-mt-2 block pb-1 text-xs text-text-muted">{spellMeta(id)}</span>
                 </span>
               </li>

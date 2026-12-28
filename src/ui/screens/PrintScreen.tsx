@@ -11,6 +11,7 @@ import { signed, skillName } from '../format';
 import { PlaceholderScreen } from './PlaceholderScreen';
 import { Markdown } from '../components/Markdown';
 import { useCharacter } from '../hooks/useCharacter';
+import { castingModifier, withCastingModifier } from '../spells/spellbook-model';
 
 const titleCase = (value: string) =>
   value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -338,7 +339,10 @@ function PrintSheet() {
                         </span>
                       </h4>
                       <p className="text-text-muted">
-                        {spell.summary?.effect ?? 'No summary recorded.'}
+                        {withCastingModifier(
+                          spell.summary?.effect ?? 'No summary recorded.',
+                          castingModifier(sheet, list.classId),
+                        )}
                       </p>
                     </li>
                   ))}

@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-28 22:36 — Spell text shows your modifier
+
+- Spell descriptions now show your current number after “your spellcasting modifier”, for example “1d4 + your spellcasting modifier (+5) HP”. It follows your sheet, and each spell uses the class or feat it comes from.
+- This works in every spell card on a character, Manage spells, the party view and the printed sheet, including custom spells that use the same words.
+- The Compendium and level-up choices keep the plain wording.
+- Checks pass.
+
 ## 2026-12-28 22:27 — Public character links leave nothing behind
 
 - Opening a public character link no longer creates local storage on the visitor’s device. The sheet itself looks the same.
