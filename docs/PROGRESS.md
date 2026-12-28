@@ -588,6 +588,7 @@ Not started. Draft tasks are in [PLAN.md](PLAN.md); they wait for the user's go-
 - Later: session recap generated from the event log
 
 ## Session log
+- 2026-12-29 — Player feedback: Import character on the Campaigns page, Level up on the character's Home, and a search box in level-up spell lists (D311).
 
 Newest first. One line per task, about 25 words at most.
 

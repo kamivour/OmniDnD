@@ -4,6 +4,13 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-29 04:24 — Easier import, level up and spell picking
+
+- The Campaigns page has an Import character button. The one in Settings still works.
+- Home has a Level up button next to Took a hit. The form opens right there. In XP campaigns the button appears only when you have enough XP.
+- Long spell lists in the level-up form, such as Spells to prepare, have a search box.
+- Checks pass.
+
 ## 2026-12-29 02:58 — Injuries
 
 - Home, Combat and Explore now have an Injuries list. Tap Add injury, then the row your d20 landed on; tap Healed when it is cured. Resting does not remove an injury.

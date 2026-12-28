@@ -88,7 +88,7 @@ One card per campaign: name, rules summary (e.g. `Milestone · HP rolled · Abil
 A signed-in owner can publish a read-only copy from the Sheet or a character card, including the Bench. Anyone with the link can open all five reader sections without an account. The link shows the last published copy. The owner can update it at the same link or revoke it.
 
 ### Characters
-Create blank (inside a campaign), duplicate, delete (confirm), import a character file from Settings. Full guided builder is Phase 3.
+Create blank (inside a campaign), duplicate, delete (confirm), import a character file from the Campaigns page or Settings. Level up opens from the character's Home or Sheet. Full guided builder is Phase 3.
 
 **New character (Phase 1):** name, level, race, class, background, alignment; an ability table whose Base inputs follow the campaign method (standard array picker, point-buy range, or typed rolls) plus a racial bonus column; a per-level HP table (level 1 = die maximum; later levels = typed roll or fixed average per campaign). Score, modifier, Hit Dice, and max HP are computed.
 

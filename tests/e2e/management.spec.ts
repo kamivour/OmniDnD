@@ -78,7 +78,7 @@ async function takeFiveDamage(page: Page) {
 }
 
 async function selectImport(page: Page, contents: string) {
-  // Character import lives in Settings.
+  // Settings and the Campaigns page share one import flow.
   if (new URL(page.url()).pathname !== '/settings') {
     await page.goto('/settings');
     await expectSaved(page);
@@ -302,6 +302,29 @@ test('import previews a separate copy for collisions and preserves conflicting c
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test('Campaigns page imports a character file from its own button', async ({ page }) => {
+  await page.goto('/');
+  await expectSaved(page);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import character', exact: true }).click();
+  const file = ExportFileSchema.parse(seed);
+  file.build.id = 'home-import';
+  file.live.characterId = file.build.id;
+  file.build.name = 'Home Import';
+  file.events = [];
+  await (
+    await chooser
+  ).setFiles({
+    name: 'character.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  const dialog = page.getByRole('dialog', { name: 'Import character', exact: true });
+  await dialog.getByRole('button', { name: 'Add character', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(character(page, 'Home Import')).toBeVisible();
 });
 
 test('malformed and unsupported JSON imports leave saved characters untouched', async ({

@@ -30,8 +30,11 @@ import {
 const button = 'min-h-11 rounded-btn border border-border px-3 text-sm disabled:opacity-40';
 const emptySwap = { remove: '', add: '' };
 
-/** Only this character's recorded classes advance; the shared frame keeps its one Undo. */
-export function LevelUpControl() {
+/**
+ * Only this character's recorded classes advance; the shared frame keeps its one Undo.
+ * `compact` is the Home button: nothing until a level is available, then the same form in place.
+ */
+export function LevelUpControl({ compact = false }: { compact?: boolean }) {
   const { state, sheet } = useCharacter();
   const details = advancementDetails(state, sheet, registry);
   const [open, setOpen] = useState(false);
@@ -46,6 +49,36 @@ export function LevelUpControl() {
     setOpen(false);
     requestAnimationFrame(() => focusTarget()?.focus());
   };
+  const levelUpButton = (
+    <button
+      ref={opener}
+      type="button"
+      aria-expanded={open}
+      aria-controls={formId}
+      disabled={!eligible || open}
+      onClick={() => setOpen(true)}
+      className={`${button} text-accent`}
+    >
+      Level up
+    </button>
+  );
+  const form = open && <LevelUpForm id={formId} onClose={close} returnFocusTo={focusTarget} />;
+  if (compact)
+    return eligible || open ? (
+      <section
+        ref={container}
+        tabIndex={-1}
+        aria-label="Advancement"
+        className={
+          open
+            ? 'flex min-w-0 basis-full flex-col gap-3 rounded-card border border-border bg-surface p-3'
+            : undefined
+        }
+      >
+        <div>{levelUpButton}</div>
+        {form}
+      </section>
+    ) : null;
   return (
     <section
       ref={container}
@@ -76,20 +109,8 @@ export function LevelUpControl() {
           Duplicate class entries cannot be advanced. Choose an unambiguous recorded class.
         </p>
       )}
-      <div>
-        <button
-          ref={opener}
-          type="button"
-          aria-expanded={open}
-          aria-controls={formId}
-          disabled={!eligible || open}
-          onClick={() => setOpen(true)}
-          className={`${button} text-accent`}
-        >
-          Level up
-        </button>
-      </div>
-      {open && <LevelUpForm id={formId} onClose={close} returnFocusTo={focusTarget} />}
+      <div>{levelUpButton}</div>
+      {form}
     </section>
   );
 }

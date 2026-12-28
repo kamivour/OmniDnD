@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 import { Link } from 'react-router';
 import { ABILITIES, type Ability } from '../../engine/calc/abilities';
@@ -283,6 +283,9 @@ function asiModes(withFeats: boolean): [LevelPicks['asiMode'], string][] {
   ];
 }
 
+/** Lists short enough to scan at a glance get no search box. */
+const SEARCH_FROM = 9;
+
 function SpellChecks({
   legend,
   ids,
@@ -298,13 +301,29 @@ function SpellChecks({
   registry: Registry;
   onChange: (next: string[]) => void;
 }) {
+  const [query, setQuery] = useState('');
+  const wanted = query.trim().toLowerCase();
+  const visible = ids.filter((spell) => optionName(registry, spell).toLowerCase().includes(wanted));
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className="mb-1 text-sm font-semibold text-text">
         {legend} ({chosen.length} / {limit})
       </legend>
+      {ids.length >= SEARCH_FROM && (
+        <input
+          type="search"
+          aria-label={`Search ${legend.toLowerCase()}`}
+          placeholder="Search by name"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          // Enter would otherwise submit the whole level-up form.
+          onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+          className={inputClass}
+        />
+      )}
+      {visible.length === 0 && <p className="text-sm text-text-muted">No matching spells.</p>}
       <div className="flex max-h-60 flex-col overflow-y-auto">
-        {ids.map((spell) => {
+        {visible.map((spell) => {
           const on = chosen.includes(spell);
           return (
             <div key={spell} className="flex min-h-11 items-center gap-1 text-sm text-text">

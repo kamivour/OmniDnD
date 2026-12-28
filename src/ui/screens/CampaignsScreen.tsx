@@ -10,6 +10,7 @@ import {
   Settings2,
   Trash2,
   Undo2,
+  Upload,
   Users,
 } from 'lucide-react';
 import { registry } from '../../data/registry';
@@ -67,8 +68,8 @@ export function CampaignsScreen() {
   const state = useStore(characterStore);
   const management = useManagement();
   const { run, undo, confirmation, pending } = management;
-  // Home keeps per-character Export; importing a character file lives in Settings.
-  const { exportCharacter, exportControls } = useCharacterTransfer(management);
+  const { openImport, importControls, exportCharacter, exportControls } =
+    useCharacterTransfer(management);
   const opener = useRef<HTMLElement | null>(null);
   const restoreFocus = (event: Event) => {
     event.preventDefault();
@@ -127,6 +128,15 @@ export function CampaignsScreen() {
           <Link to="/join" className={button}>
             Join a campaign
           </Link>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={(event) => openImport(event.currentTarget)}
+            className={button}
+          >
+            <Upload size={16} aria-hidden />
+            Import character
+          </button>
         </div>
       </header>
       {AccountCard && syncConfig && (
@@ -373,6 +383,7 @@ export function CampaignsScreen() {
           )}
         </div>
       </Sheet>
+      {importControls}
       {exportControls}
       {confirmation}
     </section>

@@ -321,6 +321,47 @@ test('Artillerist prepares class spells at level-up in addition to automatic sub
   await expect(cast.getByRole('note')).toContainText(/as your Artificer focus/);
 });
 
+test('Home opens the level-up form in place and its spell list can be searched', async ({
+  page,
+}) => {
+  const file = friendFile('home-level-up', { level: 4 });
+  const classId = 'class.druid';
+  file.build.classes = [{ classId, level: 4 }];
+  file.build.hpEntries = file.build.hpEntries.map((entry) => ({
+    ...entry,
+    classId,
+    value: entry.level === 1 ? 8 : 5,
+  }));
+  file.build.abilityScores.base.WIS = 16;
+  file.build.abilityScores.bonuses = [];
+  file.build.spells = [{ classId, known: [], prepared: [] }];
+  await importFile(page, file);
+  await page.goto(`/characters/${file.build.id}`);
+  await saved(page);
+  await touchTarget(levelButton(page));
+  await openLevelUp(page);
+  await cancelLevelUp(page);
+  await openLevelUp(page);
+  const search = form(page).getByRole('searchbox', { name: 'Search spells to prepare' });
+  const box = (name: string) => form(page).getByRole('checkbox', { name, exact: true });
+  await search.fill('moonb');
+  await expect(box('Entangle')).toHaveCount(0);
+  await box('Moonbeam').check();
+  // Enter in the search box must not submit the level-up.
+  await search.press('Enter');
+  await expect(form(page)).toBeVisible();
+  await search.fill('zzz');
+  await expect(form(page).getByText('No matching spells.')).toBeVisible();
+  await search.fill('');
+  await expect(box('Moonbeam')).toBeChecked();
+  await box('Entangle').check();
+  await noOverflow(page);
+  await applyLevelUp(page);
+  const { build } = await readSaved(page, file.build.id);
+  expect(build.classes).toEqual([{ classId, level: 5 }]);
+  expect(build.spells[0]!.prepared).toEqual(['spell.moonbeam', 'spell.entangle']);
+});
+
 test('The Fool previews a rolled fifth HP result, cancels without a command and applies one exact undoable level', async ({
   page,
 }) => {

@@ -6,6 +6,7 @@ Two lists: what is decided, and what is still open. When an open question is ans
 
 | ID | Date | Decision | Why |
 |---|---|---|---|
+| D311 | 2026-12-29 | "Import character" is a button on the Campaigns page as well as in Settings. Replaces D205. Level up also opens from Home, but only when a level is available (always with milestone leveling) | Player feedback: both were hard to find |
 | D310 | 2026-12-29 | Lingering injuries (optional DMG rule) are always available and stay until marked Healed. Only effects that always apply are computed (scar skill rolls, limp speed); the rest are notes | The DM decides whether to use the rule, and situational penalties need a table call |
 | D309 | 2026-12-28 | Feats can be added, changed or removed at any time, by the owner or the DM; this replaces the "only at level-up" part of D136. An extra feat (race or DM) uses no ability score improvement | Player feedback: a DM could not correct or grant a feat |
 | D308 | 2026-12-23 | Magic staffs that the catalogue lists without a weapon type can also be used as a quarterstaff, with their own attack bonus if they have one. A magic item with exactly one possible base takes it by itself | 2014 DMG: a magic staff works as a quarterstaff unless its text says otherwise |

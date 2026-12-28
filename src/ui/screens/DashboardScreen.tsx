@@ -13,6 +13,7 @@ import { TookHitButton } from '../health/TookHit';
 import { saveTag } from '../effects/roll-reminders-model';
 import { signed } from '../format';
 import { useCharacter } from '../hooks/useCharacter';
+import { LevelUpControl } from '../level/LevelUpControl';
 import { HudAdjustments } from '../layout/HudAdjustments';
 import { RecentCharacterLog } from '../log/CharacterLog';
 import { TodoBanner } from '../todo/TodoBanner';
@@ -56,7 +57,10 @@ export function DashboardScreen() {
         <TodoBanner />
         <UpkeepDueList />
         <GameClockControl />
-        <TookHitButton id="took-hit" className="self-start" />
+        <div className="flex min-w-0 flex-wrap items-start gap-3">
+          <TookHitButton id="took-hit" />
+          <LevelUpControl compact />
+        </div>
         <div className="grid min-w-0 gap-6 @min-[680px]:grid-cols-2">
           <section aria-label="Resources" className="flex min-w-0 flex-col gap-4">
             {groups.map((group) => (
