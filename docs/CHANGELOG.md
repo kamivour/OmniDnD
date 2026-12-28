@@ -4,6 +4,12 @@ What changed, newest first. Times are local (UTC+7).
 
 Entries before 2026-11-02 02:30 were recorded later; their times were not saved.
 
+## 2026-12-28 22:27 — Public character links leave nothing behind
+
+- Opening a public character link no longer creates local storage on the visitor’s device. The sheet itself looks the same.
+- Nothing changes for your own characters or for the party screens.
+- Checks pass.
+
 ## 2026-12-28 19:34 — Feats can be changed after level-up
 
 - Until now nobody, player or DM, could change a feat once the level-up was saved. The Features screen now ends with **Manage feats**: add, change or remove one. It is also under Sheet, Edit character, Feats.
